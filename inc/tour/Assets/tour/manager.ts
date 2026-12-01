@@ -15,19 +15,7 @@ import Shepherd from "shepherd.js";
 import type { StepOptions, StepOptionsButton, Tour } from "shepherd.js";
 import { historyState, isRecord } from "../../../shared/Assets/store-utils.ts";
 import { launchpadStore, tourStore } from "../stores.ts";
-import type { TourScenario, TourState, TourStep } from "../types.ts";
-
-/**
- * Touch-input detection for the focus workaround in start(). Mirrors the
- * coarse-pointer test in opportunities/actions.ts openDatePicker: touch
- * laptops with a mouse register a fine pointer and stay on the desktop
- * path, where Shepherd's a11y focus is kept.
- */
-const isTouchDevice =
-  typeof navigator !== "undefined" &&
-  (navigator.maxTouchPoints > 0 ||
-    (typeof matchMedia === "function" &&
-      matchMedia("(pointer: coarse)").matches));
+import type { TourScenario, TourStep } from "../types.ts";
 
 /** Is the element there and shown (not hidden, not in a hidden subtree)? */
 function isShown(selector: string): boolean {
@@ -35,24 +23,32 @@ function isShown(selector: string): boolean {
   return el instanceof HTMLElement && !el.hidden && el.offsetParent !== null;
 }
 
+/**
+ * Focus: Shepherd 16 focuses a step once, on its first render, and not on
+ * later repositioning (resize, scroll, visualViewport). The touch workaround
+ * for shepherd-issues #1143 - the on-screen keyboard's resize refocused the
+ * step and closed the keyboard - is gone with the Floating UI autoUpdate
+ * that caused it.
+ */
 export class TourManager {
-  private readonly tourState: TourState;
+  /** The running Shepherd tour; null once it completed or was cancelled. */
   private tour: Tour | null = null;
-
-  constructor(tourState: TourState) {
-    this.tourState = tourState;
-  }
 
   /** Build and start a tour from its hydrated scenario. */
   start(scenario: TourScenario): void {
     this.cleanup();
 
-    const { messages } = this.tourState.config;
+    const { messages } = tourStore().state.config;
+    // Shepherd scrolls smoothly whatever the user's motion setting.
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tour = new Shepherd.Tour({
       useModalOverlay: true,
       defaultStepOptions: {
         classes: "sw-tour-step",
-        scrollTo: { behavior: "smooth", block: "center" },
+        scrollTo: {
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "center",
+        },
         cancelIcon: { enabled: true },
         modalOverlayOpeningPadding: 8,
         modalOverlayOpeningRadius: 8,
@@ -92,7 +88,6 @@ export class TourManager {
             },
       ];
 
-      const tourState = this.tourState;
       const options: StepOptions = {
         id: stepDef.id,
         title: stepDef.title,
@@ -100,30 +95,11 @@ export class TourManager {
         buttons,
         // Panel / view switching and DOM readiness.
         beforeShowPromise: () => this.prepareStep(stepDef),
-        when: {
-          show() {
-            tourState.activeStepIndex = index;
-            // shepherd-issues #1143: on touch devices the step re-asserted
-            // focus on every resize - including the one the on-screen
-            // keyboard opening causes - and dismissed the keyboard. The
-            // step element's focus() is neutralised so inputs keep focus.
-            // Desktop a11y (focus trap, step announcement) is untouched.
-            // Shepherd 16 positions steps itself and seems to focus only
-            // on the first render: drop this once a phone confirms it.
-            if (isTouchDevice) {
-              const stepEl = this.getElement();
-              if (stepEl) stepEl.focus = () => {};
-            }
-          },
-        },
       };
 
       // Centered modal steps have no target.
       if (stepDef.attachTo) {
-        options.attachTo = {
-          element: stepDef.attachTo.element,
-          on: stepDef.attachTo.on ?? "bottom",
-        };
+        options.attachTo = { ...stepDef.attachTo };
       }
 
       // Extra cutouts in the overlay, without a tooltip.
@@ -149,9 +125,17 @@ export class TourManager {
       tour.addStep(options);
     });
 
-    // Lifecycle events -> store actions.
-    tour.on("complete", () => tourStore().actions.completeTour());
-    tour.on("cancel", () => tourStore().actions.dismissTour());
+    // Lifecycle events -> store actions. The finished tour is dropped, so a
+    // later start() doesn't cancel it again: Shepherd's cancel() on a done
+    // tour would refocus the element focused before it opened.
+    tour.on("complete", () => {
+      this.tour = null;
+      tourStore().actions.completeTour();
+    });
+    tour.on("cancel", () => {
+      this.tour = null;
+      tourStore().actions.dismissTour();
+    });
 
     void tour.start();
   }
@@ -261,12 +245,14 @@ export class TourManager {
     return negate ? !value : Boolean(value);
   }
 
+  /** End a tour still running (launch() normally prevents one). */
   private cleanup(): void {
-    if (!this.tour) return;
-    // Listeners off first: replacing a tour isn't a dismissal.
-    this.tour.off("complete");
-    this.tour.off("cancel");
-    void this.tour.cancel();
+    const tour = this.tour;
     this.tour = null;
+    if (!tour?.isActive()) return;
+    // Listeners off first: replacing a tour isn't a dismissal.
+    tour.off("complete");
+    tour.off("cancel");
+    void tour.cancel();
   }
 }

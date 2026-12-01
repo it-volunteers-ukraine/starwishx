@@ -11,15 +11,18 @@
 import type { PopperPlacement } from "shepherd.js";
 import type { tourActions } from "./tour/actions.ts";
 
-/** One step - ScenarioInterface::getSteps(). */
+/**
+ * One step - Tour\Core\TourStep::toArray(). The optional keys are sent only
+ * when the scenario sets them.
+ */
 export interface TourStep {
   id: string;
   /** Translated; Shepherd renders it as HTML. */
   title: string;
   /** Translated; Shepherd renders it as HTML. */
   text: string;
-  /** null: a centered step with no target. */
-  attachTo: { element: string; on?: PopperPlacement } | null;
+  /** null: a centered step with no target. `on`: Tour\Enums\Placement. */
+  attachTo: { element: string; on: PopperPlacement } | null;
   /** The Launchpad panel to switch to before showing; null: stay. */
   panel: string | null;
   /** The view within the panel (?view=, or "profile" = profile edit mode). */
@@ -65,11 +68,17 @@ export interface TourConfig {
  */
 export interface TourServerState {
   config: TourConfig;
-  /** By id: the tours this user's role gets. */
+  /**
+   * By id: the tours this user's role gets. An empty list arrives as `[]`
+   * (PHP's empty array), which Object.keys/values read as no tours.
+   */
   scenarios: Record<string, TourScenario>;
+}
+
+/** State only the client has (tour-store.ts declares it). */
+export interface TourClientState {
+  /** The running tour's id; null while none runs. */
   activeTour: string | null;
-  activeStepIndex: number;
-  isRunning: boolean;
 }
 
 export interface TourGetters {
@@ -81,7 +90,7 @@ export interface TourGetters {
   readonly triggerLabel: string;
 }
 
-export type TourState = TourServerState & TourGetters;
+export type TourState = TourServerState & TourClientState & TourGetters;
 
 export type TourActions = typeof tourActions;
 

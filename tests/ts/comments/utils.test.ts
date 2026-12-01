@@ -1,5 +1,7 @@
 /**
- * The comments fetch helper (nonce contract, errors) and response guards.
+ * The comments fetch helper (nonceFetch with the comments store's config),
+ * the error text and the response guards. The nonce contract itself:
+ * shared/nonce-fetch.test.ts.
  *
  * File: tests/ts/comments/utils.test.ts
  */
@@ -36,42 +38,11 @@ beforeEach(() => {
 });
 
 describe("commentsFetch", () => {
-  it("sends the nonce and keeps the refreshed one", async () => {
+  it("uses and refreshes the comments store's nonce", async () => {
     fetchMock.mockResolvedValueOnce(json({}, 200, { "X-WP-Nonce": "nonce-2" }));
     await commentsFetch(`${REST_URL}comments`, anything);
     expect(sentNonce(0)).toBe("nonce-1");
     expect(state.config.nonce).toBe("nonce-2");
-  });
-
-  it("retries a stale nonce once, with the refreshed one", async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        json({ code: "rest_cookie_invalid_nonce" }, 403, {
-          "X-WP-Nonce": "nonce-2",
-        }),
-      )
-      .mockResolvedValueOnce(json({ ok: true }));
-    await expect(
-      commentsFetch(`${REST_URL}comments`, anything, { method: "POST" }),
-    ).resolves.toEqual({ ok: true });
-    expect(sentNonce(1)).toBe("nonce-2");
-  });
-
-  it("doesn't retry without a refreshed nonce", async () => {
-    fetchMock.mockResolvedValueOnce(
-      json({ code: "rest_cookie_invalid_nonce" }, 403),
-    );
-    await expect(
-      commentsFetch(`${REST_URL}comments`, anything),
-    ).rejects.toBeInstanceOf(ApiError);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("rejects a success that isn't the expected JSON", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("<html>", { status: 200 }));
-    await expect(
-      commentsFetch(`${REST_URL}comments`, isWriteResponse),
-    ).rejects.toThrow("Unexpected response");
   });
 });
 

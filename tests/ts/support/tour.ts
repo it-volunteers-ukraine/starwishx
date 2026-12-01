@@ -7,6 +7,7 @@
 import { extendState } from "../../../inc/shared/Assets/store-utils.ts";
 import { tourGetters } from "../../../inc/tour/Assets/tour/getters.ts";
 import type {
+  TourClientState,
   TourScenario,
   TourServerState,
   TourState,
@@ -64,20 +65,21 @@ export function serverState(
       },
     },
     scenarios,
-    activeTour: null,
-    activeStepIndex: 0,
-    isRunning: false,
   };
 }
 
 /**
- * Install a fresh tour store and return its state: the server's state and
- * the real getters (tour-store.ts declares no client defaults).
+ * Install a fresh tour store and return its state: the server's state, the
+ * client state (as tour-store.ts declares it) and the real getters.
  */
 export function installTour(
   scenarios?: Record<string, TourScenario>,
 ): TourState {
-  const state = extendState(serverState(scenarios), tourGetters);
+  const client: TourClientState = { activeTour: null };
+  const state = extendState(
+    { ...serverState(scenarios), ...client },
+    tourGetters,
+  );
   fake.stores.set("tour", state);
   return state;
 }

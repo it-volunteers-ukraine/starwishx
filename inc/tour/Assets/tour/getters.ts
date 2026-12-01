@@ -18,10 +18,9 @@ export const tourGetters = {
     return Object.values(this.scenarios).some((s) => s.completed);
   },
 
+  /** The labels are PHP's (TourCore::getInitialState()), translated. */
   get triggerLabel(): string {
     const { messages } = this.config;
-    return this.canRetake
-      ? messages.retakeTour || "Retake Tour"
-      : messages.startTour || "Take a Tour";
+    return this.canRetake ? messages.retakeTour : messages.startTour;
   },
 } satisfies TourGetters & ThisType<TourState>;

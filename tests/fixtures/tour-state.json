@@ -89,11 +89,11 @@
                             "element": "string",
                             "on": "string"
                         },
+                        "panel": "string",
+                        "view": "string",
                         "extraHighlights": [
                             "string"
-                        ],
-                        "panel": "string",
-                        "view": "string"
+                        ]
                     },
                     {
                         "id": "string",
@@ -107,10 +107,7 @@
                 "completed": "boolean",
                 "dismissed": "boolean"
             }
-        },
-        "activeTour": "null",
-        "activeStepIndex": "number",
-        "isRunning": "boolean"
+        }
     },
     "contributor": {
         "config": {
@@ -139,12 +136,12 @@
                             "element": "string",
                             "on": "string"
                         },
+                        "panel": "string",
+                        "view": "null",
                         "advanceOn": {
                             "selector": "string",
                             "event": "string"
-                        },
-                        "panel": "string",
-                        "view": "null"
+                        }
                     },
                     {
                         "id": "string",
@@ -235,10 +232,7 @@
                 "completed": "boolean",
                 "dismissed": "boolean"
             }
-        },
-        "activeTour": "null",
-        "activeStepIndex": "number",
-        "isRunning": "boolean"
+        }
     },
     "scenarios": {
         "scenarios": {
@@ -318,11 +312,11 @@
                             "element": "string",
                             "on": "string"
                         },
+                        "panel": "string",
+                        "view": "string",
                         "extraHighlights": [
                             "string"
-                        ],
-                        "panel": "string",
-                        "view": "string"
+                        ]
                     },
                     {
                         "id": "string",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shared\Core;
 
+use Shared\Policy\RateLimitPolicy;
 use WP_REST_Controller;
 use WP_REST_Response;
 use WP_Error;
@@ -298,6 +299,48 @@ abstract class AbstractApiController extends WP_REST_Controller
         $error->add_data($data, $code);
 
         return $error;
+    }
+
+    /**
+     * Per-user rate limit for one action, with a message that names it.
+     *
+     * Counts this request against `$action`'s bucket for `$userId` and
+     * returns the 429 to send once `$max` requests landed within `$window`
+     * seconds; null while under the limit. The wait in the message is derived
+     * from the window (human_time_diff()), so the wording follows any change
+     * to it. `mapServiceError()` turns RateLimitPolicy's `rate_limited` code
+     * into the 429.
+     *
+     * #[NoDiscard]: a caller that drops the result never sends the 429, so
+     * the limit would count requests but block none.
+     *
+     * @param string $actionLabel Translated name of the limited action, e.g. "Profile changes".
+     */
+    #[\NoDiscard]
+    protected function rateLimit(
+        string $action,
+        int $userId,
+        int $max,
+        int $window,
+        string $actionLabel
+    ): ?WP_Error {
+        $key = RateLimitPolicy::key($action, (string) $userId);
+
+        $message = sprintf(
+            /* translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration */
+            __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
+            $actionLabel,
+            human_time_diff(time(), time() + $window)
+        );
+
+        $check = RateLimitPolicy::check($key, $max, $window, $message);
+        if (is_wp_error($check)) {
+            return $this->mapServiceError($check);
+        }
+
+        RateLimitPolicy::hit($key, $window);
+
+        return null;
     }
 
     /**

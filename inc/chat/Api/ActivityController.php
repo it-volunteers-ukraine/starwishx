@@ -6,7 +6,6 @@ declare(strict_types=1);
 namespace Chat\Api;
 
 use Shared\Core\AbstractApiController;
-use Shared\Policy\RateLimitPolicy;
 use Shared\Validation\RestArg;
 use Chat\Services\ActivityService;
 use WP_REST_Request;
@@ -155,7 +154,7 @@ class ActivityController extends AbstractApiController
      */
     private function applyMarkRateLimit(int $userId): ?WP_Error
     {
-        return $this->applyRateLimit(
+        return $this->rateLimit(
             'chat_mark',
             $userId,
             self::MARK_RATE_LIMIT_MAX,
@@ -170,47 +169,12 @@ class ActivityController extends AbstractApiController
      */
     private function applyFetchRateLimit(int $userId): ?WP_Error
     {
-        return $this->applyRateLimit(
+        return $this->rateLimit(
             'chat_fetch',
             $userId,
             self::FETCH_RATE_LIMIT_MAX,
             self::FETCH_RATE_LIMIT_WINDOW,
             __('Activity feed', 'starwishx')
         );
-    }
-
-    /**
-     * Generic per-user rate-limit guard with an action-named, friendly message.
-     *
-     * Mirrors ProfileController::applyRateLimit — the wait duration is
-     * derived from the window via human_time_diff() so the wording tracks
-     * any future window change.
-     *
-     * `mapServiceError()` translates the policy's `rate_limited` code into 429.
-     */
-    private function applyRateLimit(
-        string $action,
-        int $userId,
-        int $max,
-        int $window,
-        string $actionLabel
-    ): ?WP_Error {
-        $key = RateLimitPolicy::key($action, (string) $userId);
-
-        $message = sprintf(
-            /* translators: 1: action name (e.g., "Notification changes"), 2: human-readable wait duration */
-            __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
-            $actionLabel,
-            human_time_diff(time(), time() + $window)
-        );
-
-        $check = RateLimitPolicy::check($key, $max, $window, $message);
-        if (is_wp_error($check)) {
-            return $this->mapServiceError($check);
-        }
-
-        RateLimitPolicy::hit($key, $window);
-
-        return null;
     }
 }

@@ -7,7 +7,6 @@ namespace Launchpad\Api;
 
 use Launchpad\Services\MediaService;
 use Launchpad\Services\ProfileService;
-use Shared\Policy\RateLimitPolicy;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -114,47 +113,12 @@ class MediaController extends AbstractLaunchpadController
      */
     private function applyUploadRateLimit(int $userId): ?WP_Error
     {
-        return $this->applyRateLimit(
+        return $this->rateLimit(
             'media_upload',
             $userId,
             self::UPLOAD_RATE_LIMIT_MAX,
             self::UPLOAD_RATE_LIMIT_WINDOW,
             __('File upload', 'starwishx')
         );
-    }
-
-    /**
-     * Generic per-user rate-limit guard with an action-named, friendly message.
-     *
-     * Mirrors OpportunitiesController / ProfileController — the user-facing
-     * message names the action and shows a single-unit, localized wait
-     * duration via human_time_diff() (e.g., "1 hour", "30 mins").
-     *
-     * `mapServiceError()` translates the policy's `rate_limited` code into 429.
-     */
-    private function applyRateLimit(
-        string $action,
-        int $userId,
-        int $max,
-        int $window,
-        string $actionLabel
-    ): ?WP_Error {
-        $key = RateLimitPolicy::key($action, (string) $userId);
-
-        $message = sprintf(
-            /* translators: 1: action name (e.g., "File upload"), 2: human-readable wait duration */
-            __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
-            $actionLabel,
-            human_time_diff(time(), time() + $window)
-        );
-
-        $check = RateLimitPolicy::check($key, $max, $window, $message);
-        if (is_wp_error($check)) {
-            return $this->mapServiceError($check);
-        }
-
-        RateLimitPolicy::hit($key, $window);
-
-        return null;
     }
 }

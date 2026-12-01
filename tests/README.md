@@ -159,6 +159,13 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
       typed, and who may edit.
     - `CommentsRestTest` covers who may read, the field errors, and each
       refusal's code and status.
+  - Tour tests:
+    - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of
+      finished tours (`TourProgress`: once only, the newest 100, corrupted
+      meta read as empty), the tourId allowlist, who may call, and the shared
+      `rateLimit()` (the 61st state write gets a 429).
+    - `TourStepTest` covers what a step sends the store, the checks on its
+      arguments, and unique step ids in every registered tour.
 - **TS:** import the store modules directly, not `*-store.ts`, because those
   register the store as a side effect.
   - For a form's state while its request is still open, answer `fetch`
@@ -174,8 +181,12 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     acts as if inside the list loop. Call `cancelPendingCloses()` before each
     test, so no delayed form close outlives the test that started it.
   - Tour: `installTour(scenarios?)` (`support/tour.ts`) installs the hydrated
-    state with the real getters. The tests never import `tour/manager.ts`
-    or `tour/actions.ts`, so Shepherd is never loaded.
+    state, the client state and the real getters. `actions.test.ts` mocks
+    `tour/manager.ts` with `vi.mock()`, so Shepherd is never loaded; to wait
+    for the chained REST writes, use `vi.waitFor()`.
+  - `shared/nonce-fetch.test.ts` covers the nonce contract of `nonceFetch()`
+    (`inc/shared/Assets/store-utils.ts`). `commentsFetch` and `tourFetch`
+    only pass their store's config, so their tests check just that.
   - `support/dom.ts` provides `window.location` and `history`, plus the
     element classes the stores check with `instanceof`.
 - **E2E:** import `test` and `expect` from `tests/e2e/support/fixtures.ts`.

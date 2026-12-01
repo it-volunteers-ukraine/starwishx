@@ -36,12 +36,12 @@ describe("tour getters", () => {
     ).toBe(false);
   });
 
-  it("fall back to English labels when a message is empty", () => {
+  it("use PHP's translated labels as they are", () => {
     const state = installTour();
-    state.config.messages.startTour = "";
-    expect(state.triggerLabel).toBe("Take a Tour");
+    state.config.messages.startTour = "Пройти тур";
+    state.config.messages.retakeTour = "Пройти ще раз";
+    expect(state.triggerLabel).toBe("Пройти тур");
     state.scenarios["launchpad-intro"]!.completed = true;
-    state.config.messages.retakeTour = "";
-    expect(state.triggerLabel).toBe("Retake Tour");
+    expect(state.triggerLabel).toBe("Пройти ще раз");
   });
 });
