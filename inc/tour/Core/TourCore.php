@@ -22,6 +22,14 @@ use Shared\Build\AssetFile;
 
 final class TourCore
 {
+    /**
+     * The Shepherd release loaded from the CDN. The shepherd.js
+     * devDependency (types for inc/tour/Assets) is pinned to the same
+     * version: bump both together.
+     */
+    private const string SHEPHERD_VERSION = '16.0.0';
+    private const string SHEPHERD_CDN = 'https://cdn.jsdelivr.net/npm/shepherd.js@' . self::SHEPHERD_VERSION;
+
     private static ?self $instance = null;
     private ScenarioRegistry $registry;
 
@@ -75,20 +83,11 @@ final class TourCore
             return;
         }
         // Shepherd.js CSS from CDN
-        wp_enqueue_style(
-            'shepherd',
-            'https://cdn.jsdelivr.net/npm/shepherd.js@16.0.0/dist/css/shepherd.css',
-            [],
-            '16.0.0'
-        );
+        wp_enqueue_style('shepherd', self::SHEPHERD_CDN . '/dist/css/shepherd.css', [], self::SHEPHERD_VERSION);
 
-        // Shepherd.js ESM from CDN — registered as WP script module
-        wp_enqueue_script_module(
-            'shepherd',
-            'https://cdn.jsdelivr.net/npm/shepherd.js@16.0.0/dist/js/shepherd.mjs',
-            array(),
-            '16.0.0'
-        );
+        // Shepherd.js ESM from CDN, as the script module "shepherd" (the
+        // stores lane maps the store's "shepherd.js" import to it).
+        wp_enqueue_script_module('shepherd', self::SHEPHERD_CDN . '/dist/js/shepherd.mjs', [], self::SHEPHERD_VERSION);
 
         // Tour store module
         if (function_exists('wp_register_script_module')) {
@@ -102,7 +101,7 @@ final class TourCore
             wp_enqueue_script_module('@starwishx/tour');
         }
 
-        $this->hydrateState();
+        wp_interactivity_state('tour', $this->getInitialState(get_current_user_id()));
     }
 
     /**
@@ -149,15 +148,18 @@ final class TourCore
         return $scenarios;
     }
 
-    private function hydrateState(): void
+    /**
+     * What the tour store is hydrated with (inc/tour/Assets/types.ts
+     * TourServerState; the shape is pinned in tests/fixtures/tour-state.json).
+     *
+     * @return array<string, mixed>
+     */
+    public function getInitialState(int $userId): array
     {
-        $userId = get_current_user_id();
-        $scenarios = $this->buildScenarioData($userId);
-
-        wp_interactivity_state('tour', [
+        return [
             'config' => [
-                'nonce'   => wp_create_nonce('wp_rest'),
-                'restUrl' => rest_url('tour/v1/'),
+                'nonce'    => wp_create_nonce('wp_rest'),
+                'restUrl'  => rest_url('tour/v1/'),
                 'messages' => [
                     'next'       => __('Next', 'starwishx'),
                     'prev'       => __('Back', 'starwishx'),
@@ -167,12 +169,11 @@ final class TourCore
                     'retakeTour' => __('Retake Tour', 'starwishx'),
                 ],
             ],
-            'scenarios'      => $scenarios,
-            'activeTour'     => null,
+            'scenarios'       => $this->buildScenarioData($userId),
+            'activeTour'      => null,
             'activeStepIndex' => 0,
-            'isRunning'      => false,
-            'showTrigger'    => true,
-        ]);
+            'isRunning'       => false,
+        ];
     }
 
     public function registry(): ScenarioRegistry

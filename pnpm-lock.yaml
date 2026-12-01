@@ -218,6 +218,9 @@ importers:
       sass-embedded:
         specifier: ^1.108.2
         version: 1.108.2
+      shepherd.js:
+        specifier: 16.0.0
+        version: 16.0.0
       svgo:
         specifier: ^4.1.0
         version: 4.1.0
@@ -1687,6 +1690,10 @@ packages:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
 
+  shepherd.js@16.0.0:
+    resolution: {integrity: sha512-UvOpWdO57KBAKa5WoNsgpTBKDQNcbeSuMrSOrHgbMIhF7V/10t19aBidewUqpLukm9KQDbcAP9zReMvDlAvWlg==}
+    engines: {node: '>= 20'}
+
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
@@ -2836,6 +2843,8 @@ snapshots:
     optional: true
 
   sax@1.6.1: {}
+
+  shepherd.js@16.0.0: {}
 
   sirv@3.0.2:
     dependencies:

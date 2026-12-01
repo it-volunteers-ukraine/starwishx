@@ -1,0 +1,341 @@
+{
+    "subscriber": {
+        "config": {
+            "nonce": "string",
+            "restUrl": "string",
+            "messages": {
+                "next": "string",
+                "prev": "string",
+                "finish": "string",
+                "skip": "string",
+                "startTour": "string",
+                "retakeTour": "string"
+            }
+        },
+        "scenarios": {
+            "launchpad-intro": {
+                "id": "string",
+                "label": "string",
+                "context": "string",
+                "steps": [
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": "null",
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "extraHighlights": [
+                            "string"
+                        ],
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": "null",
+                        "panel": "null",
+                        "view": "null"
+                    }
+                ],
+                "completed": "boolean",
+                "dismissed": "boolean"
+            }
+        },
+        "activeTour": "null",
+        "activeStepIndex": "number",
+        "isRunning": "boolean"
+    },
+    "contributor": {
+        "config": {
+            "nonce": "string",
+            "restUrl": "string",
+            "messages": {
+                "next": "string",
+                "prev": "string",
+                "finish": "string",
+                "skip": "string",
+                "startTour": "string",
+                "retakeTour": "string"
+            }
+        },
+        "scenarios": {
+            "opportunity-form": {
+                "id": "string",
+                "label": "string",
+                "context": "string",
+                "steps": [
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "advanceOn": {
+                            "selector": "string",
+                            "event": "string"
+                        },
+                        "panel": "string",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": "null",
+                        "panel": "null",
+                        "view": "null"
+                    }
+                ],
+                "completed": "boolean",
+                "dismissed": "boolean"
+            }
+        },
+        "activeTour": "null",
+        "activeStepIndex": "number",
+        "isRunning": "boolean"
+    },
+    "scenarios": {
+        "scenarios": {
+            "launchpad-intro": {
+                "id": "string",
+                "label": "string",
+                "context": "string",
+                "steps": [
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": "null",
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "null",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "panel": "string",
+                        "view": "null"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": {
+                            "element": "string",
+                            "on": "string"
+                        },
+                        "extraHighlights": [
+                            "string"
+                        ],
+                        "panel": "string",
+                        "view": "string"
+                    },
+                    {
+                        "id": "string",
+                        "title": "string",
+                        "text": "string",
+                        "attachTo": "null",
+                        "panel": "null",
+                        "view": "null"
+                    }
+                ],
+                "completed": "boolean",
+                "dismissed": "boolean"
+            }
+        }
+    }
+}

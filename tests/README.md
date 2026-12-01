@@ -17,7 +17,11 @@ The **contract fixtures** tie the two sides together. Each holds the shape
   `php/Gateway/StateContractTest.php` and `ts/gateway/contract.test.ts`;
 - `fixtures/comments-state.json`: the comments store's hydrated state (a post
   with a rated review and a reply) and a write response, checked by
-  `php/Comments/StateContractTest.php` and `ts/comments/contract.test.ts`.
+  `php/Comments/StateContractTest.php` and `ts/comments/contract.test.ts`;
+- `fixtures/tour-state.json`: the tour store's hydrated state for a subscriber
+  and a contributor, and the GET scenarios response, checked by
+  `php/Tour/StateContractTest.php` and `ts/tour/contract.test.ts`. The TS side
+  checks each step against `TourStep` rather than mirroring every step.
 
 If you change a field on one side only, one of them fails. After a deliberate
 change, update the store's `types.ts` and regenerate the fixture with
@@ -139,7 +143,8 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     what the store relies on: `novalidate`, the submit handler, and that every
     `data-field` names a string field of the state and has a label.
   - Tests of shared code (`inc/shared`) go in `tests/php/Shared/`, of the
-    comments module in `tests/php/Comments/` (each folder is a testsuite).
+    comments module in `tests/php/Comments/`, of the tour module in
+    `tests/php/Tour/` (each folder is a testsuite).
   - Comments tests extend `CommentsTestCase`:
     - It registers the allowed post types when they're missing. On the site
       they come from SCF's acf-json, which the test run doesn't load.
@@ -168,6 +173,9 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     hydrated state with the store's real getters; `inContext({ item, reply })`
     acts as if inside the list loop. Call `cancelPendingCloses()` before each
     test, so no delayed form close outlives the test that started it.
+  - Tour: `installTour(scenarios?)` (`support/tour.ts`) installs the hydrated
+    state with the real getters. The tests never import `tour/manager.ts`
+    or `tour/actions.ts`, so Shepherd is never loaded.
   - `support/dom.ts` provides `window.location` and `history`, plus the
     element classes the stores check with `instanceof`.
 - **E2E:** import `test` and `expect` from `tests/e2e/support/fixtures.ts`.
