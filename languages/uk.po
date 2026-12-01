@@ -15,10 +15,6 @@ msgstr ""
 "X-Domain: starwishx\n"
 "X-Loco-Version: 2.8.10; wp-7.1.5; php-8.5.13\n"
 
-#: template-parts/contact-section.php:103
-msgid " and "
-msgstr " та "
-
 #. translators: 1: actor name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:46
 #, php-format
@@ -733,8 +729,8 @@ msgstr "Буча м, Веселе с, Оболонь..."
 msgid "Buchanskyi r-n, Dolynska tg.."
 msgstr "Бучанський р-н, Долинська тг"
 
-#. translators: %s: policy links
-#: template-parts/contact-section.php:102
+#. translators: %s: policy link
+#: template-parts/contact-section.php:76
 #, php-format
 msgid "By clicking the “Submit” button, you automatically agree to the %s."
 msgstr "Натискаючи кнопку “Відправити”, ви автоматично погоджуєтесь із %s."
@@ -963,8 +959,7 @@ msgstr "Поточний пароль"
 msgid "Custom Blocks"
 msgstr ""
 
-#: template-parts/contact-section.php:94
-#: template-parts/contact-section.php:97
+#: template-parts/contact-section.php:80
 msgid "Data Collection Policy"
 msgstr "Політика збору даних"
 
@@ -2196,11 +2191,6 @@ msgstr ""
 msgid "Primary"
 msgstr ""
 
-#: template-parts/contact-section.php:84
-#: template-parts/contact-section.php:87
-msgid "Privacy Policy"
-msgstr "Політика конфіденційності"
-
 #: inc/gateway/Forms/LostPasswordForm.php:72
 msgid "Processing..."
 msgstr "Обробка..."
@@ -2423,13 +2413,13 @@ msgid "Select one or more categories that describe this opportunity. Good catego
 msgstr "Виберіть одну або кілька категорій, які описують цю можливість. Гарна категоризація допомагає людям швидше знаходити те, що їм потрібно."
 
 #: template-parts/comments-interactive.php:120
-#: template-parts/contact-section.php:299
+#: template-parts/contact-section.php:277
 msgid "Send"
 msgstr "Надіслати"
 
 #: template-parts/comments-interactive.php:121
 #: template-parts/comments-interactive.php:358
-#: template-parts/contact-section.php:302
+#: template-parts/contact-section.php:280
 msgid "Sending..."
 msgstr "Надсилання..."
 
@@ -2621,7 +2611,7 @@ msgstr "надіслано нову можливість для перегляд
 msgid "Subscriber"
 msgstr "Підписник"
 
-#: template-parts/contact-section.php:314
+#: template-parts/contact-section.php:292
 msgid "Success"
 msgstr "Успішно"
 
@@ -2670,7 +2660,7 @@ msgid "Telegram:"
 msgstr "Telegram:"
 
 #: inc/contact/Core/ContactCore.php:194
-#: template-parts/contact-section.php:321
+#: template-parts/contact-section.php:299
 msgid "Thank you!"
 msgstr "Вітаємо!"
 
@@ -3046,7 +3036,7 @@ msgid "Your message"
 msgstr "Ваше повідомлення"
 
 #: inc/contact/Core/ContactCore.php:195
-#: template-parts/contact-section.php:325
+#: template-parts/contact-section.php:303
 msgid "Your message has been sent successfully."
 msgstr "Ваше повідомлення успішно надіслано."
 
