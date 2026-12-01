@@ -24,6 +24,9 @@
         <testsuite name="comments">
             <directory suffix="Test.php">Comments</directory>
         </testsuite>
+        <testsuite name="tour">
+            <directory suffix="Test.php">Tour</directory>
+        </testsuite>
         <testsuite name="shared">
             <directory suffix="Test.php">Shared</directory>
         </testsuite>

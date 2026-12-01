@@ -15,9 +15,5 @@ export { favoritesStore, popupStore } from "../../shared/Assets/stores.ts";
 
 export const launchpadStore = () => store<LaunchpadStore>("launchpad");
 
-/** inc/tour/Assets/tour-store.js - the part the profile save uses. */
-interface TourStore {
-  actions: { refreshScenarios(): Promise<void> };
-}
-
-export const tourStore = () => store<TourStore>("tour");
+// The tour store (inc/tour/Assets): the profile save refreshes its tours.
+export { tourStore } from "../../tour/Assets/stores.ts";

@@ -16,12 +16,24 @@ declare(strict_types=1);
 
 namespace Tour\Core;
 
-use Tour\Registry\ScenarioRegistry;
-use Tour\Api\TourController;
 use Shared\Build\AssetFile;
+use Tour\Api\TourController;
+use Tour\Core\TourStep;
+use Tour\Enums\TourProgress;
+use Tour\Registry\ScenarioRegistry;
+use Tour\Scenarios\LaunchpadIntroScenario;
+use Tour\Scenarios\OpportunityFormScenario;
 
 final class TourCore
 {
+    /**
+     * The Shepherd release loaded from the CDN. The shepherd.js
+     * devDependency (types for inc/tour/Assets) is pinned to the same
+     * version: bump both together.
+     */
+    private const string SHEPHERD_VERSION = '16.0.0';
+    private const string SHEPHERD_CDN = 'https://cdn.jsdelivr.net/npm/shepherd.js@' . self::SHEPHERD_VERSION;
+
     private static ?self $instance = null;
     private ScenarioRegistry $registry;
 
@@ -59,14 +71,13 @@ final class TourCore
 
     public function registerDefaultScenarios(ScenarioRegistry $registry): void
     {
-        $registry->register('launchpad-intro', new \Tour\Scenarios\LaunchpadIntroScenario(), 10);
-        $registry->register('opportunity-form', new \Tour\Scenarios\OpportunityFormScenario(), 20);
+        $registry->add(new LaunchpadIntroScenario(), 10);
+        $registry->add(new OpportunityFormScenario(), 20);
     }
 
     public function registerRestRoutes(): void
     {
-        $controller = new TourController();
-        $controller->registerRoutes();
+        new TourController()->registerRoutes();
     }
 
     public function enqueueAssets(): void
@@ -75,34 +86,17 @@ final class TourCore
             return;
         }
         // Shepherd.js CSS from CDN
-        wp_enqueue_style(
-            'shepherd',
-            'https://cdn.jsdelivr.net/npm/shepherd.js@15.3.0/dist/css/shepherd.css',
-            [],
-            '15.3.0'
-        );
+        wp_enqueue_style('shepherd', self::SHEPHERD_CDN . '/dist/css/shepherd.css', [], self::SHEPHERD_VERSION);
 
-        // Shepherd.js ESM from CDN — registered as WP script module
-        wp_enqueue_script_module(
-            'shepherd',
-            'https://cdn.jsdelivr.net/npm/shepherd.js@15.3.0/dist/js/shepherd.mjs',
-            array(),
-            '15.3.0'
-        );
+        // Shepherd.js ESM from CDN, as the script module "shepherd" (the
+        // stores lane maps the store's "shepherd.js" import to it).
+        wp_enqueue_script_module('shepherd', self::SHEPHERD_CDN . '/dist/js/shepherd.mjs', [], self::SHEPHERD_VERSION);
 
         // Tour store module
-        if (function_exists('wp_register_script_module')) {
-            $asset = AssetFile::read('assets/js/tour-store.module.js', ['@wordpress/interactivity', 'shepherd']);
-            wp_register_script_module(
-                '@starwishx/tour',
-                $asset['url'],
-                $asset['dependencies'],
-                $asset['version']
-            );
-            wp_enqueue_script_module('@starwishx/tour');
-        }
+        $asset = AssetFile::read('assets/js/tour-store.module.js', ['@wordpress/interactivity', 'shepherd']);
+        wp_enqueue_script_module('@starwishx/tour', $asset['url'], $asset['dependencies'], $asset['version']);
 
-        $this->hydrateState();
+        wp_interactivity_state('tour', $this->getInitialState(get_current_user_id()));
     }
 
     /**
@@ -116,20 +110,16 @@ final class TourCore
     }
 
     /**
-     * Build scenario data for a user (role-aware, i18n in PHP).
-     * Used by both SSR hydration and the REST scenarios endpoint.
+     * The tours this user gets (role-aware, i18n in PHP), keyed by id: the
+     * store's `scenarios` (TourScenario in inc/tour/Assets/types.ts). Used
+     * by both SSR hydration and the REST scenarios endpoint.
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function buildScenarioData(int $userId): array
     {
-        $completedTours = get_user_meta($userId, 'sw_completed_tours', true) ?: [];
-        $dismissedTours = get_user_meta($userId, 'sw_dismissed_tours', true) ?: [];
-
-        if (!is_array($completedTours)) {
-            $completedTours = [];
-        }
-        if (!is_array($dismissedTours)) {
-            $dismissedTours = [];
-        }
+        $completed = TourProgress::COMPLETED->read($userId);
+        $dismissed = TourProgress::DISMISSED->read($userId);
 
         $scenarios = [];
         foreach ($this->registry->getAll() as $id => $scenario) {
@@ -140,24 +130,31 @@ final class TourCore
                 'id'        => $id,
                 'label'     => $scenario->getLabel(),
                 'context'   => $scenario->getContext(),
-                'steps'     => $scenario->getSteps($userId),
-                'completed' => in_array($id, $completedTours, true),
-                'dismissed' => in_array($id, $dismissedTours, true),
+                'steps'     => array_map(
+                    static fn(TourStep $step): array => $step->toArray(),
+                    $scenario->getSteps($userId)
+                ),
+                'completed' => in_array($id, $completed, true),
+                'dismissed' => in_array($id, $dismissed, true),
             ];
         }
 
         return $scenarios;
     }
 
-    private function hydrateState(): void
+    /**
+     * What the tour store is hydrated with (inc/tour/Assets/types.ts
+     * TourServerState; the shape is pinned in tests/fixtures/tour-state.json).
+     * Only what the server knows: which tour is running is client state.
+     *
+     * @return array<string, mixed>
+     */
+    public function getInitialState(int $userId): array
     {
-        $userId = get_current_user_id();
-        $scenarios = $this->buildScenarioData($userId);
-
-        wp_interactivity_state('tour', [
+        return [
             'config' => [
-                'nonce'   => wp_create_nonce('wp_rest'),
-                'restUrl' => rest_url('tour/v1/'),
+                'nonce'    => wp_create_nonce('wp_rest'),
+                'restUrl'  => rest_url('tour/v1/'),
                 'messages' => [
                     'next'       => __('Next', 'starwishx'),
                     'prev'       => __('Back', 'starwishx'),
@@ -167,12 +164,8 @@ final class TourCore
                     'retakeTour' => __('Retake Tour', 'starwishx'),
                 ],
             ],
-            'scenarios'      => $scenarios,
-            'activeTour'     => null,
-            'activeStepIndex' => 0,
-            'isRunning'      => false,
-            'showTrigger'    => true,
-        ]);
+            'scenarios' => $this->buildScenarioData($userId),
+        ];
     }
 
     public function registry(): ScenarioRegistry

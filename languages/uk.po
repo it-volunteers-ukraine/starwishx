@@ -15,69 +15,42 @@ msgstr ""
 "X-Domain: starwishx\n"
 "X-Loco-Version: 2.8.10; wp-7.1.5; php-8.5.13\n"
 
-#: production/template-parts/contact-section.php:103
-#: template-parts/contact-section.php:103
-msgid " and "
-msgstr " та "
-
 #. translators: 1: actor name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:46
-#: production/inc/notifications/Channels/EmailChannel.php:46
 #, php-format
 msgid "%1$s left a new review on your opportunity \"%2$s\":"
 msgstr "%1$s залишив новий відгук про вашу можливість \"%2$s\":"
 
-#. translators: 1: action name (e.g., "Notification changes"), 2: human-readable wait duration
 #. translators: 1: action name, 2: human-readable wait duration
-#. translators: 1: action name (e.g., "File upload"), 2: human-readable wait duration
-#. translators: 1: action name (e.g., "Opportunity changes"), 2: human-readable wait duration
-#. translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration
 #. translators: 1: action name (e.g., "Password change"), 2: human-readable wait duration
-#. translators: 1: action name (e.g., "Tour changes"), 2: human-readable wait duration
-#: inc/chat/Api/ActivityController.php:202
+#. translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration
 #: inc/comments/Api/CommentsController.php:232
 #: inc/contact/Api/ContactController.php:52
-#: inc/launchpad/Api/MediaController.php:146
-#: inc/launchpad/Api/OpportunitiesController.php:555
-#: inc/launchpad/Api/ProfileController.php:360
 #: inc/launchpad/Api/SecurityController.php:128
 #: inc/listing/Api/MainController.php:169
-#: inc/tour/Api/TourController.php:246
-#: production/inc/chat/Api/ActivityController.php:202
-#: production/inc/comments/Api/CommentsController.php:208
-#: production/inc/contact/Api/ContactController.php:52
-#: production/inc/launchpad/Api/MediaController.php:146
-#: production/inc/launchpad/Api/OpportunitiesController.php:555
-#: production/inc/launchpad/Api/ProfileController.php:360
-#: production/inc/launchpad/Api/SecurityController.php:128
-#: production/inc/listing/Api/MainController.php:169
-#: production/inc/tour/Api/TourController.php:246
+#: inc/shared/Core/AbstractApiController.php:331
 #, php-format
 msgid "%1$s limit reached. Please wait %2$s before trying again."
 msgstr "Досягнуто ліміту %1$s. Будь ласка, зачекайте %2$s, перш ніж повторити спробу."
 
 #. translators: 1: actor name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:70
-#: production/inc/notifications/Channels/EmailChannel.php:70
 #, php-format
 msgid "%1$s replied to your review on \"%2$s\":"
 msgstr "%1$s відповів на ваш відгук про \"%2$s\":"
 
 #. translators: 1: actor display name, 2: opportunity title
 #: inc/notifications/Broadcast/TelegramEditorChannel.php:76
-#: production/inc/notifications/Broadcast/TelegramEditorChannel.php:76
 #, php-format
 msgid "%1$s submitted \"%2$s\" for editorial review."
 msgstr "%1$s надіслав \"%2$s\" на редакційну перевірку."
 
 #. translators: 1: actor name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:96
-#: production/inc/notifications/Channels/EmailChannel.php:96
 #, php-format
 msgid "%1$s submitted an opportunity \"%2$s\" for your review."
 msgstr "%1$s надіслав(ла) на ваш розгляд можливість \"%2$s\"."
 
-#: production/templates/page-policy.php:125
 #: templates/page-policy.php:125
 #, php-format
 msgid "%1$s, %2$s"
@@ -85,14 +58,12 @@ msgstr "%1$s, %2$s"
 
 #. translators: 1: field name, 2: minimum character count
 #: inc/shared/Validation/RestArg.php:182
-#: production/inc/shared/Validation/RestArg.php:182
 #, php-format
 msgid "%1$s: at least %2$d characters required."
 msgstr "%1$s: потрібно щонайменше %2$d символів."
 
 #. translators: 1: field name, 2: maximum character count
 #: inc/shared/Validation/RestArg.php:195
-#: production/inc/shared/Validation/RestArg.php:195
 #, php-format
 msgid "%1$s: maximum %2$d characters allowed."
 msgstr "%1$s: дозволено максимум %2$d символів."
@@ -101,48 +72,39 @@ msgstr "%1$s: дозволено максимум %2$d символів."
 #: inc/launchpad/Panels/OpportunitiesPanel.php:183
 #: inc/launchpad/Panels/OpportunitiesPanel.php:189
 #: inc/shared/Validation/RestArg.php:59
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:183
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:189
-#: production/inc/shared/Validation/RestArg.php:59
 #, php-format
 msgid "%1$s: maximum %2$d items allowed."
 msgstr "%1$s: дозволено максимум %2$d елементів."
 
 #. translators: 1: field name, 2: minimum value, 3: maximum value
 #: inc/shared/Validation/RestArg.php:95
-#: production/inc/shared/Validation/RestArg.php:95
 #, php-format
 msgid "%1$s: must be between %2$d and %3$d."
 msgstr "%1$s: має бути між %2$d та %3$d."
 
 #: inc/chat/Core/ChatCore.php:108
-#: production/inc/chat/Core/ChatCore.php:108
 #, php-format
 msgid "%d days ago"
 msgstr "%d днів тому"
 
 #: inc/chat/Core/ChatCore.php:107
-#: production/inc/chat/Core/ChatCore.php:107
 #, php-format
 msgid "%d hr ago"
 msgstr "%d год тому"
 
 #: inc/chat/Core/ChatCore.php:106
-#: production/inc/chat/Core/ChatCore.php:106
 #, php-format
 msgid "%d min ago"
 msgstr "%d хв тому"
 
 #. translators: %d: number of selected categories in one category group
 #: inc/launchpad/Panels/OpportunitiesPanel.php:212
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:212
 #, php-format
 msgid "%d selected"
 msgstr "%d обрано"
 
 #. translators: %s: name of the field that received an invalid value
 #: inc/shared/Validation/RestArg.php:82
-#: production/inc/shared/Validation/RestArg.php:82
 #, php-format
 msgid "%s: expected a number."
 msgstr "%s: очікувалося число."
@@ -150,164 +112,133 @@ msgstr "%s: очікувалося число."
 #. translators: %s: name of the field that received an invalid value
 #: inc/shared/Validation/RestArg.php:170
 #: inc/shared/Validation/RestArg.php:225
-#: production/inc/shared/Validation/RestArg.php:170
-#: production/inc/shared/Validation/RestArg.php:225
 #, php-format
 msgid "%s: expected a string."
 msgstr "%s: очікувався рядок."
 
 #. translators: %s: name of the field that received an invalid value
 #: inc/shared/Validation/RestArg.php:47
-#: production/inc/shared/Validation/RestArg.php:47
 #, php-format
 msgid "%s: expected an array."
 msgstr "%s: очікувався масив."
 
 #. translators: %s: name of the date field
 #: inc/shared/Validation/RestArg.php:132
-#: production/inc/shared/Validation/RestArg.php:132
 #, php-format
 msgid "%s: expected YYYY-MM-DD format."
 msgstr "%s: очікується формат РРРР-ММ-ДД."
 
 #. translators: %s: name of the date field
 #: inc/shared/Validation/RestArg.php:144
-#: production/inc/shared/Validation/RestArg.php:144
 #, php-format
 msgid "%s: not a valid calendar date."
 msgstr "%s: недійсна дата."
 
 #. translators: %d: maximum number of options that can be selected
 #: inc/launchpad/Panels/OpportunitiesPanel.php:256
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:256
 #, php-format
 msgid "(max. %d)"
 msgstr "(макс. %d)"
 
 #. translators: 1: site name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:35
-#: production/inc/notifications/Channels/EmailChannel.php:35
 #, php-format
 msgid "[%1$s] New review on \"%2$s\""
 msgstr "[%1$s] Новий відгук про \"%2$s\""
 
 #. translators: 1: site name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:85
-#: production/inc/notifications/Channels/EmailChannel.php:85
 #, php-format
 msgid "[%1$s] Opportunity submitted for review: \"%2$s\""
 msgstr "[%1$s] Можливість надіслано на розгляд: \"%2$s\""
 
 #. translators: 1: site name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:109
-#: production/inc/notifications/Channels/EmailChannel.php:109
 #, php-format
 msgid "[%1$s] Your opportunity has been published: \"%2$s\""
 msgstr "[%1$s] Вашу можливість опубліковано: \"%2$s\""
 
 #. translators: 1: site name, 2: post title
 #: inc/notifications/Channels/EmailChannel.php:130
-#: production/inc/notifications/Channels/EmailChannel.php:130
 #, php-format
 msgid "[%1$s] Your opportunity needs revisions: \"%2$s\""
 msgstr "[%1$s] Ваша можливість потребує зміни або виправлення: \"%2$s\""
 
 #: inc/gateway/Services/RegisterService.php:128
-#: production/inc/gateway/Services/RegisterService.php:128
 #, php-format
 msgid "[%s] Activate Your Account"
 msgstr "[%s] Активуйте свій обліковий запис"
 
 #. translators: %s: site name
 #: inc/notifications/Channels/EmailChannel.php:60
-#: production/inc/notifications/Channels/EmailChannel.php:60
 #, php-format
 msgid "[%s] New reply to your review"
 msgstr "[%s] Нова відповідь на ваш відгук"
 
 #: inc/gateway/Services/PasswordResetService.php:68
-#: production/inc/gateway/Services/PasswordResetService.php:68
 #, php-format
 msgid "[%s] Password Reset"
 msgstr "[%s] Скидання пароля"
 
 #: inc/news/Api/ArchiveController.php:170
-#: production/inc/news/Api/ArchiveController.php:170
 msgid "A search term is required."
 msgstr "Потрібно ввести пошуковий термін."
 
-#: production/templates/single-project.php:64
 #: templates/single-project.php:64
 msgid "About project"
 msgstr "Про проєкт"
 
 #: inc/launchpad/Services/OpportunitiesService.php:740
-#: production/inc/launchpad/Services/OpportunitiesService.php:740
 msgid "Access denied."
 msgstr "Доступ заборонено."
 
 #: inc/launchpad/Panels/ProfilePanel.php:702
-#: production/inc/launchpad/Panels/ProfilePanel.php:702
 msgid "Account Deleted"
 msgstr "Обліковий запис видалено"
 
-#: inc/launchpad/Api/ProfileController.php:335
-#: production/inc/launchpad/Api/ProfileController.php:335
+#: inc/launchpad/Api/ProfileController.php:334
 msgid "Account deletion"
 msgstr "Видалення облікового запису"
 
 #: inc/launchpad/Services/ProfileService.php:451
-#: production/inc/launchpad/Services/ProfileService.php:451
 msgid "Account deletion failed."
 msgstr "Не вдалося видалити обліковий запис."
 
 #: inc/chat/Panels/ChatPanel.php:57
-#: production/inc/chat/Panels/ChatPanel.php:57
 msgid "Activity"
 msgstr "Активність"
 
-#: inc/chat/Api/ActivityController.php:178
-#: production/inc/chat/Api/ActivityController.php:178
+#: inc/chat/Api/ActivityController.php:177
 msgid "Activity feed"
 msgstr "Стрічка активності"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:83
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:83
+#: inc/tour/Scenarios/OpportunityFormScenario.php:88
 msgid "Add a link to the original source — the organization's website or the page with official details about this opportunity. This helps verify its authenticity."
 msgstr "Додайте посилання на першоджерело — веб-сайт організації або сторінку з офіційною інформацією про цю можливість. Це допоможе перевірити її справжність."
 
 #: inc/blocks/contact-card/render.php:69
-#: production/inc/blocks/contact-card/render.php:69
 msgid "Add a title, a text or a photo."
 msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:934
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:934
 #, php-format
 msgid "Add information about the opportunity. Describe the essence. Min %1$d, max %2$d characters"
 msgstr "Додайте інформацію про можливість. Опишіть суть. Мінімум %1$d, максимум %2$d символів"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:389
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:389
 msgid "Add New"
 msgstr "Додати"
 
-#: production/template-parts/comments-interactive.php:89
 #: template-parts/comments-interactive.php:67
 msgid "Add review"
 msgstr "Додати відгук"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:569
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:569
 #, php-format
 msgid "Add title min %1$d, max %2$d characters"
 msgstr "Заголовок: від %1$d до %2$d символів"
 
 #: inc/listing/Core/ResultsGrid.php:138
-#: production/inc/listing/Core/ResultsGrid.php:138
-#: production/template-parts/control-favorites.php:49
-#: production/template-parts/project-card-opportunity.php:33
-#: production/template-parts/project-card-opportunity.php:89
 #: template-parts/control-favorites.php:49
 #: template-parts/project-card-opportunity.php:33
 #: template-parts/project-card-opportunity.php:89
@@ -315,65 +246,49 @@ msgid "Add to favorites"
 msgstr "Додати у обране"
 
 #: archive-opportunity.php:224
-#: production/archive-opportunity.php:224
-#: production/templates/single-opportunity.php:266
 #: templates/single-opportunity.php:266
 msgid "Add to favorites is only available for registered users."
 msgstr "Додавання до обраного доступне лише для зареєстрованих користувачів."
 
-#: production/templates/single-opportunity.php:223
 #: templates/single-opportunity.php:223
 msgid "Additional information"
 msgstr "Додаткова інформація"
 
 #: inc/launchpad/Services/ProfileService.php:64
-#: production/inc/launchpad/Services/ProfileService.php:64
 msgid "Administrator"
 msgstr "Адміністратор"
 
 #: inc/comments/Core/CommentsCore.php:141
-#: production/inc/comments/Core/CommentsCore.php:102
 msgid "An error occurred while posting."
 msgstr "Під час публікації сталася помилка."
 
 #: inc/notifications/Channels/EmailChannel.php:26
-#: production/inc/notifications/Channels/EmailChannel.php:26
 msgid "an opportunity"
 msgstr "можливість"
 
-#: production/templates/single-opportunity.php:212
 #: templates/single-opportunity.php:212
 msgid "Application form"
 msgstr "Форма заявки"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:648
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:648
 msgid "Application Form URL"
 msgstr "URL форми заявки"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:179
 #: inc/launchpad/Services/OpportunitiesService.php:833
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:179
-#: production/inc/launchpad/Services/OpportunitiesService.php:833
 msgid "At least one beneficiary type is required."
 msgstr "Треба обрати хоча б одного набувача"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:178
 #: inc/launchpad/Services/OpportunitiesService.php:827
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:178
-#: production/inc/launchpad/Services/OpportunitiesService.php:827
 msgid "At least one category is required."
 msgstr "Треба обрати хоча б одну категорію."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:991
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:991
 msgid "Attach File"
 msgstr "Додати файл"
 
 #: inc/launchpad/Services/ProfileService.php:62
-#: production/inc/launchpad/Services/ProfileService.php:62
-#: production/template-parts/comments-interactive.php:180
-#: production/template-parts/comments-interactive.php:283
 #: template-parts/comments-interactive.php:159
 #: template-parts/comments-interactive.php:263
 msgid "Author"
@@ -381,125 +296,96 @@ msgstr "Автор"
 
 #. translators: %avg% = average rating, %count% = number of reviews
 #: inc/comments/Core/CommentsCore.php:143
-#: production/inc/comments/Core/CommentsCore.php:104
 #, php-format
 msgid "Average rating: %avg% out of 5 based on %count% reviews"
 msgstr "Середній рейтинг: %avg% з 5 на основі %count% відгуків"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:558
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1075
-#: inc/tour/Core/TourCore.php:163
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:558
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1075
-#: production/inc/tour/Core/TourCore.php:163
+#: inc/tour/Core/TourCore.php:160
 msgid "Back"
 msgstr "Назад"
 
 #: inc/gateway/Forms/RegisterForm.php:99
 #: inc/gateway/Forms/ResetPasswordForm.php:134
-#: production/inc/gateway/Forms/RegisterForm.php:99
-#: production/inc/gateway/Forms/ResetPasswordForm.php:134
 msgid "Back to Login"
 msgstr "Повернутися до входу"
 
 #: footer.php:90
-#: production/footer.php:90
 msgid "Back to top"
 msgstr "Нагору"
 
-#: inc/launchpad/Api/OpportunitiesController.php:130
+#: inc/launchpad/Api/OpportunitiesController.php:129
 #: inc/launchpad/Panels/OpportunitiesPanel.php:190
 #: inc/launchpad/Panels/OpportunitiesPanel.php:901
 #: inc/listing/Enums/Taxonomy.php:38
 #: inc/listing/Filters/BeneficiariesFilter.php:23
-#: inc/tour/Scenarios/OpportunityFormScenario.php:100
-#: production/inc/launchpad/Api/OpportunitiesController.php:130
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:190
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:901
-#: production/inc/listing/Enums/Taxonomy.php:38
-#: production/inc/listing/Filters/BeneficiariesFilter.php:23
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:100
-#: production/templates/single-opportunity.php:157
+#: inc/tour/Scenarios/OpportunityFormScenario.php:107
 #: templates/single-opportunity.php:157
 msgid "Beneficiaries"
 msgstr "Набувачі"
 
-#: inc/launchpad/Api/ProfileController.php:120
+#: inc/launchpad/Api/ProfileController.php:119
 #: inc/launchpad/Panels/ProfilePanel.php:207
-#: production/inc/launchpad/Api/ProfileController.php:120
-#: production/inc/launchpad/Panels/ProfilePanel.php:207
 msgid "Bio"
 msgstr "Біо"
 
 #: inc/launchpad/Panels/ProfilePanel.php:397
-#: production/inc/launchpad/Panels/ProfilePanel.php:397
 msgid "Biographical Info"
 msgstr "Поділіться додатковою інформацією про вас"
 
 #: inc/blocks/hero/labels.php:18
-#: production/inc/blocks/hero/labels.php:18
 msgctxt "block attribute label"
 msgid "Bottom text"
 msgstr ""
 
 #: inc/blocks/news/labels.php:16
-#: production/inc/blocks/news/labels.php:16
 msgctxt "block attribute label"
 msgid "Button text"
 msgstr ""
 
 #: inc/blocks/news/labels.php:17
-#: production/inc/blocks/news/labels.php:17
 msgctxt "block attribute label"
 msgid "Button URL (empty = news archive)"
 msgstr ""
 
 #: inc/blocks/accordion-opportunities-item/labels.php:14
-#: production/inc/blocks/accordion-opportunities-item/labels.php:14
 msgctxt "block attribute label"
 msgid "Category"
 msgstr ""
 
 #: inc/blocks/video-text/labels.php:17
-#: production/inc/blocks/video-text/labels.php:17
 msgctxt "block attribute label"
 msgid "Cover image"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:21
-#: production/inc/blocks/hero/labels.php:21
 msgctxt "block attribute label"
 msgid "Format source 1 (AVIF)"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:22
-#: production/inc/blocks/hero/labels.php:22
 msgctxt "block attribute label"
 msgid "Format source 2 (WebP)"
 msgstr ""
 
 #: inc/blocks/news/labels.php:14
 #: inc/blocks/projects/labels.php:13
-#: production/inc/blocks/news/labels.php:14
-#: production/inc/blocks/projects/labels.php:13
 msgctxt "block attribute label"
 msgid "Label"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:17
-#: production/inc/blocks/hero/labels.php:17
 msgctxt "block attribute label"
 msgid "Link: add an opportunity"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:16
-#: production/inc/blocks/hero/labels.php:16
 msgctxt "block attribute label"
 msgid "Link: browse opportunities"
 msgstr ""
 
 #: inc/blocks/projects/labels.php:15
-#: production/inc/blocks/projects/labels.php:15
 msgctxt "block attribute label"
 msgid "Number of projects"
 msgstr ""
@@ -507,33 +393,26 @@ msgstr ""
 #: inc/blocks/accordion-opportunities-item/labels.php:15
 #: inc/blocks/contact-card/labels.php:15
 #: inc/blocks/photo-text/labels.php:15
-#: production/inc/blocks/accordion-opportunities-item/labels.php:15
-#: production/inc/blocks/contact-card/labels.php:15
-#: production/inc/blocks/photo-text/labels.php:15
 msgctxt "block attribute label"
 msgid "Photo"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:19
-#: production/inc/blocks/hero/labels.php:19
 msgctxt "block attribute label"
 msgid "Photo (fallback: JPEG or PNG)"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo-item/labels.php:13
-#: production/inc/blocks/accordion-two-photo-item/labels.php:13
 msgctxt "block attribute label"
 msgid "Photo 1"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo-item/labels.php:14
-#: production/inc/blocks/accordion-two-photo-item/labels.php:14
 msgctxt "block attribute label"
 msgid "Photo 2"
 msgstr ""
 
 #: inc/blocks/hero/labels.php:15
-#: production/inc/blocks/hero/labels.php:15
 msgctxt "block attribute label"
 msgid "Subtitle"
 msgstr ""
@@ -541,9 +420,6 @@ msgstr ""
 #: inc/blocks/contact-card/labels.php:14
 #: inc/blocks/photo-text/labels.php:16
 #: inc/blocks/video-text/labels.php:16
-#: production/inc/blocks/contact-card/labels.php:14
-#: production/inc/blocks/photo-text/labels.php:16
-#: production/inc/blocks/video-text/labels.php:16
 msgctxt "block attribute label"
 msgid "Text"
 msgstr ""
@@ -554,96 +430,76 @@ msgstr ""
 #: inc/blocks/photo-text/labels.php:14
 #: inc/blocks/projects/labels.php:14
 #: inc/blocks/video-text/labels.php:14
-#: production/inc/blocks/contact-card/labels.php:13
-#: production/inc/blocks/hero/labels.php:14
-#: production/inc/blocks/news/labels.php:15
-#: production/inc/blocks/photo-text/labels.php:14
-#: production/inc/blocks/projects/labels.php:14
-#: production/inc/blocks/video-text/labels.php:14
 msgctxt "block attribute label"
 msgid "Title"
 msgstr ""
 
 #: inc/blocks/video-text/labels.php:15
-#: production/inc/blocks/video-text/labels.php:15
 msgctxt "block attribute label"
 msgid "Video URL (YouTube or Vimeo)"
 msgstr ""
 
 #: inc/blocks/animated-text/block.json
-#: production/inc/blocks/animated-text/block.json
 msgctxt "block description"
 msgid "A large statement in a rounded tinted section — paragraphs and headings."
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block description"
 msgid "A photo, a heading and a short text next to the site's contact links from Theme Settings."
 msgstr ""
 
 #: inc/blocks/faq/block.json
-#: production/inc/blocks/faq/block.json
 msgctxt "block description"
 msgid "Frequently asked questions as a native accordion (one open at a time) with FAQPage structured data."
 msgstr ""
 
 #: inc/blocks/hero/block.json
-#: production/inc/blocks/hero/block.json
 msgctxt "block description"
 msgid "Full-screen first section: heading, subtitle, two calls to action and a background photo, tuned for the fastest first paint."
 msgstr ""
 
 #: inc/blocks/news/block.json
-#: production/inc/blocks/news/block.json
 msgctxt "block description"
 msgid "Latest news post from every top-level category, with a link to the news archive."
 msgstr ""
 
 #: inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
 msgctxt "block description"
 msgid "Numbered stack of sections, each with a title, a text and two photos."
 msgstr ""
 
 #: inc/blocks/accordion-opportunities-item/block.json
-#: production/inc/blocks/accordion-opportunities-item/block.json
 msgctxt "block description"
 msgid "One category of the accordion: its name links to the listing, with a description and a photo."
 msgstr ""
 
 #: inc/blocks/accordion-two-photo-item/block.json
-#: production/inc/blocks/accordion-two-photo-item/block.json
 msgctxt "block description"
 msgid "One numbered section: title, text and two photos."
 msgstr ""
 
 #: inc/blocks/faq-item/block.json
-#: production/inc/blocks/faq-item/block.json
 msgctxt "block description"
 msgid "One question with its answer."
 msgstr ""
 
 #: inc/blocks/accordion-opportunities/block.json
-#: production/inc/blocks/accordion-opportunities/block.json
 msgctxt "block description"
 msgid "Opportunity categories as an expandable list: each item links to its category listing and reveals a description and a photo."
 msgstr ""
 
 #: inc/blocks/video-text/block.json
-#: production/inc/blocks/video-text/block.json
 msgctxt "block description"
 msgid "Section with a title, a click-to-play video and a text column."
 msgstr ""
 
 #: inc/blocks/photo-text/block.json
-#: production/inc/blocks/photo-text/block.json
 msgctxt "block description"
 msgid "Section with a title, a photo and a text column."
 msgstr ""
 
 #: inc/blocks/projects/block.json
-#: production/inc/blocks/projects/block.json
 msgctxt "block description"
 msgid "The latest projects as a horizontally scrolling row of cards with arrow buttons."
 msgstr ""
@@ -651,285 +507,234 @@ msgstr ""
 #: inc/blocks/accordion-opportunities/block.json
 #: inc/blocks/accordion-two-photo/block.json
 #: inc/blocks/faq/block.json
-#: production/inc/blocks/accordion-opportunities/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/faq/block.json
 msgctxt "block keyword"
 msgid "accordion"
 msgstr ""
 
 #: inc/blocks/animated-text/block.json
-#: production/inc/blocks/animated-text/block.json
 msgctxt "block keyword"
 msgid "animated"
 msgstr ""
 
 #: inc/blocks/projects/block.json
-#: production/inc/blocks/projects/block.json
 msgctxt "block keyword"
 msgid "carousel"
 msgstr ""
 
 #: inc/blocks/accordion-opportunities/block.json
 #: inc/blocks/news/block.json
-#: production/inc/blocks/accordion-opportunities/block.json
-#: production/inc/blocks/news/block.json
 msgctxt "block keyword"
 msgid "categories"
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block keyword"
 msgid "contact"
 msgstr ""
 
 #: inc/blocks/hero/block.json
-#: production/inc/blocks/hero/block.json
 msgctxt "block keyword"
 msgid "cover"
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block keyword"
 msgid "email"
 msgstr ""
 
 #: inc/blocks/faq/block.json
-#: production/inc/blocks/faq/block.json
 msgctxt "block keyword"
 msgid "faq"
 msgstr ""
 
 #: inc/blocks/hero/block.json
-#: production/inc/blocks/hero/block.json
 msgctxt "block keyword"
 msgid "first screen"
 msgstr ""
 
 #: inc/blocks/hero/block.json
-#: production/inc/blocks/hero/block.json
 msgctxt "block keyword"
 msgid "hero"
 msgstr ""
 
 #: inc/blocks/photo-text/block.json
-#: production/inc/blocks/photo-text/block.json
 msgctxt "block keyword"
 msgid "image"
 msgstr ""
 
 #: inc/blocks/news/block.json
-#: production/inc/blocks/news/block.json
 msgctxt "block keyword"
 msgid "latest"
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block keyword"
 msgid "linkedin"
 msgstr ""
 
 #: inc/blocks/news/block.json
-#: production/inc/blocks/news/block.json
 msgctxt "block keyword"
 msgid "news"
 msgstr ""
 
 #: inc/blocks/accordion-opportunities/block.json
-#: production/inc/blocks/accordion-opportunities/block.json
 msgctxt "block keyword"
 msgid "opportunities"
 msgstr ""
 
 #: inc/blocks/photo-text/block.json
-#: production/inc/blocks/photo-text/block.json
 msgctxt "block keyword"
 msgid "photo"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
 msgctxt "block keyword"
 msgid "photos"
 msgstr ""
 
 #: inc/blocks/projects/block.json
-#: production/inc/blocks/projects/block.json
 msgctxt "block keyword"
 msgid "projects"
 msgstr ""
 
 #: inc/blocks/faq/block.json
-#: production/inc/blocks/faq/block.json
 msgctxt "block keyword"
 msgid "questions"
 msgstr ""
 
 #: inc/blocks/projects/block.json
-#: production/inc/blocks/projects/block.json
 msgctxt "block keyword"
 msgid "slider"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
 msgctxt "block keyword"
 msgid "stack"
 msgstr ""
 
 #: inc/blocks/animated-text/block.json
-#: production/inc/blocks/animated-text/block.json
 msgctxt "block keyword"
 msgid "statement"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
 msgctxt "block keyword"
 msgid "steps"
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block keyword"
 msgid "telegram"
 msgstr ""
 
 #: inc/blocks/animated-text/block.json
 #: inc/blocks/photo-text/block.json
-#: production/inc/blocks/animated-text/block.json
-#: production/inc/blocks/photo-text/block.json
 msgctxt "block keyword"
 msgid "text"
 msgstr ""
 
 #: inc/blocks/video-text/block.json
-#: production/inc/blocks/video-text/block.json
 msgctxt "block keyword"
 msgid "video"
 msgstr ""
 
 #: inc/blocks/video-text/block.json
-#: production/inc/blocks/video-text/block.json
 msgctxt "block keyword"
 msgid "vimeo"
 msgstr ""
 
 #: inc/blocks/video-text/block.json
-#: production/inc/blocks/video-text/block.json
 msgctxt "block keyword"
 msgid "youtube"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo-item/block.json
-#: production/inc/blocks/accordion-two-photo-item/block.json
 msgctxt "block title"
 msgid "Accordion item"
 msgstr ""
 
 #: inc/blocks/accordion-opportunities/block.json
-#: production/inc/blocks/accordion-opportunities/block.json
 msgctxt "block title"
 msgid "Accordion opportunities"
 msgstr ""
 
 #: inc/blocks/accordion-two-photo/block.json
-#: production/inc/blocks/accordion-two-photo/block.json
 msgctxt "block title"
 msgid "Accordion two photo"
 msgstr ""
 
 #: inc/blocks/animated-text/block.json
-#: production/inc/blocks/animated-text/block.json
 msgctxt "block title"
 msgid "Animated text"
 msgstr ""
 
 #: inc/blocks/contact-card/block.json
-#: production/inc/blocks/contact-card/block.json
 msgctxt "block title"
 msgid "Contact card"
 msgstr ""
 
 #: inc/blocks/faq/block.json
-#: production/inc/blocks/faq/block.json
 msgctxt "block title"
 msgid "FAQ"
 msgstr ""
 
 #: inc/blocks/hero/block.json
-#: production/inc/blocks/hero/block.json
 msgctxt "block title"
 msgid "Hero"
 msgstr ""
 
 #: inc/blocks/news/block.json
-#: production/inc/blocks/news/block.json
 msgctxt "block title"
 msgid "News"
 msgstr ""
 
 #: inc/blocks/accordion-opportunities-item/block.json
-#: production/inc/blocks/accordion-opportunities-item/block.json
 msgctxt "block title"
 msgid "Opportunity category"
 msgstr ""
 
 #: inc/blocks/photo-text/block.json
-#: production/inc/blocks/photo-text/block.json
 msgctxt "block title"
 msgid "Photo & Text"
 msgstr ""
 
 #: inc/blocks/projects/block.json
-#: production/inc/blocks/projects/block.json
 msgctxt "block title"
 msgid "Projects carousel"
 msgstr ""
 
 #: inc/blocks/faq-item/block.json
-#: production/inc/blocks/faq-item/block.json
 msgctxt "block title"
 msgid "Question"
 msgstr ""
 
 #: inc/blocks/video-text/block.json
-#: production/inc/blocks/video-text/block.json
 msgctxt "block title"
 msgid "Video & Text"
 msgstr ""
 
-#: production/template-parts/breadcrumbs.php:49
 #: template-parts/breadcrumbs.php:49
 msgid "Breadcrumbs"
 msgstr "Хлібні кріхти"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:71
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:71
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:69
 msgid "Browse free opportunities published by organizations and individuals. You can comment, rate, and save the ones that interest you. Want to share an opportunity yourself? We just need a bit more information about you first."
 msgstr "Переглядайте безкоштовні можливості, опубліковані організаціями та окремими особами. Ви можете коментувати, оцінювати та зберігати ті, що вас цікавлять. Хочете самі поділитися можливістю? Нам потрібно трохи більше інформації про вас."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:821
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:821
 msgid "Bucha c., Vesele v., Obolon..."
 msgstr "Буча м, Веселе с, Оболонь..."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:789
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:789
 msgid "Buchanskyi r-n, Dolynska tg.."
 msgstr "Бучанський р-н, Долинська тг"
 
-#. translators: %s: policy links
-#: production/template-parts/contact-section.php:102
-#: template-parts/contact-section.php:102
+#. translators: %s: policy link
+#: template-parts/contact-section.php:76
 #, php-format
 msgid "By clicking the “Submit” button, you automatically agree to the %s."
 msgstr "Натискаючи кнопку “Відправити”, ви автоматично погоджуєтесь із %s."
 
-#: production/template-parts/control-header-auth.php:61
 #: template-parts/control-header-auth.php:61
 msgid "Cabinet"
 msgstr "Кабінет"
@@ -939,15 +744,6 @@ msgstr "Кабінет"
 #: inc/launchpad/Panels/ProfilePanel.php:517
 #: inc/launchpad/Panels/ProfilePanel.php:619
 #: inc/launchpad/Panels/ProfilePanel.php:686
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1119
-#: production/inc/launchpad/Panels/ProfilePanel.php:437
-#: production/inc/launchpad/Panels/ProfilePanel.php:517
-#: production/inc/launchpad/Panels/ProfilePanel.php:619
-#: production/inc/launchpad/Panels/ProfilePanel.php:686
-#: production/template-parts/comments-interactive.php:138
-#: production/template-parts/comments-interactive.php:251
-#: production/template-parts/comments-interactive.php:328
-#: production/template-parts/comments-interactive.php:366
 #: template-parts/comments-interactive.php:117
 #: template-parts/comments-interactive.php:231
 #: template-parts/comments-interactive.php:309
@@ -956,16 +752,12 @@ msgid "Cancel"
 msgstr "Скасувати"
 
 #: inc/blocks/projects/render.php:90
-#: production/inc/blocks/projects/render.php:90
 msgid "carousel"
 msgstr ""
 
-#: inc/launchpad/Api/OpportunitiesController.php:91
+#: inc/launchpad/Api/OpportunitiesController.php:90
 #: inc/launchpad/Panels/OpportunitiesPanel.php:184
-#: inc/tour/Scenarios/OpportunityFormScenario.php:91
-#: production/inc/launchpad/Api/OpportunitiesController.php:91
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:184
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:91
+#: inc/tour/Scenarios/OpportunityFormScenario.php:97
 msgid "Categories"
 msgstr "Категорії"
 
@@ -973,11 +765,6 @@ msgstr "Категорії"
 #: inc/blocks/Core/BlocksCore.php:266
 #: inc/listing/Enums/Taxonomy.php:37
 #: inc/listing/Filters/CategoryFilter.php:31
-#: production/archive-opportunity.php:65
-#: production/inc/blocks/Core/BlocksCore.php:266
-#: production/inc/listing/Enums/Taxonomy.php:37
-#: production/inc/listing/Filters/CategoryFilter.php:31
-#: production/templates/single-opportunity.php:52
 #: templates/single-opportunity.php:52
 msgid "Category"
 msgstr "Категорія"
@@ -989,140 +776,105 @@ msgstr "Індекс категорій можливостей"
 #: inc/launchpad/Panels/ProfilePanel.php:261
 #: inc/launchpad/Panels/ProfilePanel.php:558
 #: inc/launchpad/Panels/ProfilePanel.php:611
-#: production/inc/launchpad/Panels/ProfilePanel.php:261
-#: production/inc/launchpad/Panels/ProfilePanel.php:558
-#: production/inc/launchpad/Panels/ProfilePanel.php:611
 msgid "Change Email"
 msgstr "Змінити електронну пошту"
 
 #: inc/launchpad/Panels/ProfilePanel.php:219
-#: production/inc/launchpad/Panels/ProfilePanel.php:219
 msgid "Change Password"
 msgstr "Змінити пароль"
 
 #: inc/launchpad/Panels/ProfilePanel.php:614
-#: production/inc/launchpad/Panels/ProfilePanel.php:614
 msgid "Changing..."
 msgstr "Зміна..."
 
 #: inc/chat/Panels/ChatPanel.php:27
-#: production/inc/chat/Panels/ChatPanel.php:27
 msgid "Chat"
 msgstr "Сповіщення"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:101
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:101
+#: inc/tour/Scenarios/OpportunityFormScenario.php:108
 msgid "Choose who this opportunity is intended for — the groups of people who can benefit from it."
 msgstr "Оберіть, для кого призначена ця можливість — групи людей, які можуть отримати від неї користь."
 
 #: inc/acf/blocks/christmas-tree/register.php:4
 #: inc/acf/blocks/christmas-tree/register.php:5
-#: production/inc/acf/blocks/christmas-tree/register.php:4
-#: production/inc/acf/blocks/christmas-tree/register.php:5
 msgid "ChristmasTree"
 msgstr ""
 
 #: inc/listing/Filters/LocationsFilterSimple.php:135
-#: production/inc/listing/Filters/LocationsFilterSimple.php:135
 msgid "City, Raion, Oblast..."
 msgstr "Місто, район, область..."
 
-#: production/template-parts/search-modal.php:38
 #: template-parts/search-modal.php:38
 msgid "Clear"
 msgstr "Очистити"
 
 #: archive-opportunity.php:147
 #: inc/listing/Core/ResultsGrid.php:65
-#: production/archive-opportunity.php:147
-#: production/inc/listing/Core/ResultsGrid.php:65
 msgid "Clear all"
 msgstr "Очистити всі"
 
 #: inc/listing/Core/ResultsGrid.php:73
-#: production/inc/listing/Core/ResultsGrid.php:73
 msgid "Clear all filters"
 msgstr "Очистити всі фільтри"
 
 #: archive-opportunity.php:206
 #: header.php:107
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1096
-#: production/archive-opportunity.php:206
-#: production/header.php:107
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1096
-#: production/template-parts/element-popup.php:52
 #: template-parts/element-popup.php:52
 msgid "Close"
 msgstr "Закрити"
 
 #: archive-opportunity.php:129
 #: archive-opportunity.php:205
-#: production/archive-opportunity.php:129
-#: production/archive-opportunity.php:205
 msgid "Close filters"
 msgstr "Закрити фільтри"
 
 #: inc/comments/Api/CommentsController.php:58
-#: production/inc/comments/Api/CommentsController.php:39
 msgid "Comment"
 msgstr "Коментар"
 
 #: inc/comments/Services/CommentsService.php:311
-#: production/inc/comments/Services/CommentsService.php:259
 msgid "Comment not found."
 msgstr "Коментар не знайдено."
 
 #: inc/comments/Api/CommentsController.php:233
-#: production/inc/comments/Api/CommentsController.php:209
 msgid "Comment posting"
 msgstr "Публікація коментарів"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:486
 #: inc/launchpad/Panels/StatsPanel.php:68
 #: inc/listing/Core/ResultsGrid.php:228
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:486
-#: production/inc/launchpad/Panels/StatsPanel.php:68
-#: production/inc/listing/Core/ResultsGrid.php:228
 msgid "Comments"
 msgstr "Коментарі"
 
 #: inc/comments/Services/CommentsService.php:212
-#: production/inc/comments/Services/CommentsService.php:171
 msgid "Comments are not allowed on this content."
 msgstr "Коментарі до цього контенту заборонені."
 
 #: inc/comments/Services/CommentsService.php:208
-#: production/inc/comments/Services/CommentsService.php:167
 msgid "Comments are only allowed on published posts."
 msgstr "Коментарі дозволені лише до опублікованих постів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:593
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:593
 msgid "Company"
 msgstr "Компанія"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:167
 #: inc/launchpad/Services/OpportunitiesService.php:813
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:167
-#: production/inc/launchpad/Services/OpportunitiesService.php:813
 msgid "Company is required."
 msgstr "Організація обов'язкова."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:169
 #: inc/launchpad/Services/OpportunitiesService.php:816
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:169
-#: production/inc/launchpad/Services/OpportunitiesService.php:816
 #, php-format
 msgid "Company must be at least %d characters."
 msgstr "Назва надавача має містити щонайменше %d символів."
 
-#: production/template-parts/contact-section.php:26
 #: template-parts/contact-section.php:26
 msgid "Contact"
 msgstr ""
 
 #: inc/contact/Api/ContactController.php:53
-#: production/inc/contact/Api/ContactController.php:53
 msgid "Contact form"
 msgstr ""
 
@@ -1130,279 +882,214 @@ msgstr ""
 msgid "Contact Page"
 msgstr ""
 
-#: production/templates/page-contact.php:27
 #: templates/page-contact.php:27
 msgid "Contact Us"
 msgstr "Відкриті до діалогу"
 
 #: front-page.php:21
-#: production/front-page.php:21
-#: production/templates/page-contact.php:26
 #: templates/page-contact.php:26
 msgid "Contacts"
 msgstr "Контактуй"
 
 #. translators: %s: Name of current post. Only visible to screen readers
-#: production/template-parts/content.php:18
 #: template-parts/content.php:18
 #, php-format
 msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
 msgstr ""
 
 #: inc/launchpad/Services/ProfileService.php:61
-#: production/inc/launchpad/Services/ProfileService.php:61
 msgid "Contributor"
 msgstr "Учасник"
 
-#: inc/shared/Core/AbstractApiController.php:205
-#: production/inc/shared/Core/AbstractApiController.php:205
+#: inc/shared/Core/AbstractApiController.php:206
 msgid "Cookie check failed."
 msgstr "Перевірка файлів cookie не вдалася."
 
 #: inc/social-share/Core/SocialShareCore.php:93
-#: production/inc/social-share/Core/SocialShareCore.php:93
 msgid "Copy failed"
 msgstr "Не вдалося скопіювати"
 
-#: production/template-parts/social-share.php:40
 #: template-parts/social-share.php:40
 msgid "Copy link"
 msgstr "Копіювати посилання"
 
 #: inc/news/Core/NewsCore.php:118
-#: production/inc/news/Core/NewsCore.php:118
 msgid "Could not load more items. Please try again."
 msgstr "Не вдалося завантажити більше елементів. Спробуйте ще раз."
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:133
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:133
 msgid "Could not reach Telegram API to verify the bot."
 msgstr ""
 
 #: inc/launchpad/Services/OpportunitiesService.php:725
-#: production/inc/launchpad/Services/OpportunitiesService.php:725
 msgid "Could not save opportunity. Please try again."
 msgstr "Не вдалося зберегти можливість. Спробуйте ще раз."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:659
 #: inc/listing/Filters/CountryFilter.php:33
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:659
-#: production/inc/listing/Filters/CountryFilter.php:33
 msgid "Country"
 msgstr "Країна"
 
 #: inc/gateway/Forms/RegisterForm.php:49
-#: production/inc/gateway/Forms/RegisterForm.php:49
 msgid "Create Account"
 msgstr "Створити обліковий запис"
 
 #: inc/gateway/Forms/LoginForm.php:150
-#: production/inc/gateway/Forms/LoginForm.php:150
 msgid "Create account"
 msgstr "Створити обліковий запис"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:464
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:464
 msgid "Created"
 msgstr "Створено"
 
-#: inc/launchpad/Api/OpportunitiesController.php:441
-#: production/inc/launchpad/Api/OpportunitiesController.php:441
+#: inc/launchpad/Api/OpportunitiesController.php:440
 msgid "Created successfully"
 msgstr "Успішно створено"
 
 #: inc/launchpad/Panels/ProfilePanel.php:454
 #: inc/launchpad/Panels/ProfilePanel.php:580
-#: production/inc/launchpad/Panels/ProfilePanel.php:454
-#: production/inc/launchpad/Panels/ProfilePanel.php:580
 msgid "Current Password"
 msgstr "Поточний пароль"
 
 #: inc/launchpad/Api/SecurityController.php:42
-#: production/inc/launchpad/Api/SecurityController.php:42
 msgid "Current password"
 msgstr "Поточний пароль"
 
 #: inc/blocks/Core/BlocksCore.php:123
-#: production/inc/blocks/Core/BlocksCore.php:123
 msgid "Custom Blocks"
 msgstr ""
 
-#: production/template-parts/contact-section.php:94
-#: production/template-parts/contact-section.php:97
-#: template-parts/contact-section.php:94
-#: template-parts/contact-section.php:97
+#: template-parts/contact-section.php:80
 msgid "Data Collection Policy"
 msgstr "Політика збору даних"
 
-#: production/templates/single-opportunity.php:103
 #: templates/single-opportunity.php:103
 msgid "Dates"
 msgstr "Дати"
 
 #: inc/launchpad/Panels/ProfilePanel.php:635
-#: production/inc/launchpad/Panels/ProfilePanel.php:635
 msgid "Delete Account"
 msgstr "Видалити обліковий запис"
 
 #: inc/launchpad/Panels/ProfilePanel.php:678
-#: production/inc/launchpad/Panels/ProfilePanel.php:678
 msgid "Delete my account"
 msgstr "Видалити мій обліковий запис"
 
 #: inc/launchpad/Panels/ProfilePanel.php:407
-#: production/inc/launchpad/Panels/ProfilePanel.php:407
 msgid "Delete profile"
 msgstr "Видалити профіль"
 
 #: inc/launchpad/Panels/ProfilePanel.php:681
-#: production/inc/launchpad/Panels/ProfilePanel.php:681
 msgid "Deleting..."
 msgstr "Видалення..."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:931
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:931
 msgid "Describe the opportunity"
 msgstr "Опишіть можливість."
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:110
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:110
+#: inc/tour/Scenarios/OpportunityFormScenario.php:118
 msgid "Describe the opportunity in detail — what it offers, who can apply, and how to participate. Be clear and specific to help people understand if it's right for them."
 msgstr "Детально опишіть можливість — що пропонується, хто може подати заявку та як взяти участь. Будьте чіткими та конкретними, щоб допомогти людям зрозуміти, чи підходить вона їм."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:928
 #: inc/launchpad/Panels/ProfilePanel.php:395
-#: inc/tour/Scenarios/OpportunityFormScenario.php:109
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:928
-#: production/inc/launchpad/Panels/ProfilePanel.php:395
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:109
-#: inc/blocks/accordion-opportunities/build/editor.js:87
+#: inc/tour/Scenarios/OpportunityFormScenario.php:117
 #: inc/blocks/accordion-opportunities/editor/item.js:96
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:110
 msgid "Description"
 msgstr "Опис"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:173
 #: inc/launchpad/Services/OpportunitiesService.php:802
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:173
-#: production/inc/launchpad/Services/OpportunitiesService.php:802
 msgid "Description is required."
 msgstr "Опис обов'язковий."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:175
 #: inc/launchpad/Services/OpportunitiesService.php:805
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:175
-#: production/inc/launchpad/Services/OpportunitiesService.php:805
 #, php-format
 msgid "Description must be at least %d characters."
 msgstr "Опис має містити щонайменше %d символів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:959
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:959
 msgid "Details"
 msgstr "Деталі"
 
-#: production/template-parts/pagination.php:106
 #: template-parts/pagination.php:106
 msgid "Dismiss"
 msgstr "Відхилити"
 
-#: inc/launchpad/Api/ProfileController.php:104
-#: production/inc/launchpad/Api/ProfileController.php:104
+#: inc/launchpad/Api/ProfileController.php:103
 msgid "Display name"
 msgstr "Відображуване ім'я"
 
 #: inc/launchpad/Panels/ProfilePanel.php:335
-#: production/inc/launchpad/Panels/ProfilePanel.php:335
 msgid "Display name publicly as"
 msgstr "Публічно показувати ім'я як"
 
 #: front-page.php:23
-#: production/front-page.php:23
-#: production/template-parts/contact-section.php:28
 #: template-parts/contact-section.php:28
 msgid "Do you have any questions or suggestions?<br />Leave a request and we will respond within 2 business days."
 msgstr "Залишились питання чи пропозиції?<br />Залиш заявку і ми дамо відповідь протягом 2 робочих днів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:977
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:977
-#: production/templates/single-opportunity.php:233
 #: templates/single-opportunity.php:233
 msgid "Document"
 msgstr "Документ"
 
-#: inc/tour/Core/TourCore.php:164
-#: production/inc/tour/Core/TourCore.php:164
+#: inc/tour/Core/TourCore.php:161
 msgid "Done"
 msgstr "Готово"
 
 #: inc/launchpad/Panels/ProfilePanel.php:384
-#: production/inc/launchpad/Panels/ProfilePanel.php:384
 msgid "dou.ua, https://me.ua"
 msgstr ""
 
 #: inc/launchpad/Enums/OpportunityStatus.php:25
-#: production/inc/launchpad/Enums/OpportunityStatus.php:25
 msgid "Draft"
 msgstr "Чернетка"
 
 #: inc/launchpad/Enums/OpportunityStatus.php:37
-#: production/inc/launchpad/Enums/OpportunityStatus.php:37
 msgid "Drafts"
 msgstr "Чернетки"
 
 #: inc/launchpad/Panels/ProfilePanel.php:297
-#: production/inc/launchpad/Panels/ProfilePanel.php:297
 msgid "e.g. Dow"
 msgstr "напр., Мельник"
 
 #: inc/launchpad/Panels/ProfilePanel.php:236
-#: production/inc/launchpad/Panels/ProfilePanel.php:236
 msgid "e.g. Jane"
 msgstr "напр., Єва"
 
 #: inc/launchpad/Panels/ProfilePanel.php:312
-#: production/inc/launchpad/Panels/ProfilePanel.php:312
 msgid "e.g. Janie, kat25"
 msgstr "напр., kat25, early_bird"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:528
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:528
-#: production/template-parts/comments-interactive.php:208
-#: production/template-parts/comments-interactive.php:301
 #: template-parts/comments-interactive.php:187
 #: template-parts/comments-interactive.php:281
 msgid "Edit"
 msgstr "Редагувати"
 
 #: inc/notifications/Broadcast/TelegramEditorChannel.php:88
-#: production/inc/notifications/Broadcast/TelegramEditorChannel.php:88
 msgid "Edit in admin"
 msgstr "Редагувати в адмінці"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:208
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:208
 msgid "Edit Opportunity"
 msgstr "Редагувати можливість"
 
 #: inc/launchpad/Panels/ProfilePanel.php:215
-#: production/inc/launchpad/Panels/ProfilePanel.php:215
 msgid "Edit Profile"
 msgstr "Редагувати профіль"
 
 #: inc/comments/Services/CommentsService.php:319
-#: production/inc/comments/Services/CommentsService.php:270
 msgid "Edit time limit expired (15 min)."
 msgstr "Термін редагування минув (15 хв.)."
 
 #: inc/notifications/Channels/EmailChannel.php:144
-#: production/inc/notifications/Channels/EmailChannel.php:144
 msgid "Edit your draft here:"
 msgstr ""
 
 #: inc/launchpad/Services/ProfileService.php:63
-#: production/inc/launchpad/Services/ProfileService.php:63
 msgid "Editor"
 msgstr "Редактор"
 
@@ -1411,140 +1098,108 @@ msgstr "Редактор"
 #: inc/gateway/Api/RegisterController.php:56
 #: inc/launchpad/Panels/ProfilePanel.php:145
 #: inc/launchpad/Panels/ProfilePanel.php:256
-#: production/inc/contact/Channels/EmailChannel.php:58
-#: production/inc/contact/Channels/TelegramChannel.php:82
-#: production/inc/gateway/Api/RegisterController.php:56
-#: production/inc/launchpad/Panels/ProfilePanel.php:145
-#: production/inc/launchpad/Panels/ProfilePanel.php:256
-#: production/template-parts/contact-section.php:51
 #: template-parts/contact-section.php:51
 msgid "Email"
 msgstr "Електронна пошта"
 
-#: inc/launchpad/Api/ProfileController.php:323
-#: production/inc/launchpad/Api/ProfileController.php:323
+#: inc/launchpad/Api/ProfileController.php:322
 msgid "Email change"
 msgstr "Зміна електронної пошти"
 
 #: inc/shared/Policy/PasswordPolicy.php:114
-#: production/inc/shared/Policy/PasswordPolicy.php:114
 msgid "Email is required"
 msgstr "Потрібно вказати електронну пошту"
 
-#: inc/launchpad/Api/ProfileController.php:269
-#: production/inc/launchpad/Api/ProfileController.php:269
+#: inc/launchpad/Api/ProfileController.php:268
 msgid "Email updated."
 msgstr "Електронну пошту оновлено."
 
 #: inc/contact/Support/ContactLinks.php:76
-#: production/inc/contact/Support/ContactLinks.php:76
 msgid "Email:"
 msgstr "Email:"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:619
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:619
 msgid "End Date"
 msgstr "Дата закінчення"
 
-#: inc/launchpad/Api/OpportunitiesController.php:84
-#: production/inc/launchpad/Api/OpportunitiesController.php:84
+#: inc/launchpad/Api/OpportunitiesController.php:83
 msgid "End date"
 msgstr "Дата завершення"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:193
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:193
 msgid "End date cannot be before start date."
 msgstr "Дата завершення не може бути раніше дати початку."
 
-#: production/template-parts/search-modal.php:29
 #: template-parts/search-modal.php:29
 msgid "Enter a search term"
 msgstr "Напишіть слово для пошуку"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:74
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:74
+#: inc/tour/Scenarios/OpportunityFormScenario.php:78
 msgid "Enter the name of the organization providing this opportunity — whether it's an NGO, foundation, government body, or another entity."
 msgstr "Введіть назву організації, яка надає цю можливість — неурядову організацію, фонд, державний орган чи іншу організацію."
 
-#: production/template-parts/comments-interactive.php:93
 #: template-parts/comments-interactive.php:71
 msgid "Enter to comment"
 msgstr "Увійдіть щоб залишити коментар"
 
 #: inc/gateway/Forms/RegisterForm.php:52
-#: production/inc/gateway/Forms/RegisterForm.php:52
 msgid "Enter your details to receive an activation link."
 msgstr "Введіть свої дані, щоб отримати посилання для активації."
 
-#: production/template-parts/contact-section.php:58
 #: template-parts/contact-section.php:58
 msgid "Enter your email"
 msgstr "Email"
 
 #: inc/gateway/Forms/LostPasswordForm.php:52
-#: production/inc/gateway/Forms/LostPasswordForm.php:52
 msgid "Enter your login or email to receive a reset link."
 msgstr "Введіть свій логін або електронну пошту, щоб отримати посилання для скидання пароля."
 
-#: production/template-parts/contact-section.php:59
 #: template-parts/contact-section.php:59
 msgid "Enter your message"
 msgstr "Напишіть текст повідомлення"
 
-#: production/template-parts/contact-section.php:56
 #: template-parts/contact-section.php:56
 msgid "Enter your name"
 msgstr "Напишіть ім'я"
 
 #: inc/launchpad/Panels/ProfilePanel.php:561
-#: production/inc/launchpad/Panels/ProfilePanel.php:561
 msgid "Enter your new email address and current password to confirm the change."
 msgstr "Введіть нову адресу електронної пошти та поточний пароль, щоб підтвердити зміну."
 
 #: inc/launchpad/Panels/ProfilePanel.php:647
-#: production/inc/launchpad/Panels/ProfilePanel.php:647
 msgid "Enter your password to confirm"
 msgstr "Введіть свій пароль для підтвердження"
 
-#: production/template-parts/contact-section.php:57
 #: template-parts/contact-section.php:57
 msgid "Enter your phone number"
 msgstr "Номер телефону"
 
 #: inc/notifications/Core/NotificationsCore.php:90
-#: production/inc/notifications/Core/NotificationsCore.php:90
 msgid "Every Five Minutes"
 msgstr "Кожні п'ять хвилин"
 
-#: production/template-parts/social-share.php:57
-#: production/template-parts/social-share.php:59
 #: template-parts/social-share.php:57
 #: template-parts/social-share.php:59
 msgid "Facebook"
 msgstr ""
 
 #: inc/contact/Support/ContactLinks.php:116
-#: production/inc/contact/Support/ContactLinks.php:116
 msgid "Facebook:"
 msgstr ""
 
 #: inc/contact/Channels/EmailChannel.php:78
-#: production/inc/contact/Channels/EmailChannel.php:78
 msgid "Failed to deliver email."
 msgstr ""
 
 #: inc/chat/Core/ChatCore.php:96
-#: production/inc/chat/Core/ChatCore.php:96
 msgid "Failed to load activity."
 msgstr "Не вдалося завантажити активність."
 
 #: inc/chat/Core/ChatCore.php:97
-#: production/inc/chat/Core/ChatCore.php:97
 msgid "Failed to mark as read."
 msgstr "Не вдалося позначити як прочитане."
 
 #: inc/comments/Services/CommentsService.php:268
-#: production/inc/comments/Services/CommentsService.php:220
 msgid "Failed to post comment."
 msgstr "Не вдалося опублікувати коментар."
 
@@ -1556,23 +1211,7 @@ msgstr "Не вдалося опублікувати коментар."
 #: inc/listing/Core/ResultsGrid.php:165
 #: inc/listing/Filters/FavoritesFilter.php:45
 #: inc/listing/Filters/FavoritesFilter.php:123
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:79
-#: production/inc/launchpad/Panels/FavoritesPanel.php:25
-#: production/inc/launchpad/Panels/FavoritesPanel.php:58
-#: production/inc/launchpad/Panels/StatsPanel.php:63
-#: production/inc/listing/Core/ListingCore.php:492
-#: production/inc/listing/Core/ResultsGrid.php:147
-#: production/inc/listing/Core/ResultsGrid.php:165
-#: production/inc/listing/Filters/FavoritesFilter.php:45
-#: production/inc/listing/Filters/FavoritesFilter.php:123
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:79
-#: production/template-parts/control-favorites.php:50
-#: production/template-parts/control-favorites.php:55
-#: production/template-parts/control-favorites.php:74
-#: production/template-parts/project-card-opportunity.php:42
-#: production/template-parts/project-card-opportunity.php:60
-#: production/template-parts/project-card-opportunity.php:98
-#: production/template-parts/project-card-opportunity.php:118
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:77
 #: template-parts/control-favorites.php:50
 #: template-parts/control-favorites.php:55
 #: template-parts/control-favorites.php:74
@@ -1584,178 +1223,141 @@ msgid "Favorites"
 msgstr "Обране"
 
 #: inc/favorites/Api/FavoritesController.php:211
-#: production/inc/favorites/Api/FavoritesController.php:211
 msgid "Favorites are only allowed on published posts."
 msgstr "Додавання до обраного дозволено лише для опублікованих дописів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:194
 #: inc/launchpad/Services/MediaService.php:27
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:194
-#: production/inc/launchpad/Services/MediaService.php:27
 msgid "File is too large. Max 5MB."
 msgstr "Файл занадто великий. Максимальний розмір — 5 МБ."
 
-#: inc/launchpad/Api/MediaController.php:122
-#: production/inc/launchpad/Api/MediaController.php:122
+#: inc/launchpad/Api/MediaController.php:121
 msgid "File upload"
 msgstr "Завантаження файлу"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:296
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:296
 msgid "Fill Profile"
 msgstr "Заповніть профіль"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:337
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:337
 msgid "Filter by status:"
 msgstr "Фільтрувати за статусом:"
 
 #: archive-opportunity.php:92
-#: production/archive-opportunity.php:92
 msgid "Filters"
 msgstr "Фільтри"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:453
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:453
 msgid "Finished"
 msgstr "Завершено"
 
 #: inc/launchpad/Panels/ProfilePanel.php:234
-#: production/inc/launchpad/Panels/ProfilePanel.php:234
 msgid "First Name"
 msgstr "Ім'я"
 
-#: inc/launchpad/Api/ProfileController.php:78
-#: production/inc/launchpad/Api/ProfileController.php:78
+#: inc/launchpad/Api/ProfileController.php:77
 msgid "First name"
 msgstr "Ім'я"
 
 #: functions.php:19
-#: production/functions.php:19
 msgid "Footer"
 msgstr ""
 
 #: inc/gateway/Forms/LoginForm.php:171
-#: production/inc/gateway/Forms/LoginForm.php:171
 msgid "Forgot password?"
 msgstr "Забули пароль?"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1040
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1040
 msgid "Format (PDF, DOCX). Max size 5Mb."
 msgstr "Формат (PDF, DOCX). Макс. розмір 5 МБ."
 
 #: archive-opportunity.php:142
 #: inc/listing/Core/ListingCore.php:488
 #: inc/listing/Core/ResultsGrid.php:27
-#: production/archive-opportunity.php:142
-#: production/inc/listing/Core/ListingCore.php:488
-#: production/inc/listing/Core/ResultsGrid.php:27
-#: production/template-parts/sortby-and-result-posts.php:52
 #: template-parts/sortby-and-result-posts.php:52
 msgid "Found"
 msgstr "Знайдено"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:80
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:80
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:78
 msgid "Found something helpful? Save opportunities to your Favorites so you can find them quickly later."
 msgstr "Знайшли щось корисне? Збережіть можливості в обраному, щоб швидко знайти їх пізніше."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:445
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:445
-#: production/templates/single-opportunity.php:108
 #: templates/single-opportunity.php:108
 msgid "from"
 msgstr "з"
 
 #: inc/listing/Core/ResultsGrid.php:190
-#: production/inc/listing/Core/ResultsGrid.php:190
 msgid "From:"
 msgstr "З:"
 
 #: inc/gateway/setup.php:47
-#: production/inc/gateway/setup.php:47
 msgid "Gateway"
 msgstr "Шлюз"
 
 #: inc/gateway/Forms/LostPasswordForm.php:84
-#: production/inc/gateway/Forms/LostPasswordForm.php:84
 msgctxt "gateway"
 msgid "Back to Login"
 msgstr "Повернутися до входу"
 
 #: inc/gateway/Forms/LostPasswordForm.php:79
-#: production/inc/gateway/Forms/LostPasswordForm.php:79
 msgctxt "gateway"
 msgid "Check your email for the confirmation link."
 msgstr "Перевірте електронну пошту — надіслано посилання для підтвердження."
 
 #: inc/gateway/Forms/RegisterForm.php:70
-#: production/inc/gateway/Forms/RegisterForm.php:70
 msgctxt "gateway"
 msgid "Email"
 msgstr "Електронна пошта"
 
 #: inc/gateway/Forms/RegisterForm.php:61
-#: production/inc/gateway/Forms/RegisterForm.php:61
 msgctxt "gateway"
 msgid "f.ex.: Oleg12, kat33, grew.panda"
 msgstr "наприклад: Oleg12, kat33, hungry.panda"
 
 #: inc/gateway/Forms/LostPasswordForm.php:69
-#: production/inc/gateway/Forms/LostPasswordForm.php:69
 msgctxt "gateway"
 msgid "Get New Password"
 msgstr "Отримати новий пароль"
 
 #: inc/gateway/Forms/RegisterForm.php:57
-#: production/inc/gateway/Forms/RegisterForm.php:57
 msgctxt "gateway"
 msgid "Latin letters, digits, . - _"
 msgstr "Латинські літери, цифри, . - _"
 
 #: inc/gateway/Forms/LoginForm.php:72
 #: inc/gateway/Forms/LostPasswordForm.php:56
-#: production/inc/gateway/Forms/LoginForm.php:72
-#: production/inc/gateway/Forms/LostPasswordForm.php:56
 msgctxt "gateway"
 msgid "Latin letters, digits, . - _ @"
 msgstr "Латинські літери, цифри, . - _ @"
 
 #: inc/gateway/Forms/LoginForm.php:26
-#: production/inc/gateway/Forms/LoginForm.php:26
 msgctxt "gateway"
 msgid "Login"
 msgstr "Логін"
 
 #: inc/gateway/Forms/RegisterForm.php:55
-#: production/inc/gateway/Forms/RegisterForm.php:55
 msgctxt "gateway"
 msgid "Login (latin letters unique username for login)"
 msgstr "Логін (унікальне ім'я для входу латиницею)"
 
 #: inc/gateway/Forms/LoginForm.php:64
 #: inc/gateway/Forms/LostPasswordForm.php:54
-#: production/inc/gateway/Forms/LoginForm.php:64
-#: production/inc/gateway/Forms/LostPasswordForm.php:54
 msgctxt "gateway"
 msgid "Login name or Email"
 msgstr "Логін або електронна пошта"
 
 #: inc/gateway/Forms/LostPasswordForm.php:26
-#: production/inc/gateway/Forms/LostPasswordForm.php:26
 msgctxt "gateway"
 msgid "Lost Password"
 msgstr "Відновлення пароля"
 
 #: inc/gateway/Forms/RegisterForm.php:26
-#: production/inc/gateway/Forms/RegisterForm.php:26
 msgctxt "gateway"
 msgid "Register"
 msgstr "Реєстрація"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:27
-#: production/inc/gateway/Forms/ResetPasswordForm.php:27
 msgctxt "gateway"
 msgid "Reset Password"
 msgstr "Скинути пароль"
@@ -1765,44 +1367,35 @@ msgid "Gateway Page"
 msgstr "Сторінка шлюзу"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:105
-#: production/inc/gateway/Forms/ResetPasswordForm.php:105
 msgid "Generate New Password"
 msgstr "Згенерувати новий пароль"
 
 #: inc/launchpad/Panels/ProfilePanel.php:504
-#: production/inc/launchpad/Panels/ProfilePanel.php:504
 msgid "Generate Strong Password"
 msgstr "Згенерувати надійний пароль"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:108
 #: inc/launchpad/Panels/ProfilePanel.php:507
-#: production/inc/gateway/Forms/ResetPasswordForm.php:108
-#: production/inc/launchpad/Panels/ProfilePanel.php:507
 msgid "Generating..."
 msgstr "Генерується..."
 
 #: front-page.php:22
-#: production/front-page.php:22
 msgid "Get in Touch"
 msgstr "Відкриті до діалогу"
 
 #: inc/launchpad/Panels/ProfilePanel.php:421
-#: production/inc/launchpad/Panels/ProfilePanel.php:421
 msgid "Get notified by email when someone comments on your content."
 msgstr "Отримуйте сповіщення електронною поштою, наприклад якщо хтось коментує ваш контент."
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:65
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:65
+#: inc/tour/Scenarios/OpportunityFormScenario.php:68
 msgid "Give your opportunity a clear, descriptive title. This is the first thing people will see when browsing."
 msgstr "Дайте своїй можливості чітку, описову назву. Це перше, що люди побачать під час перегляду."
 
 #: functions.php:18
-#: production/functions.php:18
 msgid "Header"
 msgstr ""
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:98
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:98
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:94
 msgid "Here is your profile overview. To unlock all features — including the ability to share opportunities — you'll need to complete a few details."
 msgstr "Ось огляд вашого профілю. Щоб розблокувати додаткові функції, зокрема дію ділитися можливостями, вам потрібно буде заповнити трохи даних."
 
@@ -1812,33 +1405,22 @@ msgstr "Ось огляд вашого профілю. Щоб розблокув
 #: inc/notifications/Channels/EmailChannel.php:91
 #: inc/notifications/Channels/EmailChannel.php:115
 #: inc/notifications/Channels/EmailChannel.php:136
-#: production/inc/notifications/Channels/EmailChannel.php:41
-#: production/inc/notifications/Channels/EmailChannel.php:65
-#: production/inc/notifications/Channels/EmailChannel.php:91
-#: production/inc/notifications/Channels/EmailChannel.php:115
-#: production/inc/notifications/Channels/EmailChannel.php:136
 #, php-format
 msgid "Hi %s,"
 msgstr "Вітаємо, %s,"
 
 #: archive-opportunity.php:223
 #: header.php:115
-#: production/archive-opportunity.php:223
-#: production/header.php:115
-#: production/templates/single-opportunity.php:265
-#: production/templates/single-project.php:163
 #: templates/single-opportunity.php:265
 #: templates/single-project.php:163
 msgid "Hi!"
 msgstr "Вітаємо!"
 
 #: inc/gateway/Forms/LoginForm.php:110
-#: production/inc/gateway/Forms/LoginForm.php:110
 msgid "Hide password"
 msgstr "Приховати пароль"
 
 #: inc/shared/Breadcrumbs/Trail.php:74
-#: production/inc/shared/Breadcrumbs/Trail.php:74
 msgid "Home"
 msgstr "Додому"
 
@@ -1852,95 +1434,75 @@ msgid "https://it-volunteers.com/"
 msgstr "https://it-volunteers.com/"
 
 #: inc/gateway/Api/PasswordController.php:136
-#: production/inc/gateway/Api/PasswordController.php:136
 msgid "If an account exists, a reset link has been sent."
 msgstr "Якщо обліковий запис існує, посилання для скидання пароля надіслано."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:818
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:818
 msgid "if for City, Settlement, City district"
 msgstr "якщо для Міста, Селища, району міста"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:786
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:786
 msgid "if for Raion, District, Hromada"
 msgstr "якщо для Району, Громади"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:753
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:753
 msgid "if opportynity for Oblast"
 msgstr "якщо можливість для Області"
 
 #: inc/gateway/Services/PasswordResetService.php:64
-#: production/inc/gateway/Services/PasswordResetService.php:64
 msgid "If this was a mistake, ignore this email and nothing will happen."
 msgstr "Якщо це помилка, ігноруйте цей електронний лист — нічого не трапиться."
 
 #: inc/gateway/Services/RegisterService.php:133
-#: production/inc/gateway/Services/RegisterService.php:133
 msgid "If you did not request this, please ignore this email."
 msgstr "Якщо ви цього не запитували, ігноруйте цей електронний лист."
 
 #: inc/launchpad/Panels/ProfilePanel.php:323
-#: production/inc/launchpad/Panels/ProfilePanel.php:323
 msgid "If you represent any organization"
 msgstr "Якщо ви представляєте організацію, фонд"
 
 #: inc/launchpad/Panels/ProfilePanel.php:272
-#: production/inc/launchpad/Panels/ProfilePanel.php:272
 msgid "If you want to be an active part of the StarwishX community, sharing opportunities with others and receive Contributor status, the First Name and Phone fields in your profile must be filled in. We want real people to post and receive real opportunities."
 msgstr "Якщо ви хочете бути активною частиною спільноти StarwishX, ділитися можливостями з іншими, отримати статус Учасник - будь ласка, заповніть поля Ім'я та Телефон у своєму профілі. Ми хочемо, щоб реальні люди публікували та отримували реальні можливості!"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:847
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:847
 msgid "If you want you coud to select the required administrative level. If the opportunity is provided throughout the Oblast - select from (1) Oblast, if the opportunity is for a district or community - select from (2) District, if the opportunity concerns a city or village select the required City or Village from (3)."
 msgstr "За бажанням, ви можете вибрати потрібний адміністративний рівень. Якщо можливість надається по всій Області – виберіть (1) Область, якщо можливість стосується району або громади – виберіть (2) Район, якщо можливість стосується міста або села, виберіть потрібне місто або село з (3)."
 
 #: inc/listing/Core/ResultsGrid.php:141
-#: production/inc/listing/Core/ResultsGrid.php:141
-#: production/template-parts/project-card-opportunity.php:36
-#: production/template-parts/project-card-opportunity.php:92
 #: template-parts/project-card-opportunity.php:36
 #: template-parts/project-card-opportunity.php:92
 msgid "In favorites"
 msgstr "У обраному"
 
 #: inc/contact/Core/ContactCore.php:192
-#: production/inc/contact/Core/ContactCore.php:192
 msgid "Invalid email address"
 msgstr "Недійсна адреса електронної пошти"
 
 #: inc/launchpad/Services/MediaService.php:36
-#: production/inc/launchpad/Services/MediaService.php:36
 msgid "Invalid file type. Only PDF and DOC/DOCX allowed."
 msgstr "Неправильний тип файлу. Дозволені лише PDF та DOC/DOCX."
 
 #: inc/comments/Services/CommentsService.php:231
-#: production/inc/comments/Services/CommentsService.php:191
 msgid "Invalid parent comment."
 msgstr "Недійсний батьківський коментар."
 
 #: inc/contact/Core/ContactCore.php:193
-#: production/inc/contact/Core/ContactCore.php:193
 msgid "Invalid phone number"
 msgstr "Недійсний номер телефону"
 
 #: inc/gateway/Services/AuthService.php:69
-#: production/inc/gateway/Services/AuthService.php:69
 msgid "Invalid username or password."
 msgstr "Невірне ім'я користувача або пароль."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:291
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:291
 msgid "It only takes a few minutes to complete your profile, but it can greatly increase trust in your opportunities and make them more effective."
 msgstr "Заповнення профілю займе лише кілька хвилин, але значно підвищить довіру до ваших можливостей і їхню ефективність."
 
 #: 404.php:10
-#: production/404.php:10
 msgid "It seems the page you are looking for does not exist."
 msgstr "Схоже сторінка, яку Ви шукаєте, не існує."
 
-#: production/template-parts/content-none.php:34
 #: template-parts/content-none.php:34
 msgid "It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help."
 msgstr ""
@@ -1951,57 +1513,43 @@ msgid "it-volunteers"
 msgstr "it-volunteers"
 
 #: inc/comments/Api/CommentsController.php:81
-#: inc/launchpad/Api/OpportunitiesController.php:182
-#: production/inc/comments/Api/CommentsController.php:64
-#: production/inc/launchpad/Api/OpportunitiesController.php:182
-#: production/template-parts/pagination.php:147
+#: inc/launchpad/Api/OpportunitiesController.php:181
 #: template-parts/pagination.php:147
 msgid "Items per page"
 msgstr "Елементів на сторінці"
 
 #: inc/chat/Core/ChatCore.php:105
-#: production/inc/chat/Core/ChatCore.php:105
 msgid "just now"
 msgstr "щойно"
 
 #: archive-opportunity.php:172
-#: production/archive-opportunity.php:172
 msgid "Keyword search"
 msgstr "Пошук за ключовими словами"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:756
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:756
 msgid "Kyivska, Lvivska..."
 msgstr "Київська, Львівська..."
 
 #: functions.php:217
-#: production/functions.php:217
-#: production/template-parts/control-header-translate.php:32
 #: template-parts/control-header-translate.php:32
 msgid "Language"
 msgstr "Мова"
 
 #: inc/launchpad/Panels/ProfilePanel.php:295
-#: production/inc/launchpad/Panels/ProfilePanel.php:295
 msgid "Last Name"
 msgstr "Прізвище"
 
-#: inc/launchpad/Api/ProfileController.php:86
-#: production/inc/launchpad/Api/ProfileController.php:86
+#: inc/launchpad/Api/ProfileController.php:85
 msgid "Last name"
 msgstr "Прізвище"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:444
 #: inc/launchpad/Panels/OpportunitiesPanel.php:447
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:444
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:447
-#: production/templates/single-opportunity.php:106
 #: templates/single-opportunity.php:106
 msgid "Lasts"
 msgstr "Триває"
 
 #: inc/launchpad/setup.php:51
-#: production/inc/launchpad/setup.php:51
 msgid "Launchpad"
 msgstr "Launchpad"
 
@@ -2010,43 +1558,33 @@ msgid "Launchpad Page"
 msgstr "Сторінка Launchpad"
 
 #: inc/chat/Core/ChatCore.php:98
-#: production/inc/chat/Core/ChatCore.php:98
 msgid "left a review on"
 msgstr "залишив відгук про"
 
-#: inc/launchpad/Api/OpportunitiesController.php:278
-#: production/inc/launchpad/Api/OpportunitiesController.php:278
+#: inc/launchpad/Api/OpportunitiesController.php:277
 msgid "Levels filter"
 msgstr "Фільтр рівнів"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:638
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:638
-#: production/templates/single-opportunity.php:205
-#: production/templates/single-opportunity.php:214
 #: templates/single-opportunity.php:205
 #: templates/single-opportunity.php:214
 msgid "Link"
 msgstr "Посилання"
 
 #: inc/social-share/Core/SocialShareCore.php:92
-#: production/inc/social-share/Core/SocialShareCore.php:92
 msgid "Link copied!"
 msgstr "Посилання скопійовано!"
 
-#: production/template-parts/social-share.php:63
-#: production/template-parts/social-share.php:65
 #: template-parts/social-share.php:63
 #: template-parts/social-share.php:65
 msgid "LinkedIn"
 msgstr ""
 
 #: inc/contact/Support/ContactLinks.php:103
-#: production/inc/contact/Support/ContactLinks.php:103
 msgid "LinkedIn:"
 msgstr "LinkedIn:"
 
 #: inc/contact/Api/ContactController.php:98
-#: production/inc/contact/Api/ContactController.php:98
 msgid "Links are not allowed in fields"
 msgstr "Посилання в полях не дозволені"
 
@@ -2054,83 +1592,59 @@ msgstr "Посилання в полях не дозволені"
 #: inc/launchpad/Panels/FavoritesPanel.php:137
 #: inc/launchpad/Panels/OpportunitiesPanel.php:540
 #: inc/listing/Core/ResultsGrid.php:94
-#: production/inc/chat/Panels/ChatPanel.php:134
-#: production/inc/launchpad/Panels/FavoritesPanel.php:137
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:540
-#: production/inc/listing/Core/ResultsGrid.php:94
 msgid "Load More"
 msgstr "Завантажити ще"
 
 #: inc/chat/Panels/ChatPanel.php:80
 #: inc/launchpad/Panels/FavoritesPanel.php:67
 #: inc/launchpad/Panels/OpportunitiesPanel.php:399
-#: production/inc/chat/Panels/ChatPanel.php:80
-#: production/inc/launchpad/Panels/FavoritesPanel.php:67
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:399
-#: production/template-parts/comments-interactive.php:394
 #: template-parts/comments-interactive.php:376
 msgid "Loading..."
 msgstr "Завантаження..."
 
 #: inc/news/Core/NewsCore.php:117
-#: production/inc/news/Core/NewsCore.php:117
 msgid "Loading…"
 msgstr "Завантаження…"
 
 #: inc/listing/Api/MainController.php:62
 #: inc/listing/Filters/LocationsFilterSimple.php:35
-#: production/inc/listing/Api/MainController.php:62
-#: production/inc/listing/Filters/LocationsFilterSimple.php:35
-#: production/templates/single-opportunity.php:129
 #: templates/single-opportunity.php:129
 msgid "Location"
 msgstr "Локація"
 
-#: inc/launchpad/Api/OpportunitiesController.php:529
-#: production/inc/launchpad/Api/OpportunitiesController.php:529
+#: inc/launchpad/Api/OpportunitiesController.php:528
 msgid "Location search"
 msgstr ""
 
-#: inc/launchpad/Api/OpportunitiesController.php:120
-#: production/inc/launchpad/Api/OpportunitiesController.php:120
+#: inc/launchpad/Api/OpportunitiesController.php:119
 msgid "Locations"
 msgstr "Локації"
 
 #: inc/gateway/Forms/LoginForm.php:139
 #: inc/launchpad/Panels/ProfilePanel.php:542
-#: production/inc/gateway/Forms/LoginForm.php:139
-#: production/inc/launchpad/Panels/ProfilePanel.php:542
 msgid "Log In"
 msgstr "Увійти"
 
 #: inc/gateway/Forms/LoginForm.php:142
-#: production/inc/gateway/Forms/LoginForm.php:142
 msgid "Logging in..."
 msgstr "Вхід..."
 
 #: header.php:124
-#: production/header.php:124
-#: production/template-parts/control-header-auth.php:38
-#: production/template-parts/element-popup.php:69
 #: template-parts/control-header-auth.php:38
 #: template-parts/element-popup.php:69
 msgid "Login"
 msgstr "Увійти"
 
 #: inc/launchpad/Panels/ProfilePanel.php:157
-#: production/inc/launchpad/Panels/ProfilePanel.php:157
 msgid "Login name"
 msgstr "Логін"
 
-#: production/template-parts/control-header-auth.php:44
-#: production/template-parts/control-header-auth.php:67
 #: template-parts/control-header-auth.php:44
 #: template-parts/control-header-auth.php:67
 msgid "Logout"
 msgstr "Вийти"
 
 #: inc/gateway/Forms/LostPasswordForm.php:49
-#: production/inc/gateway/Forms/LostPasswordForm.php:49
 msgid "Lost Password"
 msgstr "Відновлення пароля"
 
@@ -2139,99 +1653,77 @@ msgid "main template"
 msgstr "Головний шаблон"
 
 #: inc/chat/Panels/ChatPanel.php:63
-#: production/inc/chat/Panels/ChatPanel.php:63
 msgid "Mark all read"
 msgstr "Позначити все як прочитане"
 
 #: inc/blocks/Core/BlocksCore.php:261
-#: production/inc/blocks/Core/BlocksCore.php:261
 msgid "Media"
 msgstr ""
 
 #: inc/contact/Channels/EmailChannel.php:60
 #: inc/contact/Channels/TelegramChannel.php:84
-#: production/inc/contact/Channels/EmailChannel.php:60
-#: production/inc/contact/Channels/TelegramChannel.php:84
 msgid "Message"
 msgstr "Повідомлення"
 
 #. translators: %s: sender name
 #: inc/contact/Channels/EmailChannel.php:48
-#: production/inc/contact/Channels/EmailChannel.php:48
 #, php-format
 msgid "Message from website by %s"
 msgstr "Повідомлення з вебсайту від %s"
 
 #: inc/contact/Api/ContactController.php:71
 #: inc/contact/Api/ContactController.php:166
-#: production/inc/contact/Api/ContactController.php:71
-#: production/inc/contact/Api/ContactController.php:166
 msgid "Message sent successfully!"
 msgstr "Повідомлення успішно надіслано!"
 
 #. translators: %1$d = minimum length, %2$d = maximum length.
 #: inc/shared/Policy/MessengerPolicy.php:74
-#: production/inc/shared/Policy/MessengerPolicy.php:74
 #, php-format
 msgid "Must be %1$d–%2$d characters, start with a letter, and use only latin letters, digits, and underscores."
 msgstr "Має містити %1$d–%2$d символів, починатися з літери та використовувати лише латинські літери, цифри та символи підкреслення."
 
 #: inc/launchpad/Panels/ProfilePanel.php:67
 #: inc/shared/Policy/UsernamePolicy.php:88
-#: production/inc/launchpad/Panels/ProfilePanel.php:67
-#: production/inc/shared/Policy/UsernamePolicy.php:88
 #, php-format
 msgid "Must be at least %d characters."
 msgstr "Має бути щонайменше %d символів."
 
 #: inc/launchpad/Panels/ProfilePanel.php:71
 #: inc/shared/Policy/UsernamePolicy.php:96
-#: production/inc/launchpad/Panels/ProfilePanel.php:71
-#: production/inc/shared/Policy/UsernamePolicy.php:96
 #, php-format
 msgid "Must not exceed %d characters."
 msgstr "Не повинно перевищувати %d символів."
 
 #: inc/contact/Channels/EmailChannel.php:54
 #: inc/contact/Channels/TelegramChannel.php:78
-#: production/inc/contact/Channels/EmailChannel.php:54
-#: production/inc/contact/Channels/TelegramChannel.php:78
 msgid "Name"
 msgstr "Ім'я"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:106
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:106
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:102
 msgid "Name & Contact"
 msgstr "Ім'я та контактна особа"
 
 #: inc/launchpad/Panels/ProfilePanel.php:570
-#: production/inc/launchpad/Panels/ProfilePanel.php:570
 msgid "New Email"
 msgstr "Нова email адреса"
 
 #: inc/contact/Channels/TelegramChannel.php:77
-#: production/inc/contact/Channels/TelegramChannel.php:77
 msgid "New message from website"
 msgstr "Нове повідомлення з вебсайту"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:207
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:207
 msgid "New Opportunity"
 msgstr "Нова можливість"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:60
 #: inc/launchpad/Panels/ProfilePanel.php:478
-#: production/inc/gateway/Forms/ResetPasswordForm.php:60
-#: production/inc/launchpad/Panels/ProfilePanel.php:478
 msgid "New Password"
 msgstr "Новий пароль"
 
 #: inc/launchpad/Api/SecurityController.php:51
-#: production/inc/launchpad/Api/SecurityController.php:51
 msgid "New password"
 msgstr "Новий пароль"
 
-#: production/template-parts/sortby-and-result-posts.php:28
 #: template-parts/sortby-and-result-posts.php:28
 msgid "Newest first"
 msgstr "Спочатку новіші"
@@ -2240,13 +1732,6 @@ msgstr "Спочатку новіші"
 #: archive-news.php:138
 #: inc/favorites/Services/FavoritesService.php:21
 #: inc/news/Core/NewsSeoProvider.php:324
-#: production/archive-news.php:117
-#: production/archive-news.php:138
-#: production/inc/favorites/Services/FavoritesService.php:21
-#: production/inc/news/Core/NewsSeoProvider.php:324
-#: production/templates/single-news.php:116
-#: production/templates/single-opportunity.php:254
-#: production/templates/single-project.php:152
 #: templates/single-news.php:116
 #: templates/single-opportunity.php:254
 #: templates/single-project.php:152
@@ -2254,7 +1739,6 @@ msgid "News"
 msgstr "Новини"
 
 #. translators: %s: news category name.
-#: production/templates/archive-news-category.php:62
 #: templates/archive-news-category.php:62
 #, php-format
 msgid "News \"%s\""
@@ -2262,174 +1746,138 @@ msgstr "Новини \"%s\""
 
 #. translators: 1: card number, 2: number of cards
 #: archive-news.php:142
-#: production/archive-news.php:142
 #, php-format
 msgid "News %1$d of %2$d"
 msgstr "Новини %1$d з %2$d"
 
 #: archive-project.php:102
-#: inc/tour/Core/TourCore.php:162
-#: production/archive-project.php:102
-#: production/inc/tour/Core/TourCore.php:162
+#: inc/tour/Core/TourCore.php:159
 msgid "Next"
 msgstr "Вперед"
 
 #: inc/blocks/projects/render.php:84
-#: production/inc/blocks/projects/render.php:84
 msgid "Next projects"
 msgstr ""
 
-#: production/templates/single-project.php:85
 #: templates/single-project.php:85
 msgid "NGOs"
 msgstr "Организації"
 
-#: inc/launchpad/Api/ProfileController.php:96
+#: inc/launchpad/Api/ProfileController.php:95
 #: inc/launchpad/Panels/ProfilePanel.php:309
-#: production/inc/launchpad/Api/ProfileController.php:96
-#: production/inc/launchpad/Panels/ProfilePanel.php:309
 msgid "Nickname"
 msgstr "Нікнейм"
 
-#: production/template-parts/news-card.php:77
 #: template-parts/news-card.php:77
 msgid "No category"
 msgstr "Без категорії"
 
-#: production/template-parts/comments-interactive.php:167
 #: template-parts/comments-interactive.php:146
 msgid "No comments yet."
 msgstr "Поки що немає коментарів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:700
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:700
 msgid "No countries match your search."
 msgstr "Немає країн, що відповідають вашому пошуковому запиту."
 
 #: inc/contact/Channels/EmailChannel.php:43
-#: production/inc/contact/Channels/EmailChannel.php:43
 msgid "No email recipient configured."
 msgstr ""
 
 #: inc/launchpad/Panels/FavoritesPanel.php:73
-#: production/inc/launchpad/Panels/FavoritesPanel.php:73
 msgid "No favorites yet."
 msgstr "Поки що немає обраного."
 
-#: inc/launchpad/Api/MediaController.php:49
-#: production/inc/launchpad/Api/MediaController.php:49
+#: inc/launchpad/Api/MediaController.php:48
 msgid "No file provided."
 msgstr "Файл не надано."
 
-#: production/templates/archive-news-category.php:83
 #: templates/archive-news-category.php:83
 msgid "No news in this category yet."
 msgstr "У цій категорії поки що немає новин."
 
 #: inc/blocks/news/render.php:78
-#: production/inc/blocks/news/render.php:78
 msgid "No news to show yet."
 msgstr ""
 
 #: inc/chat/Core/ChatCore.php:103
-#: production/inc/chat/Core/ChatCore.php:103
 msgid "No notifications yet."
 msgstr "Поки що немає сповіщень."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:404
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:404
 msgid "No opportunities yet."
 msgstr "Поки що немає можливостей."
 
-#: production/templates/page-policy.php:139
 #: templates/page-policy.php:139
 msgid "No PDF uploaded"
 msgstr "PDF не завантажено"
 
 #: archive-project.php:107
-#: production/archive-project.php:107
 msgid "No projects found."
 msgstr "Проєктів не знайдено."
 
 #: inc/blocks/projects/render.php:70
-#: production/inc/blocks/projects/render.php:70
 msgid "No projects to show yet."
 msgstr ""
 
 #: inc/blocks/Core/BlocksCore.php:268
-#: production/inc/blocks/Core/BlocksCore.php:268
 msgid "No terms available."
 msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:724
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:724
 msgid "Not necessary. Only if you want to point that your opportunity is available for particular locations: City, District, Hromada, etc."
 msgstr "Необов’язково. Тільки якщо ви хочете зазначити, що ваша можливість доступна для певних локацій: області, міста, району, громади тощо."
 
 #: inc/contact/Channels/EmailChannel.php:57
 #: inc/contact/Channels/TelegramChannel.php:73
-#: production/inc/contact/Channels/EmailChannel.php:57
-#: production/inc/contact/Channels/TelegramChannel.php:73
 msgid "Not specified"
 msgstr "Не вказано"
 
 #: inc/launchpad/Panels/ProfilePanel.php:274
-#: production/inc/launchpad/Panels/ProfilePanel.php:274
 msgid "Note: The information in your profile is not publicly available."
 msgstr "Примітка: Інформація у вашому профілі не є загальнодоступною."
 
-#: production/template-parts/content-none.php:4
 #: template-parts/content-none.php:4
 msgid "Nothing Found"
 msgstr ""
 
 #: inc/listing/Core/ResultsGrid.php:71
-#: production/inc/listing/Core/ResultsGrid.php:71
 msgid "Nothing found matching your criteria"
 msgstr "Нічого не знайдено за вашими критеріями"
 
-#: production/search.php:77
 #: search.php:77
 msgid "Nothing found. Try a different search term."
 msgstr "Нічого не знайдено. Спробуйте інший пошуковий термін."
 
-#: inc/chat/Api/ActivityController.php:163
-#: production/inc/chat/Api/ActivityController.php:163
+#: inc/chat/Api/ActivityController.php:162
 msgid "Notification changes"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:80
-#: production/inc/chat/Api/ActivityController.php:80
+#: inc/chat/Api/ActivityController.php:79
 msgid "Notification ID"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:128
-#: production/inc/chat/Api/ActivityController.php:128
+#: inc/chat/Api/ActivityController.php:127
 msgid "Notification not found."
 msgstr "Сповіщення не знайдено."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:88
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:88
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:85
 msgid "Notifications"
 msgstr "Сповіщення"
 
 #: inc/launchpad/Panels/ProfilePanel.php:712
-#: production/inc/launchpad/Panels/ProfilePanel.php:712
 msgid "OK"
 msgstr "Ok"
 
-#: production/template-parts/sortby-and-result-posts.php:29
 #: template-parts/sortby-and-result-posts.php:29
 msgid "Oldest first"
 msgstr "Спочатку найстаріші"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:117
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:117
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:114
 msgid "Once you fill in your name and phone, you'll be able to share free opportunities with people who need them. Start by completing your profile — and you can retake this tour anytime."
 msgstr "Щойно ви заповните поля свого імені та телефону, ви зможете ділитися можливостями з людьми, які їх потребують. Почніть із заповнення свого профілю — і ви зможете будь-коли повторити цей огляд."
 
 #: inc/launchpad/Services/OpportunitiesService.php:746
-#: production/inc/launchpad/Services/OpportunitiesService.php:746
 msgid "Only drafts can be submitted for review."
 msgstr "Лише чернетки можуть бути відправлені на перевірку."
 
@@ -2438,23 +1886,18 @@ msgid "Only Header"
 msgstr "Тільки заголовок"
 
 #: inc/shared/Policy/UsernamePolicy.php:103
-#: production/inc/shared/Policy/UsernamePolicy.php:103
 msgid "Only latin letters, digits, and the characters . _ - are allowed."
 msgstr "Дозволено лише латинські літери, цифри та символи . _ -."
 
 #: inc/launchpad/Panels/ProfilePanel.php:65
-#: production/inc/launchpad/Panels/ProfilePanel.php:65
 msgid "Only letters, spaces, hyphens, and apostrophes allowed."
 msgstr "Дозволено лише літери, пробіли, дефіси та апострофи."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:611
 #: inc/launchpad/Panels/OpportunitiesPanel.php:624
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:611
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:624
 msgid "Open calendar"
 msgstr "Відкрити календар"
 
-#: production/template-parts/contact-section.php:27
 #: template-parts/contact-section.php:27
 msgid "Open to dialogue"
 msgstr "Відкриті до діалогу"
@@ -2467,333 +1910,246 @@ msgstr "Відкриті до діалогу"
 #: inc/listing/Core/ListingSeoProvider.php:233
 #: inc/listing/Core/ListingSeoProvider.php:236
 #: inc/listing/setup.php:55
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:70
-#: production/archive-opportunity.php:63
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:36
-#: production/inc/listing/Core/ListingCore.php:169
-#: production/inc/listing/Core/ListingSeoProvider.php:81
-#: production/inc/listing/Core/ListingSeoProvider.php:101
-#: production/inc/listing/Core/ListingSeoProvider.php:233
-#: production/inc/listing/Core/ListingSeoProvider.php:236
-#: production/inc/listing/setup.php:55
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:70
-#: production/templates/single-project.php:73
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:68
 #: templates/single-project.php:73
 msgid "Opportunities"
 msgstr "Можливості"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:318
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:318
 msgid "Opportunities List"
 msgstr "Список можливостей"
 
 #: inc/favorites/Services/FavoritesService.php:17
-#: production/inc/favorites/Services/FavoritesService.php:17
 msgid "Opportunity"
 msgstr "Можливість"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:851
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:851
 msgid "Opportunity Category"
 msgstr "Категорія можливості"
 
-#: inc/launchpad/Api/OpportunitiesController.php:512
-#: production/inc/launchpad/Api/OpportunitiesController.php:512
+#: inc/launchpad/Api/OpportunitiesController.php:511
 msgid "Opportunity changes"
 msgstr "Зміни можливостей"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:27
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:27
+#: inc/tour/Scenarios/OpportunityFormScenario.php:32
 msgid "Opportunity Form Guide"
 msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:589
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:589
 msgid "Opportunity Info"
 msgstr "Інформація про можливість"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:112
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:112
 msgid "Opportunity not found or access denied."
 msgstr "Можливість не знайдена або доступ заборонено."
 
-#: inc/launchpad/Api/OpportunitiesController.php:364
-#: production/inc/launchpad/Api/OpportunitiesController.php:364
+#: inc/launchpad/Api/OpportunitiesController.php:363
 msgid "Opportunity not found."
 msgstr "Можливість не знайдена."
 
 #: inc/notifications/Broadcast/TelegramEditorChannel.php:83
-#: production/inc/notifications/Broadcast/TelegramEditorChannel.php:83
 msgid "Opportunity submitted for review"
 msgstr "Можливість надіслано на розгляд"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:566
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:566
 msgid "Opportunity Title"
 msgstr "Назва можливості"
 
 #: inc/notifications/Channels/EmailChannel.php:102
-#: production/inc/notifications/Channels/EmailChannel.php:102
 msgid "Or view the public page:"
 msgstr "Або перегляньте публічну сторінку:"
 
-#: inc/launchpad/Api/ProfileController.php:153
+#: inc/launchpad/Api/ProfileController.php:152
 #: inc/launchpad/Panels/ProfilePanel.php:201
 #: inc/launchpad/Panels/ProfilePanel.php:321
-#: inc/tour/Scenarios/OpportunityFormScenario.php:73
-#: production/inc/launchpad/Api/ProfileController.php:153
-#: production/inc/launchpad/Panels/ProfilePanel.php:201
-#: production/inc/launchpad/Panels/ProfilePanel.php:321
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:73
+#: inc/tour/Scenarios/OpportunityFormScenario.php:77
 msgid "Organization"
 msgstr "Організація"
 
-#: inc/chat/Api/ActivityController.php:56
+#: inc/chat/Api/ActivityController.php:55
 #: inc/favorites/Api/FavoritesController.php:58
 #: inc/favorites/Services/FavoritesService.php:20
 #: inc/listing/Api/MainController.php:53
-#: production/inc/chat/Api/ActivityController.php:56
-#: production/inc/favorites/Api/FavoritesController.php:58
-#: production/inc/favorites/Services/FavoritesService.php:20
-#: production/inc/listing/Api/MainController.php:53
 msgid "Page"
 msgstr "Сторінка"
 
-#: production/template-parts/pagination.php:111
 #: template-parts/pagination.php:111
 msgid "Pagination"
 msgstr "Пагінація"
 
 #: inc/launchpad/Api/MainController.php:35
 #: inc/launchpad/Api/MainController.php:52
-#: production/inc/launchpad/Api/MainController.php:35
-#: production/inc/launchpad/Api/MainController.php:52
 msgid "Panel not found."
 msgstr "Панель не знайдена."
 
 #: inc/comments/Services/CommentsService.php:225
-#: production/inc/comments/Services/CommentsService.php:185
 msgid "Parent comment not found."
 msgstr "Батьківський коментар не знайдено."
 
 #: inc/gateway/Forms/LoginForm.php:87
-#: inc/launchpad/Api/ProfileController.php:190
-#: inc/launchpad/Api/ProfileController.php:207
-#: production/inc/gateway/Forms/LoginForm.php:87
-#: production/inc/launchpad/Api/ProfileController.php:190
-#: production/inc/launchpad/Api/ProfileController.php:207
+#: inc/launchpad/Api/ProfileController.php:189
+#: inc/launchpad/Api/ProfileController.php:206
 msgid "Password"
 msgstr "Пароль"
 
 #: inc/shared/Policy/PasswordPolicy.php:71
 #: inc/shared/Policy/PasswordPolicy.php:97
-#: production/inc/shared/Policy/PasswordPolicy.php:71
-#: production/inc/shared/Policy/PasswordPolicy.php:97
 msgid "Password cannot contain your username, email, or name."
 msgstr "Пароль не має містити ваше ім'я користувача, електронну пошту чи ім'я."
 
 #: inc/launchpad/Api/SecurityController.php:71
-#: production/inc/launchpad/Api/SecurityController.php:71
 msgid "Password change"
 msgstr "Зміна пароля"
 
 #: inc/launchpad/Panels/ProfilePanel.php:532
-#: production/inc/launchpad/Panels/ProfilePanel.php:532
 msgid "Password Changed"
 msgstr "Пароль змінено"
 
 #: inc/launchpad/Api/SecurityController.php:101
-#: production/inc/launchpad/Api/SecurityController.php:101
 msgid "Password changed. Please log in again."
 msgstr "Пароль змінено. Будь ласка, увійдіть знову."
 
 #: inc/shared/Policy/PasswordPolicy.php:113
-#: production/inc/shared/Policy/PasswordPolicy.php:113
 msgid "Password is required"
 msgstr "Потрібен пароль"
 
 #: inc/shared/Policy/PasswordPolicy.php:42
 #: inc/shared/Policy/PasswordPolicy.php:93
-#: production/inc/shared/Policy/PasswordPolicy.php:42
-#: production/inc/shared/Policy/PasswordPolicy.php:93
 #, php-format
 msgid "Password must be at least %d characters long."
 msgstr "Пароль має містити принаймні %d символів."
 
 #: inc/gateway/Forms/ResetPasswordForm.php:128
-#: production/inc/gateway/Forms/ResetPasswordForm.php:128
 msgid "Password Reset Successful!"
 msgstr "Скидання пароля пройшло успішно!"
 
 #: inc/gateway/Api/PasswordController.php:157
-#: production/inc/gateway/Api/PasswordController.php:157
 msgid "Password reset successfully!"
 msgstr "Пароль успішно скинуто!"
 
-#: production/templates/page-policy.php:130
 #: templates/page-policy.php:130
 msgid "PDF"
 msgstr "PDF"
 
 #: inc/launchpad/Enums/OpportunityStatus.php:38
-#: production/inc/launchpad/Enums/OpportunityStatus.php:38
 msgid "Pending"
 msgstr "В очікуванні"
 
 #: inc/launchpad/Enums/OpportunityStatus.php:26
-#: production/inc/launchpad/Enums/OpportunityStatus.php:26
 msgid "Pending Review"
 msgstr "Очікує розгляду"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1023
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1023
 msgid "Pending Save"
 msgstr "Очікує збереження"
 
-#: inc/chat/Api/ActivityController.php:65
+#: inc/chat/Api/ActivityController.php:64
 #: inc/favorites/Api/FavoritesController.php:67
-#: production/inc/chat/Api/ActivityController.php:65
-#: production/inc/favorites/Api/FavoritesController.php:67
 msgid "Per page"
 msgstr "На сторінку"
 
 #: inc/contact/Channels/EmailChannel.php:56
 #: inc/contact/Channels/TelegramChannel.php:80
-#: inc/launchpad/Api/ProfileController.php:129
+#: inc/launchpad/Api/ProfileController.php:128
 #: inc/launchpad/Panels/ProfilePanel.php:177
 #: inc/launchpad/Panels/ProfilePanel.php:247
-#: production/inc/contact/Channels/EmailChannel.php:56
-#: production/inc/contact/Channels/TelegramChannel.php:80
-#: production/inc/launchpad/Api/ProfileController.php:129
-#: production/inc/launchpad/Panels/ProfilePanel.php:177
-#: production/inc/launchpad/Panels/ProfilePanel.php:247
-#: production/template-parts/contact-section.php:50
 #: template-parts/contact-section.php:50
 msgid "Phone"
 msgstr "Телефон"
 
-#: inc/launchpad/Api/ProfileController.php:137
-#: production/inc/launchpad/Api/ProfileController.php:137
+#: inc/launchpad/Api/ProfileController.php:136
 msgid "Phone country"
 msgstr "Телефонний код країни"
 
 #: inc/blocks/video-text/render.php:45
-#: production/inc/blocks/video-text/render.php:45
 msgid "Play video"
 msgstr "Відтворити відео"
 
 #. translators: %s: video title
 #: inc/blocks/video-text/render.php:44
-#: production/inc/blocks/video-text/render.php:44
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
 #: inc/gateway/Services/AuthService.php:79
-#: production/inc/gateway/Services/AuthService.php:79
 msgid "Please activate your account via the link sent to your email."
 msgstr "Будь ласка, активуйте свій обліковий запис за посиланням, надісланим на вашу електронну пошту."
 
-#: inc/launchpad/Api/OpportunitiesController.php:452
-#: production/inc/launchpad/Api/OpportunitiesController.php:452
+#: inc/launchpad/Api/OpportunitiesController.php:451
 msgid "Please complete your profile (name and phone) before posting opportunities."
 msgstr "Будь ласка, заповніть свій профіль (ім'я та телефон) перед публікацією можливостей."
 
-#: inc/launchpad/Api/MediaController.php:82
-#: production/inc/launchpad/Api/MediaController.php:82
+#: inc/launchpad/Api/MediaController.php:81
 msgid "Please complete your profile (name and phone) before uploading files."
 msgstr "Будь ласка, заповніть свій профіль (ім'я та номер телефону) перед завантаженням файлів."
 
 #: inc/launchpad/Services/OpportunitiesService.php:503
 #: inc/launchpad/Services/ProfileService.php:258
-#: inc/shared/Core/AbstractApiController.php:128
-#: production/inc/launchpad/Services/OpportunitiesService.php:503
-#: production/inc/launchpad/Services/ProfileService.php:258
-#: production/inc/shared/Core/AbstractApiController.php:128
+#: inc/shared/Core/AbstractApiController.php:129
 msgid "Please correct the highlighted fields."
 msgstr "Будь ласка, виправте виділені поля."
 
 #: inc/gateway/Services/PasswordResetService.php:39
-#: production/inc/gateway/Services/PasswordResetService.php:39
 msgid "Please enter a username or email."
 msgstr "Введіть ім'я користувача або електронну пошту."
 
 #: inc/contact/Api/ContactController.php:84
 #: inc/contact/Api/ContactController.php:114
 #: inc/shared/Policy/PasswordPolicy.php:115
-#: production/inc/contact/Api/ContactController.php:84
-#: production/inc/contact/Api/ContactController.php:114
-#: production/inc/shared/Policy/PasswordPolicy.php:115
 msgid "Please enter a valid email address"
 msgstr "Будь ласка, введіть дійсну адресу електронної пошти"
 
-#: inc/launchpad/Api/ProfileController.php:177
+#: inc/launchpad/Api/ProfileController.php:176
 #: inc/shared/Policy/EmailPolicy.php:46
-#: production/inc/launchpad/Api/ProfileController.php:177
-#: production/inc/shared/Policy/EmailPolicy.php:46
 msgid "Please enter a valid email address."
 msgstr "Будь ласка, введіть дійсну адресу електронної пошти."
 
 #: inc/shared/Policy/PhonePolicy.php:74
-#: production/inc/shared/Policy/PhonePolicy.php:74
 msgid "Please enter a valid phone number in international format (e.g. +380441231231)."
 msgstr "Будь ласка, введіть дійсний номер телефону в міжнародному форматі (наприклад, +380441231231)."
 
 #: inc/launchpad/Core/LaunchpadCore.php:265
-#: production/inc/launchpad/Core/LaunchpadCore.php:265
 msgid "Please enter a valid phone number."
 msgstr "Будь ласка, введіть дійсний номер телефону."
 
 #: inc/shared/Policy/UrlPolicy.php:164
-#: production/inc/shared/Policy/UrlPolicy.php:164
 msgid "Please enter a valid URL (e.g. https://example.com)."
 msgstr "Будь ласка, введіть дійсну URL-адресу (наприклад, https://example.com)"
 
 #: inc/launchpad/Core/LaunchpadCore.php:267
-#: production/inc/launchpad/Core/LaunchpadCore.php:267
 msgid "Please enter your password."
 msgstr "Будь ласка, введіть свій пароль."
 
 #: inc/shared/Policy/PasswordPolicy.php:116
-#: production/inc/shared/Policy/PasswordPolicy.php:116
 msgid "Please enter your username or email"
 msgstr "Будь ласка, введіть електронну пошту або логін (ім'я для входу латиницею)"
 
 #: inc/launchpad/Core/LaunchpadCore.php:266
-#: production/inc/launchpad/Core/LaunchpadCore.php:266
 msgid "Please fill in all fields."
 msgstr "Будь ласка, заповніть усі поля."
 
 #: inc/contact/Api/ContactController.php:133
-#: production/inc/contact/Api/ContactController.php:133
 msgid "Please fill in all required fields"
 msgstr "Будь ласка, заповніть усі обов'язкові поля"
 
 #: inc/launchpad/Services/OpportunitiesService.php:847
-#: production/inc/launchpad/Services/OpportunitiesService.php:847
 msgid "Please fill in all required fields before submitting for review."
 msgstr "Будь ласка, заповніть усі обов'язкові поля, перш ніж надсилати на розгляд."
 
 #: inc/contact/Core/ContactCore.php:191
-#: production/inc/contact/Core/ContactCore.php:191
 msgid "Please fill in this field"
 msgstr "Будь ласка, заповніть це поле"
 
 #: inc/gateway/Services/RegisterService.php:41
 #: inc/gateway/Services/RegisterService.php:82
-#: production/inc/gateway/Services/RegisterService.php:41
-#: production/inc/gateway/Services/RegisterService.php:82
 msgid "Please provide a valid username and email address."
 msgstr "Будь ласка, вкажіть дійсне ім'я користувача та електронну адресу."
 
 #: inc/shared/Policy/PasswordPolicy.php:56
 #: inc/shared/Policy/PasswordPolicy.php:96
-#: production/inc/shared/Policy/PasswordPolicy.php:56
-#: production/inc/shared/Policy/PasswordPolicy.php:96
 msgid "Please use a mix of uppercase letters, numbers, and symbols."
 msgstr "Будь ласка, використовуйте комбінацію великих літер, цифр та символів."
 
-#: production/templates/page-policy.php:92
 #: templates/page-policy.php:92
 msgid "Policy document download"
 msgstr "Завантажити документ політики"
@@ -2803,203 +2159,153 @@ msgid "Policy Page"
 msgstr "Сторінка політики"
 
 #: inc/favorites/Services/FavoritesService.php:19
-#: production/inc/favorites/Services/FavoritesService.php:19
 msgid "Post"
 msgstr "Допис"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:286
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:286
 msgid "Post an Opportunity"
 msgstr "Опублікувати можливість"
 
 #: inc/favorites/Api/FavoritesController.php:42
-#: production/inc/favorites/Api/FavoritesController.php:42
 msgid "Post ID"
 msgstr ""
 
 #: inc/comments/Api/CommentsController.php:121
 #: inc/favorites/Api/FavoritesController.php:203
-#: production/inc/favorites/Api/FavoritesController.php:203
 msgid "Post not found."
 msgstr "Публікацію не знайдено."
 
 #: inc/notifications/Broadcast/TelegramEditorChannel.php:86
-#: production/inc/notifications/Broadcast/TelegramEditorChannel.php:86
 msgid "Preview"
 msgstr "Попередній перегляд"
 
 #: archive-project.php:101
-#: production/archive-project.php:101
 msgid "Previous"
 msgstr "Назад"
 
 #: inc/blocks/projects/render.php:81
-#: production/inc/blocks/projects/render.php:81
 msgid "Previous projects"
 msgstr ""
 
 #: functions.php:17
-#: production/functions.php:17
 msgid "Primary"
 msgstr ""
 
-#: production/template-parts/contact-section.php:84
-#: production/template-parts/contact-section.php:87
-#: template-parts/contact-section.php:84
-#: template-parts/contact-section.php:87
-msgid "Privacy Policy"
-msgstr "Політика конфіденційності"
-
 #: inc/gateway/Forms/LostPasswordForm.php:72
-#: production/inc/gateway/Forms/LostPasswordForm.php:72
 msgid "Processing..."
 msgstr "Обробка..."
 
 #: inc/launchpad/Panels/ProfilePanel.php:26
-#: production/inc/launchpad/Panels/ProfilePanel.php:26
 msgid "Profile"
 msgstr "Профіль"
 
-#: inc/launchpad/Api/ProfileController.php:311
-#: production/inc/launchpad/Api/ProfileController.php:311
+#: inc/launchpad/Api/ProfileController.php:310
 msgid "Profile changes"
 msgstr "Зміни профілю"
 
 #: inc/launchpad/Panels/ProfilePanel.php:119
-#: production/inc/launchpad/Panels/ProfilePanel.php:119
 msgid "Profile Information"
 msgstr "Інформація профілю"
 
-#: inc/launchpad/Api/ProfileController.php:238
-#: production/inc/launchpad/Api/ProfileController.php:238
+#: inc/launchpad/Api/ProfileController.php:237
 msgid "Profile updated."
 msgstr "Профіль оновлено."
 
 #: inc/favorites/Services/FavoritesService.php:18
-#: production/inc/favorites/Services/FavoritesService.php:18
 msgid "Project"
 msgstr "Проєкт"
 
-#: production/templates/single-project.php:58
 #: templates/single-project.php:58
 msgid "Project sections"
 msgstr "Секції проєкту"
 
 #: archive-project.php:41
 #: inc/blocks/projects/render.php:90
-#: production/archive-project.php:41
-#: production/inc/blocks/projects/render.php:90
 msgid "Projects"
 msgstr "Проєкти"
 
 #: inc/launchpad/Enums/OpportunityStatus.php:27
 #: inc/launchpad/Enums/OpportunityStatus.php:39
-#: production/inc/launchpad/Enums/OpportunityStatus.php:27
-#: production/inc/launchpad/Enums/OpportunityStatus.php:39
 msgid "Published"
 msgstr "Опубліковано"
 
-#: production/template-parts/comments-interactive.php:150
 #: template-parts/comments-interactive.php:129
 msgid "Publishing..."
 msgstr "Публікується..."
 
 #. translators: %d: star rating number 1-5
 #: inc/comments/Services/CommentsService.php:177
-#: production/inc/comments/Services/CommentsService.php:146
 #, php-format
 msgid "Rating: %d out of 5 stars"
 msgstr "Рейтинг: %d з 5 зірок"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:55
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:55
+#: inc/tour/Scenarios/OpportunityFormScenario.php:58
 msgid "Ready to help? Click this button to create a new opportunity and share it with people who may benefit."
 msgstr "Готові допомогти? Натисніть цю кнопку, щоб створити нову можливість і поділитися нею з людьми, яким це може бути корисним."
 
 #: inc/launchpad/Panels/ProfilePanel.php:418
-#: production/inc/launchpad/Panels/ProfilePanel.php:418
 msgid "Receive email notifications"
 msgstr "Отримувати сповіщення електронною поштою"
 
 #: inc/launchpad/Panels/StatsPanel.php:73
-#: production/inc/launchpad/Panels/StatsPanel.php:73
 msgid "Recent Activity"
 msgstr "Остання активність"
 
 #: archive-opportunity.php:134
-#: production/archive-opportunity.php:134
 msgid "Refine Search"
 msgstr "Уточнити пошук"
 
 #: inc/chat/Panels/ChatPanel.php:68
-#: production/inc/chat/Panels/ChatPanel.php:68
 msgid "Refresh"
 msgstr "Оновити"
 
 #: header.php:127
 #: inc/gateway/Forms/RegisterForm.php:84
-#: production/header.php:127
-#: production/inc/gateway/Forms/RegisterForm.php:84
-#: production/template-parts/element-popup.php:72
 #: template-parts/element-popup.php:72
 msgid "Register"
 msgstr "Зареєструватись"
 
 #: header.php:118
-#: production/header.php:118
 msgid "Register or log in to your account to add an opportunity."
 msgstr "Зареєструйтесь, або увійдіть в акаунт для надання можливості."
 
 #: inc/gateway/Forms/RegisterForm.php:87
-#: production/inc/gateway/Forms/RegisterForm.php:87
 msgid "Registering..."
 msgstr "Реєстрація..."
 
 #: inc/gateway/Forms/RegisterForm.php:93
-#: production/inc/gateway/Forms/RegisterForm.php:93
 msgid "Registration successful! Please check your email for the activation link."
 msgstr "Реєстрація успішна! Будь ласка, перевірте електронну пошту для посилання активації."
 
 #: inc/gateway/Api/RegisterController.php:99
-#: production/inc/gateway/Api/RegisterController.php:99
 msgid "Registration successful! Please check your email to set your password."
 msgstr "Реєстрація успішна! Будь ласка, перевірте електронну пошту, щоб встановити пароль."
 
 #: inc/gateway/Forms/LoginForm.php:163
-#: production/inc/gateway/Forms/LoginForm.php:163
 msgid "Remember me"
 msgstr "Запам'ятати мене"
 
 #: inc/launchpad/Panels/FavoritesPanel.php:124
-#: production/inc/launchpad/Panels/FavoritesPanel.php:124
 msgid "Remove"
 msgstr "Видалити"
 
 #: inc/listing/Core/ListingCore.php:490
 #: inc/listing/Core/ResultsGrid.php:56
-#: production/inc/listing/Core/ListingCore.php:490
-#: production/inc/listing/Core/ResultsGrid.php:56
 msgid "Remove filter"
 msgstr "Видалити фільтр"
 
 #: inc/blocks/Core/BlocksCore.php:264
-#: production/inc/blocks/Core/BlocksCore.php:264
 msgid "Remove image"
 msgstr ""
 
 #: inc/blocks/Core/BlocksCore.php:263
-#: production/inc/blocks/Core/BlocksCore.php:263
 msgid "Replace image"
 msgstr ""
 
 #: inc/chat/Core/ChatCore.php:99
-#: production/inc/chat/Core/ChatCore.php:99
 msgid "replied to your review on"
 msgstr "replied to your review on"
 
-#: production/template-parts/comments-interactive.php:214
-#: production/template-parts/comments-interactive.php:306
-#: production/template-parts/comments-interactive.php:369
 #: template-parts/comments-interactive.php:193
 #: template-parts/comments-interactive.php:286
 #: template-parts/comments-interactive.php:351
@@ -3007,70 +2313,54 @@ msgid "Reply"
 msgstr "Відповісти"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:971
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:971
 msgid "required fields"
 msgstr "обов'язкові для заповнення поля"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:946
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:946
-#: production/templates/single-opportunity.php:194
 #: templates/single-opportunity.php:194
 msgid "Requirements"
 msgstr "Вимоги"
 
-#: inc/tour/Core/TourCore.php:167
-#: production/inc/tour/Core/TourCore.php:167
+#: inc/tour/Core/TourCore.php:164
 msgid "Retake Tour"
 msgstr "Повторити тур"
 
 #: inc/notifications/Channels/EmailChannel.php:100
-#: production/inc/notifications/Channels/EmailChannel.php:100
 msgid "Review it here:"
 msgstr "Оцініть це тут:"
 
 #: inc/comments/Core/CommentsCore.php:139
-#: production/inc/comments/Core/CommentsCore.php:100
 msgid "Review posted successfully!"
 msgstr "Відгук успішно опубліковано!"
 
-#: production/template-parts/comments-interactive.php:61
 #: template-parts/comments-interactive.php:39
 msgid "Reviews"
 msgstr "Відгуки"
 
 #: inc/launchpad/Panels/ProfilePanel.php:429
-#: production/inc/launchpad/Panels/ProfilePanel.php:429
-#: production/template-parts/comments-interactive.php:255
-#: production/template-parts/comments-interactive.php:332
 #: template-parts/comments-interactive.php:235
 #: template-parts/comments-interactive.php:313
 msgid "Save"
 msgstr "Зберегти"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:119
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:119
+#: inc/tour/Scenarios/OpportunityFormScenario.php:128
 msgid "Save a draft to continue later, or submit for review when you're ready. Our team reviews each opportunity within 1–2 business days to ensure accuracy before publishing."
 msgstr "Збережіть чернетку, щоб продовжити пізніше, або надішліть на перевірку, коли будете готові. Наша команда перевіряє кожну можливість протягом 1–2 робочих днів, щоб забезпечити коректність перед публікацією."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1058
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1058
 msgid "Save Draft"
 msgstr "Зберегти чернетку"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:118
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:118
+#: inc/tour/Scenarios/OpportunityFormScenario.php:127
 msgid "Save or Submit"
 msgstr "Зберегти або Надіслати"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:116
-#: production/inc/gateway/Forms/ResetPasswordForm.php:116
 msgid "Save Password"
 msgstr "Зберегти пароль"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:119
 #: inc/launchpad/Panels/ProfilePanel.php:432
-#: production/inc/gateway/Forms/ResetPasswordForm.php:119
-#: production/inc/launchpad/Panels/ProfilePanel.php:432
 msgid "Saving..."
 msgstr "Збереження..."
 
@@ -3079,105 +2369,74 @@ msgstr "Збереження..."
 #: inc/listing/Api/MainController.php:74
 #: inc/listing/Api/MainController.php:135
 #: inc/shared/Breadcrumbs/Trail.php:80
-#: production/functions.php:204
-#: production/functions.php:233
-#: production/inc/listing/Api/MainController.php:74
-#: production/inc/listing/Api/MainController.php:135
-#: production/inc/shared/Breadcrumbs/Trail.php:80
-#: production/template-parts/search-modal.php:42
 #: template-parts/search-modal.php:42
 msgid "Search"
 msgstr "Пошук"
 
 #: archive-opportunity.php:187
-#: production/archive-opportunity.php:187
 msgid "Search by keyword..."
 msgstr "Шукати за ключовим словом..."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:683
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:683
 msgid "Search country"
 msgstr "Пошук країни"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:682
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:682
 msgid "Search country..."
 msgstr "Пошук країни..."
 
 #. translators: %s: search query.
-#: production/search.php:49
 #: search.php:49
 #, php-format
 msgid "Search results \"%s\""
 msgstr "Результати пошуку \"%s\""
 
-#: inc/launchpad/Api/OpportunitiesController.php:266
-#: production/inc/launchpad/Api/OpportunitiesController.php:266
+#: inc/launchpad/Api/OpportunitiesController.php:265
 msgid "Search term"
 msgstr "Пошуковий термін"
 
-#: production/template-parts/search-modal.php:17
-#: production/template-parts/search-modal.php:21
 #: template-parts/search-modal.php:17
 #: template-parts/search-modal.php:21
 msgid "Search the site"
 msgstr "Пошук на сайті"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:670
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:670
 msgid "Select Country"
 msgstr "Вибрати країну"
 
 #: inc/blocks/Core/BlocksCore.php:262
-#: production/inc/blocks/Core/BlocksCore.php:262
 msgid "Select image"
 msgstr ""
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:92
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:92
+#: inc/tour/Scenarios/OpportunityFormScenario.php:98
 msgid "Select one or more categories that describe this opportunity. Good categorization helps people find what they need faster."
 msgstr "Виберіть одну або кілька категорій, які описують цю можливість. Гарна категоризація допомагає людям швидше знаходити те, що їм потрібно."
 
-#: production/template-parts/comments-interactive.php:141
-#: production/template-parts/contact-section.php:299
 #: template-parts/comments-interactive.php:120
-#: template-parts/contact-section.php:299
+#: template-parts/contact-section.php:277
 msgid "Send"
 msgstr "Надіслати"
 
-#: production/template-parts/comments-interactive.php:142
-#: production/template-parts/comments-interactive.php:376
-#: production/template-parts/contact-section.php:302
 #: template-parts/comments-interactive.php:121
 #: template-parts/comments-interactive.php:358
-#: template-parts/contact-section.php:302
+#: template-parts/contact-section.php:280
 msgid "Sending..."
 msgstr "Надсилання..."
 
 #: inc/contact/Api/ContactController.php:151
 #: inc/contact/Api/ContactController.php:159
-#: production/inc/contact/Api/ContactController.php:151
-#: production/inc/contact/Api/ContactController.php:159
 msgid "Server error. Please try again later."
 msgstr "Помилка сервера. Будь ласка, спробуйте пізніше."
 
 #: inc/gateway/Forms/ResetPasswordForm.php:53
-#: production/inc/gateway/Forms/ResetPasswordForm.php:53
 msgid "Set New Password"
 msgstr "Встановити новий пароль"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:54
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:54
+#: inc/tour/Scenarios/OpportunityFormScenario.php:57
 msgid "Share an Opportunity"
 msgstr "Поділіться можливістю"
 
 #. translators: %s: network name (X).
-#: production/template-parts/social-share.php:59
-#: production/template-parts/social-share.php:65
-#: production/template-parts/social-share.php:71
-#: production/template-parts/social-share.php:77
-#: production/template-parts/social-share.php:83
-#: production/template-parts/social-share.php:90
 #: template-parts/social-share.php:59
 #: template-parts/social-share.php:65
 #: template-parts/social-share.php:71
@@ -3188,15 +2447,12 @@ msgstr "Поділіться можливістю"
 msgid "Share on %s"
 msgstr "Поділитися у %s"
 
-#: production/template-parts/social-share.php:41
 #: template-parts/social-share.php:41
 msgid "Share via"
 msgstr "Поділитися через"
 
 #: inc/shared/View/CollapsibleList.php:69
 #: inc/theme-helpers.php:1006
-#: production/inc/shared/View/CollapsibleList.php:69
-#: production/inc/theme-helpers.php:1006
 #, php-format
 msgid "Show %d more"
 msgid_plural "Show %d more"
@@ -3206,44 +2462,34 @@ msgstr[2] "Показати ще %d"
 
 #: inc/shared/View/CollapsibleList.php:67
 #: inc/theme-helpers.php:1005
-#: production/inc/shared/View/CollapsibleList.php:67
-#: production/inc/theme-helpers.php:1005
 msgid "Show 1 more"
 msgstr "Показати ще 1"
 
 #. translators: %s: opportunity category name
 #: inc/blocks/accordion-opportunities-item/render.php:77
-#: production/inc/blocks/accordion-opportunities-item/render.php:77
 #, php-format
 msgid "Show details: %s"
 msgstr "Показати деталі: %s"
 
 #: inc/launchpad/Panels/ProfilePanel.php:286
-#: production/inc/launchpad/Panels/ProfilePanel.php:286
 msgid "Show Less"
 msgstr "Показати менше"
 
 #: inc/shared/View/CollapsibleList.php:72
-#: production/inc/shared/View/CollapsibleList.php:72
 msgid "Show less"
 msgstr "Показати менше"
 
 #: inc/launchpad/Panels/ProfilePanel.php:283
-#: production/inc/launchpad/Panels/ProfilePanel.php:283
 msgid "Show More"
 msgstr "Показати більше"
 
 #: inc/news/Core/NewsCore.php:116
-#: production/inc/news/Core/NewsCore.php:116
-#: production/template-parts/comments-interactive.php:393
-#: production/template-parts/pagination.php:131
 #: template-parts/comments-interactive.php:375
 #: template-parts/pagination.php:131
 msgid "Show more"
 msgstr "Показати ще"
 
 #: inc/gateway/Forms/LoginForm.php:104
-#: production/inc/gateway/Forms/LoginForm.php:104
 msgid "Show password"
 msgstr "Показати пароль"
 
@@ -3260,17 +2506,14 @@ msgid "Single Project View"
 msgstr "Перегляд одного проєкту"
 
 #: inc/gateway/Services/PasswordResetService.php:62
-#: production/inc/gateway/Services/PasswordResetService.php:62
 #, php-format
 msgid "Site Name: %s"
 msgstr "Назва сайту: %s"
 
-#: inc/tour/Core/TourCore.php:165
-#: production/inc/tour/Core/TourCore.php:165
+#: inc/tour/Core/TourCore.php:162
 msgid "Skip tour"
 msgstr "Пропустити тур"
 
-#: production/template-parts/social-share.php:39
 #: template-parts/social-share.php:39
 msgid "Social share"
 msgstr "Поділитися"
@@ -3279,61 +2522,45 @@ msgstr "Поділитися"
 #: inc/notifications/Services/NotificationService.php:110
 #: inc/notifications/Services/NotificationService.php:206
 #: inc/notifications/Services/NotificationService.php:354
-#: production/inc/notifications/Channels/EmailChannel.php:28
-#: production/inc/notifications/Services/NotificationService.php:110
-#: production/inc/notifications/Services/NotificationService.php:206
-#: production/inc/notifications/Services/NotificationService.php:354
 msgid "Someone"
 msgstr "Хтось"
 
 #: inc/gateway/Services/PasswordResetService.php:61
-#: production/inc/gateway/Services/PasswordResetService.php:61
 msgid "Someone has requested a password reset for the following account:"
 msgstr "Хтось запросив скидання пароля для наступного облікового запису:"
 
 #: inc/contact/Core/ContactCore.php:196
 #: inc/listing/Core/ListingCore.php:486
-#: production/inc/contact/Core/ContactCore.php:196
-#: production/inc/listing/Core/ListingCore.php:486
 msgid "Something went wrong. Please try again later."
 msgstr "Щось пішло не так. Спробуйте ще раз пізніше."
 
-#: production/template-parts/content-none.php:27
 #: template-parts/content-none.php:27
 msgid "Sorry, but nothing matched your search terms. Please try again with some different keywords."
 msgstr "Вибачте, але нічого не знайдено за вашими пошуковими запитами. Спробуйте ще раз з іншими ключовими словами."
 
-#: production/template-parts/sortby-and-result-posts.php:61
-#: production/template-parts/sortby-and-result-posts.php:66
 #: template-parts/sortby-and-result-posts.php:61
 #: template-parts/sortby-and-result-posts.php:66
 msgid "Sorting"
 msgstr "Сортування"
 
-#: production/templates/single-opportunity.php:200
 #: templates/single-opportunity.php:200
 msgid "Source"
 msgstr "Джерело"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:82
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:82
+#: inc/tour/Scenarios/OpportunityFormScenario.php:87
 msgid "Source Link"
 msgstr "Посилання на першоджерело"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:172
 #: inc/launchpad/Services/OpportunitiesService.php:821
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:172
-#: production/inc/launchpad/Services/OpportunitiesService.php:821
 msgid "Source link is required."
 msgstr "Посилання на джерело обов'язкове."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:606
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:606
 msgid "Start Date"
 msgstr "Дата початку"
 
-#: inc/launchpad/Api/OpportunitiesController.php:80
-#: production/inc/launchpad/Api/OpportunitiesController.php:80
+#: inc/launchpad/Api/OpportunitiesController.php:79
 msgid "Start date"
 msgstr "Дата початку"
 
@@ -3342,277 +2569,206 @@ msgstr "Дата початку"
 msgid "StarWishX"
 msgstr "StarWishX"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:53
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:53
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:55
 msgid "StarWishX is a platform where people and organizations around the world share free humanitarian opportunities to support Ukrainian people. Let us show you around — it will only take a moment."
 msgstr "StarWishX — це платформа, де люди та організації з усього світу діляться безкоштовними гуманітарними можливостями для підтримки українського народу. Дозвольте нам показати вам усе — це займе лише мить."
 
 #: inc/launchpad/Panels/StatsPanel.php:29
-#: production/inc/launchpad/Panels/StatsPanel.php:29
 msgid "Stats"
 msgstr "Статистика"
 
-#: inc/launchpad/Api/OpportunitiesController.php:321
-#: production/inc/launchpad/Api/OpportunitiesController.php:321
+#: inc/launchpad/Api/OpportunitiesController.php:320
 msgid "Status updated."
 msgstr "Статус оновлено."
 
-#: inc/launchpad/Api/OpportunitiesController.php:196
-#: production/inc/launchpad/Api/OpportunitiesController.php:196
+#: inc/launchpad/Api/OpportunitiesController.php:195
 msgid "Statuses filter"
 msgstr "Statuses filter"
 
-#: inc/launchpad/Api/OpportunitiesController.php:99
-#: production/inc/launchpad/Api/OpportunitiesController.php:99
+#: inc/launchpad/Api/OpportunitiesController.php:98
 msgid "Subcategories"
 msgstr "Підкатегорії"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1115
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1115
 msgid "Submit"
 msgstr "Надіслати"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:520
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1070
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1104
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:520
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1070
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1104
 msgid "Submit for Review"
 msgstr "Відправити на перевірку"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:1107
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:1107
 msgid "Submit your changes and request a review from the moderation team?"
 msgstr "Відправити вашу публікацію можливості на перевірку до команди модераторів?"
 
 #: inc/chat/Core/ChatCore.php:100
-#: production/inc/chat/Core/ChatCore.php:100
 msgid "submitted a new opportunity for review:"
 msgstr "надіслано нову можливість для перегляду:"
 
 #: inc/launchpad/Services/ProfileService.php:60
-#: production/inc/launchpad/Services/ProfileService.php:60
 msgid "Subscriber"
 msgstr "Підписник"
 
-#: production/template-parts/contact-section.php:314
-#: template-parts/contact-section.php:314
+#: template-parts/contact-section.php:292
 msgid "Success"
 msgstr "Успішно"
 
-#: inc/tour/Core/TourCore.php:166
-#: production/inc/tour/Core/TourCore.php:166
+#: inc/tour/Core/TourCore.php:163
 msgid "Take a Tour"
 msgstr "Здійсніть тур"
 
-#: inc/launchpad/Api/ProfileController.php:145
+#: inc/launchpad/Api/ProfileController.php:144
 #: inc/launchpad/Panels/ProfilePanel.php:189
 #: inc/launchpad/Panels/ProfilePanel.php:370
-#: production/inc/launchpad/Api/ProfileController.php:145
-#: production/inc/launchpad/Panels/ProfilePanel.php:189
-#: production/inc/launchpad/Panels/ProfilePanel.php:370
-#: production/template-parts/social-share.php:81
-#: production/template-parts/social-share.php:83
 #: template-parts/social-share.php:81
 #: template-parts/social-share.php:83
 msgid "Telegram"
 msgstr "Telegram"
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:58
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:58
 msgid "Telegram bot token format is invalid. Expected: <id>:<token>."
 msgstr ""
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:51
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:51
 msgid "Telegram bot token is required."
 msgstr ""
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:76
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:76
 msgid "Telegram chat ID is required."
 msgstr ""
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:86
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:86
 msgid "Telegram chat ID must be numeric or a @channel handle."
 msgstr ""
 
 #: inc/shared/Policy/TelegramConfigPolicy.php:140
-#: production/inc/shared/Policy/TelegramConfigPolicy.php:140
 msgid "Telegram rejected the bot token."
 msgstr ""
 
 #: inc/shared/Telegram/TelegramClient.php:76
-#: production/inc/shared/Telegram/TelegramClient.php:76
 msgid "Telegram rejected the message."
 msgstr ""
 
 #: inc/shared/Telegram/TelegramClient.php:64
-#: production/inc/shared/Telegram/TelegramClient.php:64
 msgid "Telegram transport error."
 msgstr ""
 
 #: inc/contact/Support/ContactLinks.php:90
-#: production/inc/contact/Support/ContactLinks.php:90
 msgid "Telegram:"
 msgstr "Telegram:"
 
 #: inc/contact/Core/ContactCore.php:194
-#: production/inc/contact/Core/ContactCore.php:194
-#: production/template-parts/contact-section.php:321
-#: template-parts/contact-section.php:321
+#: template-parts/contact-section.php:299
 msgid "Thank you!"
 msgstr "Вітаємо!"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:128
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:128
+#: inc/tour/Scenarios/OpportunityFormScenario.php:138
 msgid "That's everything you need to know. Go ahead and create your first opportunity — every submission helps people find the support they need."
 msgstr "Це все, що вам потрібно знати. Створіть свою першу можливість — кожна заявка допомагає людям знайти необхідну підтримку."
 
 #: inc/launchpad/Services/SecurityService.php:20
-#: production/inc/launchpad/Services/SecurityService.php:20
 msgid "The current password you entered is incorrect."
 msgstr "Введений поточний пароль неправильний."
 
 #: inc/launchpad/Services/ProfileService.php:377
 #: inc/launchpad/Services/ProfileService.php:436
-#: production/inc/launchpad/Services/ProfileService.php:377
-#: production/inc/launchpad/Services/ProfileService.php:436
 msgid "The password you entered is incorrect."
 msgstr "Введений вами пароль неправильний."
 
 #: inc/shared/Policy/PhonePolicy.php:51
-#: production/inc/shared/Policy/PhonePolicy.php:51
 msgid "The phone number could not be recognized. Please check the format."
 msgstr "Номер телефону не розпізнано. Перевірте формат."
 
 #: inc/shared/Policy/PhonePolicy.php:58
-#: production/inc/shared/Policy/PhonePolicy.php:58
 msgid "The phone number is not valid for the selected country."
 msgstr "Номер телефону недійсний для вибраної країни."
 
 #: inc/launchpad/Panels/ProfilePanel.php:638
-#: production/inc/launchpad/Panels/ProfilePanel.php:638
 msgid "This action is permanent and cannot be undone. All your personal data will be removed. Your published content will be preserved."
 msgstr "Ця дія є остаточною та не може бути скасована. Усі ваші особисті дані будуть видалені. Ваш опублікований контент буде збережено."
 
 #: inc/launchpad/Services/ProfileService.php:391
-#: production/inc/launchpad/Services/ProfileService.php:391
 msgid "This email address is already in use."
 msgstr "Ця адреса електронної пошти вже використовується."
 
 #: inc/shared/Policy/EmailPolicy.php:58
-#: production/inc/shared/Policy/EmailPolicy.php:58
 msgid "This email domain doesn't appear to accept mail."
 msgstr "Схоже цей домен не приймає електронну пошту."
 
 #: inc/gateway/Services/RegisterService.php:65
-#: production/inc/gateway/Services/RegisterService.php:65
 msgid "This email is already registered."
 msgstr "Ця електронна адреса вже зареєстрована."
 
-#: production/templates/single-project.php:164
 #: templates/single-project.php:164
 msgid "This feature is only available for registered users."
 msgstr "Ця функція доступна лише для зареєстрованих користувачів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:289
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:289
 msgid "This helps keep the platform safe and easy to use for everyone, and it makes it easier for interested people to reach out to you about your opportunity."
 msgstr "Це допоможе зробити платформу більш безпечною та зручною для всіх користувачів, а також дозволить зацікавленим людям швидко зв’язатися з вами щодо вашої пропозиції."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:62
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:62
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:61
 msgid "This is your personal space on StarWishX. Use these tabs to navigate between sections of your dashboard."
 msgstr "Це ваш особистий простір на StarWishX. Використовуйте ці вкладки для навігації між розділами вашої панелі керування."
 
 #: inc/gateway/Services/PasswordResetService.php:96
-#: production/inc/gateway/Services/PasswordResetService.php:96
 msgid "This link is invalid or expired. Please request a new one."
 msgstr "Це посилання недійсне або прострочене. Будь ласка, запросіть нове."
 
 #: inc/gateway/Services/RegisterService.php:62
-#: production/inc/gateway/Services/RegisterService.php:62
 msgid "This username is already taken."
 msgstr "Це ім'я користувача вже зайняте."
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:64
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:64
-#: inc/blocks/accordion-opportunities/build/editor.js:210
+#: inc/tour/Scenarios/OpportunityFormScenario.php:67
 #: inc/blocks/accordion-opportunities/editor.js:99
-#: inc/blocks/accordion-two-photo/build/editor.js:65
 #: inc/blocks/accordion-two-photo/editor/item.js:81
-#: inc/blocks/faq/build/editor.js:150
 #: inc/blocks/faq/editor.js:79
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: production/inc/blocks/accordion-two-photo/build/editor.js:1
-#: production/inc/blocks/faq/build/editor.js:2
-#: inc/blocks/accordion-opportunities/build/editor.js:278
-#: inc/blocks/accordion-two-photo/build/editor.js:92
-#: inc/blocks/faq/build/editor.js:224
 msgid "Title"
 msgstr "Назва можливості"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:162
 #: inc/launchpad/Services/OpportunitiesService.php:788
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:162
-#: production/inc/launchpad/Services/OpportunitiesService.php:788
 msgid "Title is required."
 msgstr "Назва обов'язкова."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:164
 #: inc/launchpad/Services/OpportunitiesService.php:791
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:164
-#: production/inc/launchpad/Services/OpportunitiesService.php:791
 #, php-format
 msgid "Title must be at least %d characters."
 msgstr "Назва має містити щонайменше %d символів."
 
 #: inc/launchpad/Services/OpportunitiesService.php:796
-#: production/inc/launchpad/Services/OpportunitiesService.php:796
 #, php-format
 msgid "Title must not exceed %d characters."
 msgstr "Назва не повинна перевищувати %d символів."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:447
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:447
-#: production/templates/single-opportunity.php:114
 #: templates/single-opportunity.php:114
 msgid "to"
 msgstr "по"
 
 #: inc/gateway/Services/RegisterService.php:131
-#: production/inc/gateway/Services/RegisterService.php:131
 msgid "To complete your registration and set your password, click the link below:"
 msgstr "Щоб завершити реєстрацію та встановити пароль, натисніть посилання нижче:"
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:288
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:288
 msgid "To publish an opportunity, we need a bit more information about you. Please complete your profile with your name and contact phone number."
 msgstr "Щоб опублікувати можливість, нам потрібно трохи більше інформації про вас. Будь ласка, заповніть профіль — вкажіть своє ім’я та контактний номер телефону."
 
 #: inc/gateway/Services/PasswordResetService.php:65
-#: production/inc/gateway/Services/PasswordResetService.php:65
 msgid "To reset your password, visit the following address:"
 msgstr "Щоб скинути пароль, перейдіть за наступною адресою:"
 
 #: 404.php:23
-#: production/404.php:23
 msgid "To the main page"
 msgstr "На головну сторінку"
 
 #: inc/listing/Core/ResultsGrid.php:194
-#: production/inc/listing/Core/ResultsGrid.php:194
 msgid "To:"
 msgstr "По:"
 
-#: production/template-parts/control-favorites.php:37
-#: production/template-parts/project-card-opportunity.php:48
-#: production/template-parts/project-card-opportunity.php:66
-#: production/template-parts/project-card-opportunity.php:105
-#: production/template-parts/project-card-opportunity.php:125
 #: template-parts/control-favorites.php:37
 #: template-parts/project-card-opportunity.php:48
 #: template-parts/project-card-opportunity.php:66
@@ -3625,106 +2781,82 @@ msgstr "Додати/видалити з обраного"
 #: inc/launchpad/Panels/ProfilePanel.php:487
 #: inc/launchpad/Panels/ProfilePanel.php:590
 #: inc/launchpad/Panels/ProfilePanel.php:657
-#: production/inc/launchpad/Panels/ProfilePanel.php:462
-#: production/inc/launchpad/Panels/ProfilePanel.php:487
-#: production/inc/launchpad/Panels/ProfilePanel.php:590
-#: production/inc/launchpad/Panels/ProfilePanel.php:657
 msgid "Toggle password visibility"
 msgstr "Перемикання видимості пароля"
 
 #. translators: %d: minutes until rate limit resets
 #: inc/shared/Policy/RateLimitPolicy.php:67
-#: production/inc/shared/Policy/RateLimitPolicy.php:67
 #, php-format
 msgid "Too many attempts. Please try again in %d minutes."
 msgstr "Забагато спроб. Будь ласка, спробуйте ще раз через %d хвилин."
 
 #. translators: 1: human-readable wait duration
 #: inc/favorites/Api/FavoritesController.php:233
-#: production/inc/favorites/Api/FavoritesController.php:233
 #, php-format
 msgid "Too many favorites changes. Please wait %1$s before trying again."
 msgstr "Забагато змін у обраному. Будь ласка, зачекайте %1$s, перш ніж повторити спробу."
 
 #: inc/gateway/Services/AuthService.php:50
-#: production/inc/gateway/Services/AuthService.php:50
 msgid "Too many login attempts. Please wait 15 minutes."
 msgstr "Забагато спроб входу. Будь ласка, зачекайте 15 хвилин."
 
 #: inc/gateway/Api/PasswordController.php:106
 #: inc/gateway/Api/PasswordController.php:117
-#: production/inc/gateway/Api/PasswordController.php:106
-#: production/inc/gateway/Api/PasswordController.php:117
 msgid "Too many password reset attempts. Please try again later."
 msgstr "Забагато спроб скинути пароль. Будь ласка, спробуйте пізніше."
 
 #: inc/gateway/Api/RegisterController.php:76
-#: production/inc/gateway/Api/RegisterController.php:76
 msgid "Too many registration attempts. Please try again later."
 msgstr "Забагато спроб реєстрації. Будь ласка, спробуйте пізніше."
 
-#: inc/tour/Api/TourController.php:210
-#: production/inc/tour/Api/TourController.php:210
+#: inc/tour/Api/TourController.php:165
 msgid "Tour changes"
 msgstr ""
 
-#: inc/tour/Api/TourController.php:222
-#: production/inc/tour/Api/TourController.php:222
+#: inc/tour/Api/TourController.php:104
 msgid "Tour data"
 msgstr ""
 
-#: inc/tour/Api/TourController.php:49
-#: production/inc/tour/Api/TourController.php:49
+#: inc/tour/Api/TourController.php:87
 msgid "Tour ID is required."
 msgstr ""
 
 #: inc/listing/Core/ResultsGrid.php:44
-#: production/inc/listing/Core/ResultsGrid.php:44
 msgid "Try again"
 msgstr ""
 
 #: inc/news/Api/ArchiveController.php:151
-#: production/inc/news/Api/ArchiveController.php:151
 msgid "Unknown category."
 msgstr "Невідома категорія."
 
 #: inc/news/Api/ArchiveController.php:184
-#: production/inc/news/Api/ArchiveController.php:184
 msgid "Unknown source."
 msgstr "Невідоме джерело."
 
-#: inc/tour/Api/TourController.php:56
-#: production/inc/tour/Api/TourController.php:56
+#: inc/tour/Api/TourController.php:90
 msgid "Unknown tour."
 msgstr "Невідомий тур."
 
 #: inc/notifications/Broadcast/TelegramEditorChannel.php:56
-#: production/inc/notifications/Broadcast/TelegramEditorChannel.php:56
 msgid "Unsupported broadcast payload type."
 msgstr ""
 
 #: inc/launchpad/Panels/ProfilePanel.php:514
-#: production/inc/launchpad/Panels/ProfilePanel.php:514
 msgid "Update Password"
 msgstr "Оновити пароль"
 
 #: inc/comments/Core/CommentsCore.php:140
-#: production/inc/comments/Core/CommentsCore.php:101
 msgid "Update saved."
 msgstr "Оновлення збережено."
 
 #: inc/launchpad/Panels/ProfilePanel.php:451
-#: production/inc/launchpad/Panels/ProfilePanel.php:451
 msgid "Update Security Credentials"
 msgstr "Оновити облікові дані безпеки"
 
-#: inc/launchpad/Api/OpportunitiesController.php:441
-#: production/inc/launchpad/Api/OpportunitiesController.php:441
+#: inc/launchpad/Api/OpportunitiesController.php:440
 msgid "Updated successfully"
 msgstr "Успішно оновлено"
 
-#: production/template-parts/comments-interactive.php:263
-#: production/template-parts/comments-interactive.php:339
 #: template-parts/comments-interactive.php:243
 #: template-parts/comments-interactive.php:320
 msgid "Updating..."
@@ -3733,296 +2865,234 @@ msgstr "Оновлення..."
 #: inc/comments/Services/CommentsService.php:203
 #: inc/launchpad/Services/ProfileService.php:371
 #: inc/launchpad/Services/ProfileService.php:420
-#: production/inc/comments/Services/CommentsService.php:161
-#: production/inc/launchpad/Services/ProfileService.php:371
-#: production/inc/launchpad/Services/ProfileService.php:420
 msgid "User not found."
 msgstr "Користувача не знайдено."
 
 #: inc/shared/Policy/PasswordPolicy.php:112
-#: production/inc/shared/Policy/PasswordPolicy.php:112
 msgid "Username is required"
 msgstr "Потрібний логін (унікальне ім'я для входу латиницею)"
 
 #: inc/gateway/Services/PasswordResetService.php:63
-#: production/inc/gateway/Services/PasswordResetService.php:63
 #, php-format
 msgid "Username: %s"
 msgstr "Ім'я користувача: %s"
 
-#: production/template-parts/social-share.php:75
-#: production/template-parts/social-share.php:77
 #: template-parts/social-share.php:75
 #: template-parts/social-share.php:77
 msgid "Viber"
 msgstr ""
 
 #: inc/blocks/video-text/render.php:41
-#: production/inc/blocks/video-text/render.php:41
 msgid "Video"
 msgstr ""
 
 #: inc/launchpad/Panels/FavoritesPanel.php:116
-#: production/inc/launchpad/Panels/FavoritesPanel.php:116
 msgid "View"
 msgstr "Переглянути"
 
 #: archive-news.php:186
-#: production/archive-news.php:186
 msgid "View all"
 msgstr "Переглянути всі"
 
 #: inc/notifications/Channels/EmailChannel.php:123
-#: production/inc/notifications/Channels/EmailChannel.php:123
 msgid "View it here:"
 msgstr "Перегляньте це тут:"
 
 #: inc/notifications/Channels/EmailChannel.php:77
-#: production/inc/notifications/Channels/EmailChannel.php:77
 msgid "View the reply:"
 msgstr "Перегляньте відповідь:"
 
 #: inc/notifications/Channels/EmailChannel.php:53
-#: production/inc/notifications/Channels/EmailChannel.php:53
 msgid "View the review:"
 msgstr "Перегляньте відгук:"
 
 #: inc/launchpad/Panels/ProfilePanel.php:120
-#: production/inc/launchpad/Panels/ProfilePanel.php:120
 msgid "View/edit personal information, change password"
 msgstr "Перегляд/редагування персональної інформації, зміна пароля"
 
 #: inc/launchpad/Panels/StatsPanel.php:58
-#: production/inc/launchpad/Panels/StatsPanel.php:58
 msgid "Views"
 msgstr "Перегляди"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:107
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:107
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:103
 msgid "We need your name and phone number — the fields marked with an asterisk. This information stays private with the StarWishX team for verification purposes. Other visitors only see your chosen display name."
 msgstr "Нам потрібні ваші ім’я та номер телефону — поля, позначені зірочкою. Ця інформація залишається конфіденційною для команди StarWishX з метою перевірки. Інші відвідувачі бачать лише вибране вами ім’я для відображення."
 
 #: inc/launchpad/Panels/ProfilePanel.php:204
 #: inc/launchpad/Panels/ProfilePanel.php:382
-#: production/inc/launchpad/Panels/ProfilePanel.php:204
-#: production/inc/launchpad/Panels/ProfilePanel.php:382
 msgid "Website"
 msgstr "Вебсайт"
 
-#: inc/launchpad/Api/ProfileController.php:112
-#: production/inc/launchpad/Api/ProfileController.php:112
+#: inc/launchpad/Api/ProfileController.php:111
 msgid "Website URL"
 msgstr "URL-адреса веб-сайту"
 
 #: inc/gateway/Forms/LoginForm.php:58
-#: production/inc/gateway/Forms/LoginForm.php:58
 msgid "Welcome Back"
 msgstr "Вітаємо"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:52
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:52
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:54
 msgid "Welcome to StarWishX!"
 msgstr "Ласкаво просимо до StarWishX!"
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:27
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:27
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:31
 msgid "Welcome Tour"
 msgstr "Вітальний тур"
 
 #: inc/gateway/Services/RegisterService.php:130
-#: production/inc/gateway/Services/RegisterService.php:130
 #, php-format
 msgid "Welcome, %s!"
 msgstr "Ласкаво просимо, %s!"
 
-#: production/template-parts/social-share.php:69
-#: production/template-parts/social-share.php:71
 #: template-parts/social-share.php:69
 #: template-parts/social-share.php:71
 msgid "WhatsApp"
 msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:290
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:290
 msgid "When you publish opportunities, you are doing more than sharing information — you are helping others find support, new chances, and a way through difficult times. Every action you take here can make a real difference for someone."
 msgstr "Публікуючи можливості, ви не просто ділитеся інформацією — ви реально допомагаєте іншим людям знаходити підтримку, нові шанси та вихід у складних ситуаціях. Кожна ваша дія тут може стати для когось важливим кроком вперед."
 
 #: inc/theme-helpers.php:627
-#: production/inc/theme-helpers.php:627
 msgid "Worldwide"
 msgstr "У всьому світі"
 
-#: production/template-parts/comments-interactive.php:360
 #: template-parts/comments-interactive.php:342
 msgid "Write a reply..."
 msgstr "Напишіть відповідь..."
 
-#: production/template-parts/comments-interactive.php:131
 #: template-parts/comments-interactive.php:110
 msgid "Write your review here..."
 msgstr "Напишіть тут свій відгук..."
 
 #. translators: %s: network name (X).
-#: production/template-parts/social-share.php:87
-#: production/template-parts/social-share.php:90
 #: template-parts/social-share.php:87
 #: template-parts/social-share.php:90
 msgid "X"
 msgstr ""
 
-#: inc/shared/Core/AbstractApiController.php:173
-#: production/inc/shared/Core/AbstractApiController.php:173
+#: inc/shared/Core/AbstractApiController.php:174
 msgid "You are already logged in."
 msgstr "Ви вже увійшли в систему."
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:319
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:319
 msgid "You can add new opportunities, edit existing ones, and submit them for review. All opportunity data is reviewed and moderated by the site administration team before being approved for publication or rejected. Please contact the site staff if you have any questions."
 msgstr "Ви можете додавати нові можливості, редагувати існуючі та відправляти їх на перевірку. Усі дані про можливості переглядаються та модерується командою адміністраторів сайту перед затвердженням для публікації або відхиленням. Будь ласка, зверніться до адміністрації сайту, якщо у вас виникли питання."
 
 #: inc/comments/Services/CommentsService.php:314
-#: production/inc/comments/Services/CommentsService.php:262
 msgid "You cannot edit this comment."
 msgstr "Ви не можете редагувати цей коментар."
 
 #: inc/comments/Services/CommentsService.php:236
-#: production/inc/comments/Services/CommentsService.php:204
 msgid "You cannot reply to this thread."
 msgstr "Ви не можете відповісти в цій темі."
 
 #: inc/comments/Services/CommentsService.php:217
-#: production/inc/comments/Services/CommentsService.php:179
 msgid "You cannot review your own post."
 msgstr "Ви не можете оцінювати власну публікацію."
 
 #: inc/blocks/Core/BlocksCore.php:265
-#: production/inc/blocks/Core/BlocksCore.php:265
 msgid "You do not have permission to upload media."
 msgstr "У вас немає дозволу на завантаження медіафайлів."
 
-#: production/template-parts/control-header-auth.php:98
 #: template-parts/control-header-auth.php:98
 msgid "You have new notifications, please check them in your personal account"
 msgstr "У вас є нові сповіщення, будь ласка, перевірте їх у своєму особистому кабінеті."
 
-#: inc/shared/Core/AbstractApiController.php:149
-#: production/inc/shared/Core/AbstractApiController.php:149
+#: inc/shared/Core/AbstractApiController.php:150
 msgid "You must be logged in to access this resource."
 msgstr "Ви повинні увійти, щоб отримати доступ до цього ресурсу."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:116
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:116
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:113
 msgid "You're Almost There!"
 msgstr "Ви майже на місці!"
 
-#: inc/tour/Scenarios/OpportunityFormScenario.php:127
-#: production/inc/tour/Scenarios/OpportunityFormScenario.php:127
+#: inc/tour/Scenarios/OpportunityFormScenario.php:137
 msgid "You're Ready!"
 msgstr "Ви готові!"
 
-#: inc/launchpad/Api/ProfileController.php:299
-#: production/inc/launchpad/Api/ProfileController.php:299
+#: inc/launchpad/Api/ProfileController.php:298
 msgid "Your account has been deleted."
 msgstr "Ваш обліковий запис видалено."
 
 #: inc/launchpad/Panels/ProfilePanel.php:705
-#: production/inc/launchpad/Panels/ProfilePanel.php:705
 msgid "Your account has been successfully deleted. You will be redirected to the home page."
 msgstr "Ваш обліковий запис успішно видалено. Ви будете перенаправлені на головну сторінку."
 
 #: inc/launchpad/Services/ProfileService.php:428
-#: production/inc/launchpad/Services/ProfileService.php:428
 msgid "Your account role does not permit self-deletion."
 msgstr "Роль вашого облікового запису не дозволяє самостійне видалення."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:89
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:89
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:86
 msgid "Your activity feed — you'll get updates here when someone responds to your comments."
 msgstr "Ваша стрічка активності — ви отримуватимете тут оновлення, коли хтось відповість на ваші коментарі."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:61
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:61
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:60
 msgid "Your Launchpad"
 msgstr "Ваш стартовий майданчик у StarwishX!"
 
-#: production/template-parts/contact-section.php:52
 #: template-parts/contact-section.php:52
 msgid "Your message"
 msgstr "Ваше повідомлення"
 
 #: inc/contact/Core/ContactCore.php:195
-#: production/inc/contact/Core/ContactCore.php:195
-#: production/template-parts/contact-section.php:325
-#: template-parts/contact-section.php:325
+#: template-parts/contact-section.php:303
 msgid "Your message has been sent successfully."
 msgstr "Ваше повідомлення успішно надіслано."
 
-#: production/template-parts/contact-section.php:49
 #: template-parts/contact-section.php:49
 msgid "Your name"
 msgstr "Імʼя"
 
 #: inc/gateway/Forms/ResetPasswordForm.php:55
-#: production/inc/gateway/Forms/ResetPasswordForm.php:55
 msgid "Your new password has been pre-generated. You can modify it or generate a new one."
 msgstr "Ваш новий пароль попередньо згенеровано. Ви можете змінити його або згенерувати новий."
 
 #. translators: %s: post title
 #: inc/notifications/Channels/EmailChannel.php:141
-#: production/inc/notifications/Channels/EmailChannel.php:141
 #, php-format
 msgid "Your opportunity \"%s\" has been returned to draft. Please review the content and submit it for approval again when ready."
 msgstr "Вашу можливість \"%s\" повернуто до чернетки. Будь ласка, перегляньте вміст і надішліть його на затвердження знову, коли буде готові."
 
 #. translators: %s: post title
 #: inc/notifications/Channels/EmailChannel.php:120
-#: production/inc/notifications/Channels/EmailChannel.php:120
 #, php-format
 msgid "Your opportunity \"%s\" has been reviewed and is now published."
 msgstr "Вашу можливість \"%s\" переглянуто та опубліковано."
 
 #: inc/chat/Core/ChatCore.php:101
-#: production/inc/chat/Core/ChatCore.php:101
 msgid "Your opportunity has been published:"
 msgstr "Вашу можливість опубліковано:"
 
 #: inc/chat/Core/ChatCore.php:102
-#: production/inc/chat/Core/ChatCore.php:102
 msgid "Your opportunity needs revisions:"
 msgstr "Ваша можливість потребує виправлення:"
 
 #: inc/launchpad/Panels/ProfilePanel.php:535
-#: production/inc/launchpad/Panels/ProfilePanel.php:535
 msgid "Your password has been changed successfully. You will need to log in again with your new password."
 msgstr "Ваш пароль успішно змінено. Вам потрібно буде знову увійти, використовуючи новий пароль."
 
-#: inc/tour/Scenarios/LaunchpadIntroScenario.php:97
-#: production/inc/tour/Scenarios/LaunchpadIntroScenario.php:97
+#: inc/tour/Scenarios/LaunchpadIntroScenario.php:93
 msgid "Your Profile"
 msgstr "Ваш профіль"
 
-#: production/template-parts/comments-interactive.php:114
 #: template-parts/comments-interactive.php:92
 msgid "Your Rating:"
 msgstr "Ваша оцінка:"
 
 #: inc/launchpad/Panels/StatsPanel.php:52
-#: production/inc/launchpad/Panels/StatsPanel.php:52
 msgid "Your Statistics"
 msgstr "Ваша статистика"
 
-#: production/templates/page-policy.php:153
 #: templates/page-policy.php:153
 msgid "Дата набуття чинності:"
 msgstr "Дата набуття чинності:"
 
-#: production/templates/page-gateway.php:136
 #: templates/page-gateway.php:136
 msgid "Назад"
 msgstr "Назад"
 
 #: inc/blocks/Core/BlocksCore.php:267
-#: production/inc/blocks/Core/BlocksCore.php:267
 msgid "— Select —"
 msgstr "— Select —"
 
@@ -4031,136 +3101,76 @@ msgstr "— Select —"
 msgid "_themeuri"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:40
 #: inc/blocks/accordion-opportunities/editor/item.js:43
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:57
 msgid "Photo"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:41
 #: inc/blocks/accordion-opportunities/editor/item.js:44
-#: inc/blocks/accordion-two-photo/build/editor.js:33
 #: inc/blocks/accordion-two-photo/editor/item.js:35
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: production/inc/blocks/accordion-two-photo/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:58
-#: inc/blocks/accordion-two-photo/build/editor.js:46
 msgid "Portrait photo, 3:4 works best."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:71
 #: inc/blocks/accordion-opportunities/editor/item.js:84
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:98
 msgid "Choose a category in the sidebar"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:158
 #: inc/blocks/accordion-opportunities/editor.js:44
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:223
 msgid "Button"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:160
 #: inc/blocks/accordion-opportunities/editor.js:49
-#: inc/blocks/faq/build/editor.js:119
 #: inc/blocks/faq/editor.js:46
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: production/inc/blocks/faq/build/editor.js:2
-#: inc/blocks/accordion-opportunities/build/editor.js:228
-#: inc/blocks/faq/build/editor.js:191
 msgid "Settings"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:165
 #: inc/blocks/accordion-opportunities/editor.js:53
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:232
 msgid "Button text"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:173
 #: inc/blocks/accordion-opportunities/editor.js:61
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:240
 msgid "Button URL"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:174
 #: inc/blocks/accordion-opportunities/editor.js:62
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:241
 msgid "Empty: the opportunities archive."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:180
 #: inc/blocks/accordion-opportunities/editor.js:68
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:247
 msgid "Click for touch"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:181
 #: inc/blocks/accordion-opportunities/editor.js:69
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: inc/blocks/accordion-opportunities/build/editor.js:248
 msgid "On: on touch screens an item opens when its number is tapped. Off: items open as they scroll into view."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/build/editor.js:200
 #: inc/blocks/accordion-opportunities/editor.js:89
-#: inc/blocks/faq/build/editor.js:141
 #: inc/blocks/faq/editor.js:70
-#: production/inc/blocks/accordion-opportunities/build/editor.js:1
-#: production/inc/blocks/faq/build/editor.js:2
-#: inc/blocks/accordion-opportunities/build/editor.js:268
-#: inc/blocks/faq/build/editor.js:215
 msgid "Label"
 msgstr ""
 
 #. translators: %d: photo slot number
-#: inc/blocks/accordion-two-photo/build/editor.js:32
 #: inc/blocks/accordion-two-photo/editor/item.js:34
-#: production/inc/blocks/accordion-two-photo/build/editor.js:1
-#: inc/blocks/accordion-two-photo/build/editor.js:45
 #, js-format
 msgid "Photo %d"
 msgstr ""
 
-#: inc/blocks/accordion-two-photo/build/editor.js:79
 #: inc/blocks/accordion-two-photo/editor/item.js:91
-#: production/inc/blocks/accordion-two-photo/build/editor.js:1
-#: inc/blocks/accordion-two-photo/build/editor.js:102
 msgid "Text"
 msgstr ""
 
-#: inc/blocks/faq/build/editor.js:32
 #: inc/blocks/faq/editor/item.js:30
-#: production/inc/blocks/faq/build/editor.js:1
-#: inc/blocks/faq/build/editor.js:44
 msgid "Answer"
 msgstr ""
 
-#: inc/blocks/faq/build/editor.js:48
 #: inc/blocks/faq/editor/item.js:49
-#: production/inc/blocks/faq/build/editor.js:1
-#: inc/blocks/faq/build/editor.js:63
 msgid "Question"
 msgstr ""
 
-#: inc/blocks/faq/build/editor.js:122
 #: inc/blocks/faq/editor.js:49
-#: production/inc/blocks/faq/build/editor.js:2
-#: inc/blocks/faq/build/editor.js:194
 msgid "Open the first question"
 msgstr ""
 
-#: inc/blocks/faq/build/editor.js:123
 #: inc/blocks/faq/editor.js:50
-#: production/inc/blocks/faq/build/editor.js:2
-#: inc/blocks/faq/build/editor.js:195
 msgid "The first answer is visible when the page loads; the others open one at a time."
 msgstr ""
 
@@ -4170,19 +3180,16 @@ msgid "StarWishX - Volunteer sharing free opportunities custom WordPress theme"
 msgstr ""
 
 #. translators: %s: name of the field that received an invalid value
-#: inc/launchpad/Api/OpportunitiesController.php:207
-#: production/inc/launchpad/Api/OpportunitiesController.php:207
+#: inc/launchpad/Api/OpportunitiesController.php:206
 #, php-format
 msgid "%s: unknown status."
 msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:409
-#: production/inc/launchpad/Panels/OpportunitiesPanel.php:409
 msgid "No opportunities match the selected statuses."
 msgstr ""
 
 #: inc/listing/Core/ListingCore.php:495
-#: production/inc/listing/Core/ListingCore.php:495
 msgid "Your session has expired. Please reload the page."
 msgstr "Термін дії вашого сеансу закінчився. Будь ласка, перезавантажте сторінку."
 
@@ -4206,18 +3213,13 @@ msgstr "Ви публікуєте занадто швидко. Будь ласк
 #: inc/gateway/Api/AuthController.php:39
 #: inc/gateway/Api/PasswordController.php:67
 #: inc/gateway/Api/RegisterController.php:45
-#: production/inc/gateway/Api/AuthController.php:39
-#: production/inc/gateway/Api/PasswordController.php:67
-#: production/inc/gateway/Api/RegisterController.php:45
 msgid "Username"
 msgstr ""
 
 #: inc/gateway/Api/PasswordController.php:52
-#: production/inc/gateway/Api/PasswordController.php:52
 msgid "Username or email"
 msgstr ""
 
 #: inc/gateway/Api/PasswordController.php:73
-#: production/inc/gateway/Api/PasswordController.php:73
 msgid "Key"
 msgstr ""

@@ -66,43 +66,21 @@ $required = [
     'message' => true,
 ];
 
-/* Privacy policy link */
-$privacy_page_id = (int) get_option('wp_page_for_privacy_policy');
-$privacy_url     = $privacy_page_id ? get_permalink($privacy_page_id) : '';
-
+/* Data collection policy link (the privacy policy is merged into it) */
 $data_policy_page = get_page_by_path('data-collection-policy');
-$data_policy_url   = $data_policy_page ? get_permalink($data_policy_page) : '';
+$data_policy_url  = $data_policy_page ? get_permalink($data_policy_page) : '';
 
-$policy_html = '';
-if ($privacy_url || $data_policy_url) {
-    $parts = [];
-
-    if ($privacy_url) {
-        $parts[] = sprintf(
-            '<a href="%s" target="_blank" rel="noopener">%s</a>',
-            esc_url($privacy_url),
-            esc_html__('Privacy Policy', 'starwishx')
-        );
-    } else {
-        $parts[] = esc_html__('Privacy Policy', 'starwishx');
-    }
-
-    if ($data_policy_url) {
-        $parts[] = sprintf(
+$policy_html = $data_policy_url
+    ? sprintf(
+        /* translators: %s: policy link */
+        __('By clicking the “Submit” button, you automatically agree to the %s.', 'starwishx'),
+        sprintf(
             '<a href="%s" target="_blank" rel="noopener">%s</a>',
             esc_url($data_policy_url),
             esc_html__('Data Collection Policy', 'starwishx')
-        );
-    } else {
-        $parts[] = esc_html__('Data Collection Policy', 'starwishx');
-    }
-
-    $policy_html = sprintf(
-        /* translators: %s: policy links */
-        __('By clicking the “Submit” button, you automatically agree to the %s.', 'starwishx'),
-        implode(__(' and ', 'starwishx'), $parts)
-    );
-}
+        )
+    )
+    : '';
 /* ===========================
    Helper: render label
    =========================== */

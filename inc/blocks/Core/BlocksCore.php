@@ -175,7 +175,7 @@ final class BlocksCore
     /**
      * Merge inc/blocks/{slug}/labels.php ([attribute => __('Label')]) into the
      * attribute definitions as `label`, which core's auto-generated inspector
-     * and the media picker display. Labels live in PHP so `npm run i18n`
+     * and the media picker display. Labels live in PHP so `pnpm i18n`
      * extracts them — block.json attribute labels are not in the i18n schema.
      *
      * @param array<string, mixed> $settings

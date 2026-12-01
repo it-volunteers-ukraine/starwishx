@@ -70,6 +70,86 @@ export class ApiError extends Error {
   }
 }
 
+/** checkRestNonce() / core: the nonce doesn't match the session. */
+const NONCE_INVALID = "rest_cookie_invalid_nonce";
+
+export interface NonceFetchOptions {
+  method?: "GET" | "POST" | "PUT";
+  body?: Record<string, unknown>;
+}
+
+/**
+ * Fetch from the site's REST API with the WP nonce, under the same contract
+ * as @wordpress/api-fetch's nonce middleware. `config` is the store's
+ * hydrated config holding the nonce (a reactive object, so the store sees
+ * the refreshed one).
+ *
+ * Every response's X-WP-Nonce replaces `config.nonce` for later calls. A
+ * 403 rest_cookie_invalid_nonce (the user logged in or out in another tab)
+ * is retried once with the refreshed nonce, when the response carried one.
+ *
+ * The JSON is checked with `isValid`: a success without the expected body
+ * (204, HTML from a proxy) throws. A failed response throws ApiError.
+ *
+ * The comments and tour stores use it as is; the Gateway and Launchpad keep
+ * their own (aborts, login-state handling).
+ */
+export async function nonceFetch<T>(
+  config: { nonce: string },
+  url: string,
+  isValid: (data: unknown) => data is T,
+  options: NonceFetchOptions = {},
+  retryNonce?: string,
+): Promise<T> {
+  const { method = "GET", body } = options;
+
+  const headers: Record<string, string> = {
+    "X-WP-Nonce": retryNonce ?? config.nonce,
+    "X-Requested-With": "XMLHttpRequest",
+  };
+  if (body) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(url, {
+    method,
+    credentials: "same-origin",
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const refreshedNonce = response.headers.get("X-WP-Nonce");
+  if (refreshedNonce && config.nonce !== refreshedNonce) {
+    config.nonce = refreshedNonce;
+  }
+
+  if (!response.ok) {
+    let errorBody: unknown = null;
+    try {
+      errorBody = await response.json();
+    } catch {
+      // Not JSON: the status text is the message.
+    }
+    const error = new ApiError(response.status, response.statusText, errorBody);
+    if (
+      retryNonce === undefined &&
+      refreshedNonce &&
+      response.status === 403 &&
+      error.code === NONCE_INVALID
+    ) {
+      return nonceFetch(config, url, isValid, options, refreshedNonce);
+    }
+    throw error;
+  }
+
+  let data: unknown = null;
+  try {
+    data = await response.json();
+  } catch {
+    // Not JSON: rejected by isValid below.
+  }
+  if (!isValid(data)) throw new Error(`Unexpected response from ${url}`);
+  return data;
+}
+
 // --- State --------------------------------------------------------------
 
 /** `A | B | C` -> `A & B & C`. */
