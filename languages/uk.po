@@ -729,11 +729,11 @@ msgstr "Буча м, Веселе с, Оболонь..."
 msgid "Buchanskyi r-n, Dolynska tg.."
 msgstr "Бучанський р-н, Долинська тг"
 
-#. translators: %s: policy link
-#: template-parts/contact-section.php:76
+#. translators: %s: privacy policy link, captioned with the page title
+#: template-parts/contact-section.php:75
 #, php-format
 msgid "By clicking the “Submit” button, you automatically agree to the %s."
-msgstr "Натискаючи кнопку “Відправити”, ви автоматично погоджуєтесь із %s."
+msgstr "Натискаючи кнопку “Відправити”, ви автоматично погоджуєтесь з умовами документа «%s»."
 
 #: template-parts/control-header-auth.php:61
 msgid "Cabinet"
@@ -958,10 +958,6 @@ msgstr "Поточний пароль"
 #: inc/blocks/Core/BlocksCore.php:123
 msgid "Custom Blocks"
 msgstr ""
-
-#: template-parts/contact-section.php:80
-msgid "Data Collection Policy"
-msgstr "Політика збору даних"
 
 #: templates/single-opportunity.php:103
 msgid "Dates"
@@ -2413,13 +2409,13 @@ msgid "Select one or more categories that describe this opportunity. Good catego
 msgstr "Виберіть одну або кілька категорій, які описують цю можливість. Гарна категоризація допомагає людям швидше знаходити те, що їм потрібно."
 
 #: template-parts/comments-interactive.php:120
-#: template-parts/contact-section.php:277
+#: template-parts/contact-section.php:276
 msgid "Send"
 msgstr "Надіслати"
 
 #: template-parts/comments-interactive.php:121
 #: template-parts/comments-interactive.php:358
-#: template-parts/contact-section.php:280
+#: template-parts/contact-section.php:279
 msgid "Sending..."
 msgstr "Надсилання..."
 
@@ -2611,7 +2607,7 @@ msgstr "надіслано нову можливість для перегляд
 msgid "Subscriber"
 msgstr "Підписник"
 
-#: template-parts/contact-section.php:292
+#: template-parts/contact-section.php:291
 msgid "Success"
 msgstr "Успішно"
 
@@ -2660,7 +2656,7 @@ msgid "Telegram:"
 msgstr "Telegram:"
 
 #: inc/contact/Core/ContactCore.php:194
-#: template-parts/contact-section.php:299
+#: template-parts/contact-section.php:298
 msgid "Thank you!"
 msgstr "Вітаємо!"
 
@@ -3036,7 +3032,7 @@ msgid "Your message"
 msgstr "Ваше повідомлення"
 
 #: inc/contact/Core/ContactCore.php:195
-#: template-parts/contact-section.php:303
+#: template-parts/contact-section.php:302
 msgid "Your message has been sent successfully."
 msgstr "Ваше повідомлення успішно надіслано."
 

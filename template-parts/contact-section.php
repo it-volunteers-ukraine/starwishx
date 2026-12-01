@@ -66,18 +66,17 @@ $required = [
     'message' => true,
 ];
 
-/* Data collection policy link (the privacy policy is merged into it) */
-$data_policy_page = get_page_by_path('data-collection-policy');
-$data_policy_url  = $data_policy_page ? get_permalink($data_policy_page) : '';
+/* Privacy policy link: Settings → Privacy, captioned with the page title */
+$privacy_url = get_privacy_policy_url();
 
-$policy_html = $data_policy_url
+$policy_html = $privacy_url
     ? sprintf(
-        /* translators: %s: policy link */
+        /* translators: %s: privacy policy link, captioned with the page title */
         __('By clicking the “Submit” button, you automatically agree to the %s.', 'starwishx'),
         sprintf(
             '<a href="%s" target="_blank" rel="noopener">%s</a>',
-            esc_url($data_policy_url),
-            esc_html__('Data Collection Policy', 'starwishx')
+            esc_url($privacy_url),
+            esc_html(get_the_title((int) get_option('wp_page_for_privacy_policy')))
         )
     )
     : '';
