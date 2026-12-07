@@ -112,6 +112,7 @@ get_header();
 <?php
 sw_breadcrumbs();
 ?>
+<main id="primary" class="site-main">
 <section class="news-archive">
     <div class="container">
         <h1 class="h3 title"><?php esc_html_e('News', 'starwishx'); ?></h1>
@@ -164,8 +165,9 @@ sw_breadcrumbs();
                     <div class="bycat-content">
                         <div class="bycat-first-item">
                             <?php get_template_part('template-parts/news-card', null, [
-                                'post'       => $cat_data['posts'][0],
-                                'is_large'   => true,
+                                'post'          => $cat_data['posts'][0],
+                                'is_large'      => true,
+                                'heading_level' => 3,
                             ]); ?>
                         </div>
 
@@ -173,9 +175,10 @@ sw_breadcrumbs();
                             <div class="bycat-other-item">
                                 <?php for ($i = 1; $i < count($cat_data['posts']); $i++) : ?>
                                     <?php get_template_part('template-parts/news-card', null, [
-                                        'post'       => $cat_data['posts'][$i],
-                                        'show_image' => false,
-                                        'is_large'   => true,
+                                        'post'          => $cat_data['posts'][$i],
+                                        'show_image'    => false,
+                                        'is_large'      => true,
+                                        'heading_level' => 3,
                                     ]); ?>
                                 <?php endfor; ?>
                             </div>
@@ -190,4 +193,5 @@ sw_breadcrumbs();
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+</main>
 <?php get_footer(); ?>

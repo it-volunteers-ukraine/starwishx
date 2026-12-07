@@ -161,10 +161,20 @@ const { state } = store<NewsStore>("news", {
 /**
  * The results grid lives outside this store's element, so it is looked up
  * by id rather than through getElement().
+ *
+ * Focus moves to the first new card's title link: the cards land above the
+ * button, so from the button Tab would skip them all. Focusing scrolls the
+ * card into view and announces its title.
  */
 function appendCards(html: string): void {
-  if (!html) return;
-  document.getElementById("sw-results")?.insertAdjacentHTML("beforeend", html);
+  const container = document.getElementById("sw-results");
+  if (!html || !container) return;
+
+  const firstNew = container.children.length;
+  container.insertAdjacentHTML("beforeend", html);
+
+  const link = container.children[firstNew]?.querySelector(".newcard-link");
+  if (link instanceof HTMLElement) link.focus();
 }
 
 /**

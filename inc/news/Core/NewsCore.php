@@ -14,30 +14,33 @@ declare(strict_types=1);
 namespace News\Core;
 
 use News\Api\ArchiveController;
-use WP_Query;
+use News\Enums\Source;
+use Shared\Breadcrumbs\Trail;
 use Shared\Build\AssetFile;
+use WP_Query;
+use WP_Term;
 
 final class NewsCore
 {
-    public const POST_TYPE = 'news';
-    public const TAXONOMY  = 'category-oportunities';
-    public const QUERY_VAR = 'news_cat';
+    public const string POST_TYPE = 'news';
+    public const string TAXONOMY  = 'category-oportunities';
+    public const string QUERY_VAR = 'news_cat';
 
     /** Old URL base, kept alive only to 301 away from it. */
-    private const LEGACY_BASE = 'news/news-by-category';
+    private const string LEGACY_BASE = 'news/news-by-category';
 
     /** Bump to trigger a one-shot rewrite flush after deploy. */
-    private const REWRITE_VERSION = '2';
+    private const string REWRITE_VERSION = '3';
+    private const string REWRITE_OPTION  = 'sw_news_rewrites_version';
 
     private static ?self $instance = null;
 
+    /** currentTerm(): false until resolved, then the term or null. */
+    private WP_Term|null|false $term = false;
+
     public static function instance(): self
     {
-        if (!self::$instance) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
+        return self::$instance ??= new self();
     }
 
     /** Reset singleton (for testing only). */
@@ -66,7 +69,7 @@ final class NewsCore
         add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
 
         // Breadcrumbs: Home › News › {category} on /news/{category}/
-        add_filter(\Shared\Breadcrumbs\Trail::FILTER, [$this, 'addCategoryCrumb']);
+        add_filter(Trail::FILTER, [$this, 'addCategoryCrumb']);
 
         // Canonical / title / rel prev-next for the category archive
         (new NewsSeoProvider())->register();
@@ -111,7 +114,7 @@ final class NewsCore
     {
         wp_interactivity_state('news', [
             'restUrl' => rest_url('news/v1/posts'),
-            'source'  => $this->currentSource(),
+            'source'  => $this->currentSource()->value,
             'i18n'    => [
                 'loadMore' => __('Show more', 'starwishx'),
                 'loading'  => __('Loading…', 'starwishx'),
@@ -129,23 +132,46 @@ final class NewsCore
      */
     public function isPaginatedContext(): bool
     {
-        return is_search() || (string) get_query_var(self::QUERY_VAR) !== '';
+        return is_search() || self::queryVar() !== '';
     }
 
     /**
-     * Source key the REST route expects for the current page.
+     * Source the REST route expects for the current page.
      */
-    public function currentSource(): string
+    public function currentSource(): Source
     {
-        return is_search() ? 'search' : 'news_category';
+        return is_search() ? Source::SEARCH : Source::NEWS_CATEGORY;
     }
 
     /**
-     * Canonical URL of a category archive.
+     * The category of /news/{category}/, or null anywhere else.
      *
-     * Derived from the post type archive link so a future change of the
-     * `news` rewrite slug propagates here for free.
+     * One lookup for the template, the breadcrumbs and the SEO meta. Not
+     * memoized before `wp`: until the main query is parsed there is nothing
+     * to resolve, and caching a null then would poison every later call.
      */
+    public function currentTerm(): ?WP_Term
+    {
+        if ($this->term !== false) {
+            return $this->term;
+        }
+
+        if (!did_action('wp')) {
+            return null;
+        }
+
+        $this->term = null;
+        $slug       = self::queryVar();
+
+        if ($slug === '' || is_search() || !is_post_type_archive(self::POST_TYPE)) {
+            return null;
+        }
+
+        $term = get_term_by('slug', $slug, self::TAXONOMY);
+
+        return $this->term = $term instanceof WP_Term ? $term : null;
+    }
+
     /**
      * Breadcrumbs on /news/{category}/: the archive crumb becomes a link and
      * the category is the current page. Search scoped to news keeps its own
@@ -156,30 +182,28 @@ final class NewsCore
      */
     public function addCategoryCrumb(array $items): array
     {
-        $slug = (string) get_query_var(self::QUERY_VAR);
-        if ($slug === '' || is_search() || ! is_post_type_archive(self::POST_TYPE)) {
+        $term = $this->currentTerm();
+
+        if (!$term) {
             return $items;
         }
 
-        $term = get_term_by('slug', $slug, self::TAXONOMY);
-        if (! $term || is_wp_error($term)) {
-            return $items;
-        }
-
-        return \Shared\Breadcrumbs\Trail::appendToArchive(
+        return Trail::appendToArchive(
             $items,
             (string) get_post_type_archive_link(self::POST_TYPE),
             $term->name
         );
     }
 
+    /**
+     * Canonical URL of a category archive.
+     *
+     * Derived from the post type archive link so a future change of the
+     * `news` rewrite slug propagates here for free.
+     */
     public function categoryUrl(string $slug): string
     {
-        $base = get_post_type_archive_link(self::POST_TYPE);
-
-        if (!$base) {
-            $base = home_url('/' . self::POST_TYPE . '/');
-        }
+        $base = get_post_type_archive_link(self::POST_TYPE) ?: home_url('/' . self::POST_TYPE . '/');
 
         return user_trailingslashit(trailingslashit($base) . $slug);
     }
@@ -216,15 +240,17 @@ final class NewsCore
      *
      * Without this the new URLs 404 until someone opens Settings →
      * Permalinks, which is a poor first-run experience for contributors.
+     * Autoloaded: it is read on every request, and a non-autoloaded option
+     * costs a query of its own each time.
      */
     public function maybeFlushRewrites(): void
     {
-        if (get_option('sw_news_rewrites_version') === self::REWRITE_VERSION) {
+        if (get_option(self::REWRITE_OPTION) === self::REWRITE_VERSION) {
             return;
         }
 
         flush_rewrite_rules(false);
-        update_option('sw_news_rewrites_version', self::REWRITE_VERSION, false);
+        update_option(self::REWRITE_OPTION, self::REWRITE_VERSION, true);
     }
 
     public function registerQueryVars(array $vars): array
@@ -243,20 +269,20 @@ final class NewsCore
      */
     public function disambiguateCategoryUrl(array $vars): array
     {
-        if (empty($vars[self::QUERY_VAR])) {
+        $slug = $vars[self::QUERY_VAR] ?? null;
+
+        if (!is_string($slug) || $slug === '') {
             return $vars;
         }
 
-        $term = get_term_by('slug', $vars[self::QUERY_VAR], self::TAXONOMY);
-
-        if ($term && !is_wp_error($term)) {
+        if (get_term_by('slug', $slug, self::TAXONOMY) instanceof WP_Term) {
             return $vars;
         }
 
         // Not a term — resolve as a single news post instead.
         // post_type=news is already set by the rewrite rule; adding `name`
         // switches WordPress from archive to single-post mode.
-        $vars['name'] = $vars[self::QUERY_VAR];
+        $vars['name'] = $slug;
         unset($vars[self::QUERY_VAR]);
 
         return $vars;
@@ -275,9 +301,9 @@ final class NewsCore
             return;
         }
 
-        $slug = (string) $query->get(self::QUERY_VAR);
+        $slug = $query->get(self::QUERY_VAR);
 
-        if ($slug === '') {
+        if (!is_string($slug) || $slug === '') {
             return;
         }
 
@@ -288,17 +314,8 @@ final class NewsCore
             'field'    => 'slug',
             'terms'    => $slug,
         ]]);
-        $query->set('posts_per_page', sw_get_per_page());
 
-        $sort = sw_get_sort_params();
-
-        if ($sort['orderby'] !== null) {
-            $query->set('orderby', $sort['orderby']);
-        }
-
-        if ($sort['order'] !== null) {
-            $query->set('order', $sort['order']);
-        }
+        DisplayQuery::fromQueryString($_GET)->applyTo($query);
     }
 
     /**
@@ -306,13 +323,11 @@ final class NewsCore
      */
     public function useCategoryArchiveTemplate(string $template): string
     {
-        if ((string) get_query_var(self::QUERY_VAR) === '') {
+        if (self::queryVar() === '') {
             return $template;
         }
 
-        $alt = locate_template('templates/archive-news-category.php');
-
-        return $alt ?: $template;
+        return locate_template('templates/archive-news-category.php') ?: $template;
     }
 
     /**
@@ -323,14 +338,13 @@ final class NewsCore
      */
     public function redirectLegacyCategoryUrls(): void
     {
-        $path = trim((string) (wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? ''), '/');
+        $path = trim(self::requestPath(), '/');
 
-        if ($path !== self::LEGACY_BASE && strpos($path, self::LEGACY_BASE . '/') !== 0) {
+        if ($path !== self::LEGACY_BASE && !str_starts_with($path, self::LEGACY_BASE . '/')) {
             return;
         }
 
-        $segments = explode('/', $path);
-        $slug     = isset($segments[2]) ? sanitize_title($segments[2]) : '';
+        $slug = sanitize_title(explode('/', $path)[2] ?? '');
 
         $target = $slug !== ''
             ? $this->categoryUrl($slug)
@@ -338,5 +352,23 @@ final class NewsCore
 
         wp_safe_redirect($target, 301);
         exit;
+    }
+
+    /**
+     * Path of the current request (no query string), '' when there is none.
+     */
+    public static function requestPath(): string
+    {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+
+        return is_string($uri) ? (string) (wp_parse_url($uri, PHP_URL_PATH) ?? '') : '';
+    }
+
+    /** The news_cat query var; '' when absent or not a string. */
+    private static function queryVar(): string
+    {
+        $slug = get_query_var(self::QUERY_VAR);
+
+        return is_string($slug) ? $slug : '';
     }
 }

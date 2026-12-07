@@ -21,7 +21,10 @@ declare(strict_types=1);
 
 namespace News\Api;
 
+use News\Core\DisplayQuery;
 use News\Core\NewsCore;
+use News\Enums\OrderBy;
+use News\Enums\Source;
 use Shared\Core\AbstractApiController;
 use WP_Query;
 use WP_REST_Request;
@@ -32,8 +35,7 @@ final class ArchiveController extends AbstractApiController
 {
     protected $namespace = 'news/v1';
 
-    public const SOURCES = ['news_category', 'search'];
-
+    #[\Override]
     public function registerRoutes(): void
     {
         register_rest_route($this->namespace, '/posts', [
@@ -52,7 +54,7 @@ final class ArchiveController extends AbstractApiController
             'source' => [
                 'required'          => true,
                 'type'              => 'string',
-                'enum'              => self::SOURCES,
+                'enum'              => Source::values(),
                 'sanitize_callback' => 'sanitize_key',
             ],
             'slug' => [
@@ -78,7 +80,7 @@ final class ArchiveController extends AbstractApiController
             'orderby' => [
                 'type'              => 'string',
                 'default'           => '',
-                'enum'              => ['', 'date', 'title', 'modified', 'relevance'],
+                'enum'              => ['', ...OrderBy::values()],
                 'sanitize_callback' => 'sanitize_key',
             ],
             'order' => [
@@ -92,8 +94,15 @@ final class ArchiveController extends AbstractApiController
 
     public function getPosts(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $source = (string) $request->get_param('source');
-        $args   = $this->buildQueryArgs($request, $source);
+        // The route's enum has already rejected anything else; the guard
+        // stays because the query must never run without a post_type.
+        $source = Source::tryFrom((string) $request->get_param('source'));
+
+        if ($source === null) {
+            return $this->error(__('Unknown source.', 'starwishx'), 400, 'invalid_source');
+        }
+
+        $args = $this->buildQueryArgs($request, $source);
 
         if (is_wp_error($args)) {
             return $args;
@@ -112,109 +121,79 @@ final class ArchiveController extends AbstractApiController
     }
 
     /**
-     * @return array|WP_Error
+     * The page's WP_Query args: the shared display contract (DisplayQuery,
+     * as on the page that asked) plus what the source restricts to.
      */
-    private function buildQueryArgs(WP_REST_Request $request, string $source)
+    private function buildQueryArgs(WP_REST_Request $request, Source $source): array|WP_Error
     {
-        $per_page = (int) $request->get_param('per_page');
-        $allowed  = sw_get_allowed_per_page();
+        $restriction = match ($source) {
+            Source::NEWS_CATEGORY => $this->categoryRestriction((string) $request->get_param('slug')),
+            Source::SEARCH        => $this->searchRestriction((string) $request->get_param('s')),
+        };
 
-        if ($per_page === 0 || !in_array($per_page, $allowed, true)) {
-            $per_page = in_array(12, $allowed, true) ? 12 : (int) end($allowed);
+        if (is_wp_error($restriction)) {
+            return $restriction;
         }
 
-        $args = [
-            'post_status'    => 'publish',
-            'posts_per_page' => $per_page,
-            'paged'          => max(1, (int) $request->get_param('page')),
-            'no_found_rows'  => false,
+        return [
+            'post_status'   => 'publish',
+            'paged'         => max(1, (int) $request->get_param('page')),
+            'no_found_rows' => false,
+            ...DisplayQuery::fromRest($request)->queryArgs(),
+            ...$restriction,
         ];
+    }
 
-        $orderby = (string) $request->get_param('orderby');
-        $order   = strtoupper((string) $request->get_param('order'));
+    /** @return array<string, mixed>|WP_Error */
+    private function categoryRestriction(string $slug): array|WP_Error
+    {
+        $term = $slug !== '' ? get_term_by('slug', $slug, NewsCore::TAXONOMY) : null;
 
-        if ($orderby !== '') {
-            $args['orderby'] = $orderby;
+        if (!$term instanceof \WP_Term) {
+            return $this->error(__('Unknown category.', 'starwishx'), 404, 'invalid_category');
         }
 
-        if (in_array($order, ['ASC', 'DESC'], true)) {
-            $args['order'] = $order;
+        return [
+            'post_type' => NewsCore::POST_TYPE,
+            'tax_query' => [[
+                'taxonomy' => NewsCore::TAXONOMY,
+                'field'    => 'slug',
+                'terms'    => $term->slug,
+            ]],
+        ];
+    }
+
+    /** @return array<string, mixed>|WP_Error */
+    private function searchRestriction(string $search): array|WP_Error
+    {
+        if ($search === '') {
+            return $this->error(__('A search term is required.', 'starwishx'), 400, 'missing_search_term');
         }
 
-        switch ($source) {
-            case 'news_category':
-                $slug = (string) $request->get_param('slug');
-                $term = $slug !== '' ? get_term_by('slug', $slug, NewsCore::TAXONOMY) : null;
-
-                if (!$term || is_wp_error($term)) {
-                    return $this->error(
-                        __('Unknown category.', 'starwishx'),
-                        404,
-                        'invalid_category'
-                    );
-                }
-
-                $args['post_type'] = NewsCore::POST_TYPE;
-                $args['tax_query'] = [[
-                    'taxonomy' => NewsCore::TAXONOMY,
-                    'field'    => 'slug',
-                    'terms'    => $term->slug,
-                ]];
-                break;
-
-            case 'search':
-                $search = (string) $request->get_param('s');
-
-                if ($search === '') {
-                    return $this->error(
-                        __('A search term is required.', 'starwishx'),
-                        400,
-                        'missing_search_term'
-                    );
-                }
-
-                $args['post_type'] = sw_searchable_post_types();
-                $args['s']         = $search;
-                break;
-
-            default:
-                // Unreachable through the enum, but the query must never run
-                // without a post_type restriction.
-                return $this->error(
-                    __('Unknown source.', 'starwishx'),
-                    400,
-                    'invalid_source'
-                );
-        }
-
-        return $args;
+        return [
+            'post_type' => sw_searchable_post_types(),
+            's'         => $search,
+        ];
     }
 
     /**
      * Render the same template part the server-side pages use, so appended
      * cards are byte-identical to the ones already on screen.
      */
-    private function renderCards(WP_Query $query, string $source): string
+    private function renderCards(WP_Query $query, Source $source): string
     {
-        $show_type = $source === 'search';
-
         sw_attach_card_terms($query->posts, NewsCore::TAXONOMY);
 
         ob_start();
 
         foreach ($query->posts as $post_item) {
-            $label = '';
-
-            if ($show_type) {
-                $type_object = get_post_type_object($post_item->post_type);
-                $label       = $type_object->labels->singular_name ?? '';
-            }
-
             get_template_part('template-parts/news-card', null, [
                 'post'            => $post_item,
-                'show_excerpt'    => $source === 'news_category',
-                'post_type_label' => $label,
-                'card_version'    => $show_type ? 2 : 1,
+                'show_excerpt'    => $source->showsExcerpt(),
+                'post_type_label' => $source->showsTypeLabel()
+                    ? (get_post_type_object($post_item->post_type)?->labels->singular_name ?? '')
+                    : '',
+                'card_version'    => $source->cardVersion(),
             ]);
         }
 

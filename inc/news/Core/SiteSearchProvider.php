@@ -40,19 +40,10 @@ final class SiteSearchProvider
             return;
         }
 
-        $query->set('post_type',      sw_searchable_post_types());
-        $query->set('post_status',    'publish');
-        $query->set('posts_per_page', sw_get_per_page());
+        $query->set('post_type',   sw_searchable_post_types());
+        $query->set('post_status', 'publish');
 
-        $sort = sw_get_sort_params();
-
-        if ($sort['orderby'] !== null) {
-            $query->set('orderby', $sort['orderby']);
-        }
-
-        if ($sort['order'] !== null) {
-            $query->set('order', $sort['order']);
-        }
+        DisplayQuery::fromQueryString($_GET)->applyTo($query);
     }
 
     /**
@@ -83,10 +74,8 @@ final class SiteSearchProvider
             return;
         }
 
-        $current_path = (string) (wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
-
         // Already on the pretty URL — including /search/term/page/2/
-        if (strpos($current_path, $pretty_path) === 0) {
+        if (str_starts_with(NewsCore::requestPath(), $pretty_path)) {
             return;
         }
 
@@ -101,7 +90,7 @@ final class SiteSearchProvider
      */
     public function redirectLegacySearchUrls(): void
     {
-        if (!isset($_GET['search']) || is_search()) {
+        if (!isset($_GET['search']) || !is_string($_GET['search']) || is_search()) {
             return;
         }
 
@@ -122,14 +111,6 @@ final class SiteSearchProvider
      */
     private function withDisplayParams(string $url): string
     {
-        $carry = [];
-
-        foreach (['per_page', 'sortby', 'order'] as $key) {
-            if (isset($_GET[$key])) {
-                $carry[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
-            }
-        }
-
-        return $carry ? add_query_arg($carry, $url) : $url;
+        return DisplayQuery::fromQueryString($_GET)->carryInto($url);
     }
 }

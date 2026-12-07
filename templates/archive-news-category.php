@@ -18,12 +18,11 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 $taxonomy = \News\Core\NewsCore::TAXONOMY;
-$slug     = (string) get_query_var(\News\Core\NewsCore::QUERY_VAR);
-$term     = get_term_by('slug', $slug, $taxonomy);
+$term     = sw_news()->currentTerm();
 
 // NewsCore::disambiguateCategoryUrl() guarantees a real term here; bail
 // defensively rather than render a headless page if that ever changes.
-if (!$term || is_wp_error($term)) {
+if (!$term) {
     global $wp_query;
     $wp_query->set_404();
     status_header(404);
@@ -53,6 +52,7 @@ get_header();
 sw_breadcrumbs();
 ?>
 
+<main id="primary" class="site-main">
 <section class="section newscat-section">
     <div class="container">
         <h1 class="h3 newscat-title">
@@ -86,6 +86,7 @@ sw_breadcrumbs();
 </section>
 
 <?php get_template_part('template-parts/pagination'); ?>
+</main>
 
 <?php
 wp_reset_postdata();
