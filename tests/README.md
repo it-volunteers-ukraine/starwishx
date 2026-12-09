@@ -79,8 +79,8 @@ so nothing needs the network.
 
 `pnpm lint:php` analyses the theme's PHP at level 5, for every PHP from the
 floor (8.5.12) to production's. It shares this Composer project and needs no
-database. Known errors sit in `php/phpstan-baseline.neon`: shrink it, don't add
-new ones to it.
+database. There's no baseline: every error is either fixed or, when WordPress's
+types are wrong, ignored with a reason in `php/phpstan.neon`.
 
 ## E2E tests: setup
 
