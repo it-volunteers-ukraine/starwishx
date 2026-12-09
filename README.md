@@ -49,7 +49,9 @@ Oxfmt. Biome (`biome.jsonc`) lints the SCSS.
 
 - `pnpm check` - format, lint and type check; `pnpm exec vp check --fix` applies
   fixes.
-- `pnpm lint` - `pnpm check` plus Biome.
+- `pnpm lint` - `pnpm check` plus the TypeScript compiler, Biome and PHPStan.
+- `pnpm lint:php` - PHPStan only (`tests/php/phpstan.neon`). Its packages come
+  from `composer install --working-dir=tests/php`.
 - `pnpm test` - the regression table for `Shared\Policy\UrlPolicy`. Its URL
   parser ships with PHP, so a PHP upgrade can change what it accepts.
 - Before each commit, `vp staged` fixes and checks the staged files. The hook

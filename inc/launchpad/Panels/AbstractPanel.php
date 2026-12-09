@@ -11,8 +11,6 @@ abstract class AbstractPanel implements PanelInterface
 {
     use BufferedRenderTrait;
 
-    protected const NAMESPACE  = 'launchpad';
-
     /**
      * Converts 'my-panel-id' to 'isMyPanelIdActive'
      */

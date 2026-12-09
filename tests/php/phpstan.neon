@@ -1,0 +1,52 @@
+# PHPStan: static analysis of the theme's PHP.
+#   pnpm lint:php  (see tests/README.md)
+#
+# It lives here, not in the theme root, because its packages are dev-only:
+# the theme's own vendor/ is committed and deployed. Paths are relative to
+# this file.
+
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 5
+
+    # From the theme's floor (composer.json) to what production runs.
+    phpVersion:
+        min: 80512
+        max: 80600
+
+    # Root templates are listed one by one: `../..` would walk node_modules.
+    paths:
+        - ../../404.php
+        - ../../archive-news.php
+        - ../../archive-opportunity.php
+        - ../../archive-project.php
+        - ../../footer.php
+        - ../../front-page.php
+        - ../../functions.php
+        - ../../header.php
+        - ../../index.php
+        - ../../page.php
+        - ../../search.php
+        - ../../sidebar.php
+        - ../../single.php
+        - ../../taxonomy-category-oportunities.php
+        - ../../inc
+        - ../../template-parts
+        - ../../templates
+
+    excludePaths:
+        # Legacy ACF blocks, on their way out: not checked, but their
+        # functions are still known.
+        analyse:
+            - ../../inc/acf
+
+    # monolog and email-validator.
+    bootstrapFiles:
+        - ../../vendor/autoload.php
+
+    scanFiles:
+        - vendor/php-stubs/acf-pro-stubs/acf-pro-stubs.php
+        - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
