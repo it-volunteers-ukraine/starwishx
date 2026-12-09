@@ -121,7 +121,7 @@ final class CommentsService
         $replies = get_comments([
             'post_id'    => $postId,
             'status'     => 'approve',
-            'parent__in' => array_column($parents, 'comment_ID'),
+            'parent__in' => array_map(intval(...), array_column($parents, 'comment_ID')),
             'order'      => 'ASC',
             'orderby'    => 'comment_date_gmt',
         ]);

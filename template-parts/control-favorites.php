@@ -42,7 +42,7 @@ if (! $show_label) {
     data-wp-interactive="starwishx/opportunities"
     data-wp-context='{ "id": <?= (int)$post_id ?> }'>
     <label
-        for="favorite-<?= esc_attr($post_id) . $nolabel_attr ?>"
+        for="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
         class="heart-label<?php if ($is_favorite) echo ' is-active'; ?>"
         data-wp-class--is-active="state.isFavorite">
         <span class="heart-label__text">
@@ -56,8 +56,8 @@ if (! $show_label) {
             <input
                 type="checkbox"
                 class="heart__checkbox"
-                id="favorite-<?= esc_attr($post_id) . $nolabel_attr ?>"
-                data-id="<?= esc_attr($post_id) ?>"
+                id="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
+                data-id="<?= esc_attr((string) $post_id) ?>"
                 <?php if ($is_favorite) echo 'checked '; ?>data-wp-bind--checked="state.isFavorite"
                 data-wp-on--change="actions.toggle"<?= $aria_label_attr ?>>
             <div class="heart__icon"></div>
@@ -75,8 +75,8 @@ if (! $show_label) {
             <input
                 type="checkbox"
                 class="heart__checkbox--img"
-                id="favorite-<?= esc_attr($post_id) . $nolabel_attr ?>"
-                data-id="<?= esc_attr($post_id) ?>"
+                id="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
+                data-id="<?= esc_attr((string) $post_id) ?>"
                 <?php if ($is_favorite) echo 'checked '; ?>data-wp-bind--checked="state.isFavorite"
                 data-wp-on--change="actions.toggle"<?= $aria_label_attr ?>>
             <img class="heart__image" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-heart-gradient.svg" alt="">

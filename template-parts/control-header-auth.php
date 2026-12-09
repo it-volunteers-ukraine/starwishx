@@ -51,8 +51,7 @@ if (!$is_logged_in) {
 
     // Architectural Safety: Check module and eligibility
     if (function_exists('launchpad')) {
-        $access = launchpad()->accessController();
-        if ($access && $access->shouldUseLaunchpad()) {
+        if (launchpad()->accessController()->shouldUseLaunchpad()) {
             $can_use_lp = true;
         }
     }

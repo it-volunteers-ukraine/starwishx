@@ -36,4 +36,6 @@ spl_autoload_register(static function (string $class): void {
 });
 
 // Initialize Comments (before Launchpad, same priority as Favorites)
-add_action('after_setup_theme', static fn() => \comments(), 15);
+add_action('after_setup_theme', static function (): void {
+    \comments();
+}, 15);

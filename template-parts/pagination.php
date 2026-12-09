@@ -21,7 +21,6 @@
 
 declare(strict_types=1);
 
-$args  = $args ?? [];
 $query = $args['query'] ?? $GLOBALS['wp_query'];
 
 $show_per_page  = $args['show_per_page'] ?? true;
@@ -37,25 +36,16 @@ if ($total_pages <= 1) {
     return;
 }
 
-$allowed_per_page = sw_get_allowed_per_page();
-$per_page         = sw_get_per_page();
-$sort             = sw_get_sort_params();
+$allowed_per_page = \News\Core\DisplayQuery::allowedPerPage();
+$display          = \News\Core\DisplayQuery::fromQueryString($_GET);
+$per_page         = $display->perPage;
 
 // Query args that must survive a page change.
 // Only what the reader actually chose: the default per_page would otherwise
 // show up in every URL, and on pretty permalinks the search term is already
 // in the path (/search/a/page/2/).
-$add_args = [];
+$add_args = $display->urlParams();
 
-if (isset($_GET['per_page'])) {
-    $add_args['per_page'] = $per_page;
-}
-if ($sort['orderby'] !== null) {
-    $add_args['sortby'] = $sort['orderby'];
-}
-if ($sort['order'] !== null) {
-    $add_args['order'] = $sort['order'];
-}
 if (is_search() && !$GLOBALS['wp_rewrite']->using_permalinks()) {
     $add_args['s'] = get_search_query();
 }
@@ -90,8 +80,8 @@ if ($load_more) {
         'perPage'    => $per_page,
         'slug'       => (string) get_query_var(\News\Core\NewsCore::QUERY_VAR),
         'searchTerm' => is_search() ? get_search_query() : '',
-        'orderby'    => $sort['orderby'] ?? '',
-        'order'      => $sort['order'] ?? '',
+        'orderby'    => $display->orderBy->value ?? '',
+        'order'      => $display->order->value ?? '',
     ]);
 }
 ?>
@@ -99,8 +89,14 @@ if ($load_more) {
 <section class="section sw-pagination-section" <?php echo $load_more ? 'data-wp-interactive="news"' : ''; ?>>
     <div class="container">
 
+        <?php
+        // The alert and the button start `hidden`: classic templates are not
+        // server-processed, so without JS (or before hydration) the directives
+        // never run and they would show - an empty alert, a dead button.
+        // Hydration shows the button while there is more to load.
+        ?>
         <?php if ($load_more) : ?>
-            <div class="sw-pagination__alert" role="alert" data-wp-bind--hidden="!state.error">
+            <div class="sw-pagination__alert" role="alert" hidden data-wp-bind--hidden="!state.error">
                 <span data-wp-text="state.error"></span>
                 <button type="button" class="sw-pagination__alert-close" data-wp-on--click="actions.dismissError">
                     <?php esc_html_e('Dismiss', 'starwishx'); ?>
@@ -124,6 +120,7 @@ if ($load_more) {
                 <button
                     type="button"
                     class="btn sw-pagination__load-more"
+                    hidden
                     data-wp-on--click="actions.loadMore"
                     data-wp-bind--disabled="state.loading"
                     data-wp-bind--hidden="!state.hasMore"

@@ -36,7 +36,7 @@ final class UsersCore
     ): self {
         if (!self::$instance) {
             $stateService   = $stateService   ?? new UserStateService();
-            $cleanupService = $cleanupService ?? new UserCleanupService($stateService);
+            $cleanupService = $cleanupService ?? new UserCleanupService();
 
             self::$instance = new self($stateService, $cleanupService);
         }

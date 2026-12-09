@@ -42,9 +42,9 @@ $contact_links = sw_contact_links();
             <nav class="nav">
                 <?php wp_nav_menu([
                     'theme_location'       => 'menu-footer',
-                    'container'            => false,
+                    'container'            => '',
                     'menu_class'           => 'menu',
-                    'menu_id'              => false,
+                    'menu_id'              => '',
                     'echo'                 => true,
                     'items_wrap'           => '<ul id="%1$s" class="footer_list %2$s">%3$s</ul>',
                 ]);
@@ -70,12 +70,12 @@ $contact_links = sw_contact_links();
                 </div>
             </div>
             <div class="footer-copyright2">
-                <?php 
-                /*
-                    <a href="<?php echo esc_url((string) get_field('privacy_policy_page', 'options')); ?>" class="copyright-link" target="_blank"><?php echo esc_html(get_field('privacy_policy_text', 'options')); ?></a>
-                    */
-                ?>
-                <a href="<?php echo esc_url((string) get_field('privacy_data_protection_page', 'options')); ?>" class="copyright-link" target="_blank"><?php echo esc_html(get_field('privacy_data_protection_text', 'options')); ?></a>
+                <?php
+                // Settings → Privacy; '' unless the page is set and published.
+                $privacy_url = get_privacy_policy_url();
+                if ($privacy_url): ?>
+                    <a href="<?php echo esc_url($privacy_url); ?>" class="copyright-link" target="_blank"><?php echo esc_html(get_the_title((int) get_option('wp_page_for_privacy_policy'))); ?></a>
+                <?php endif; ?>
             </div>
             <?php echo esc_html(get_field('copyright', 'options')); ?>
         </div>

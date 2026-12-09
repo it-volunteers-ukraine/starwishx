@@ -30,7 +30,7 @@ if (!empty($post_terms) && !is_wp_error($post_terms)) {
 $css = sw_get_taxonomy_top_level_colors_styles($taxonomy);
 if (!empty($css)) {
     wp_register_style('cat-oportunities-color-styles', false);
-    wp_enqueue_style('cat-oportunities-color-styles', false);
+    wp_enqueue_style('cat-oportunities-color-styles');
     wp_add_inline_style('cat-oportunities-color-styles', $css);
 }
 

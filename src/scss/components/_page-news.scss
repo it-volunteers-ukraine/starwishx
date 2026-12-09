@@ -285,16 +285,14 @@
 
 /* ************************************************************ */
 
-/* news-archive: clickable card/sidebar link resets */
-a.newcard-content,
+/* news-archive: clickable sidebar link resets */
 a.lnew-item {
     display: block;
     color: inherit;
     text-decoration: none;
 }
 
-a.lnew-item .lnew-title,
-a.newcard-content .newcard-title {
+a.lnew-item .lnew-title {
     transition: all $animations;
 }
 
@@ -302,7 +300,44 @@ a.lnew-item:hover .lnew-title {
     color: $buttons-color-background-primary-hover;
 }
 
-a.newcard-content:hover .newcard-title {
+// News card (template-parts/news-card.php): the title link holds just the
+// title - its accessible name - and its ::after covers the card, the area
+// the old whole-card link wrapped. The title's overflow: hidden (line clamp)
+// doesn't clip it: the ::after's containing block is the card, outside it.
+.newcard-content {
+    position: relative;
+    border-radius: $radius-image;
+
+    // The ring goes on the card: on the link it would hug the title text.
+    &:has(.newcard-link:focus-visible) {
+        outline: 2px solid $primary-hover;
+        outline-offset: 4px;
+    }
+}
+
+.newcard-link {
+    color: inherit;
+    text-decoration: none;
+
+    // Above the category chip (z-index 5 in _news-card.scss), so a click on
+    // it still opens the post: nothing else in the card is interactive.
+    &::after {
+        position: absolute;
+        z-index: 10;
+        inset: 0;
+        content: "";
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.newcard-content .newcard-title {
+    transition: color $animations;
+}
+
+.newcard-content:hover .newcard-title {
     color: $buttons-color-background-primary-hover;
 }
 

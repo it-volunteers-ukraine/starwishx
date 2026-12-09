@@ -81,7 +81,7 @@ final class ClientIp
             return $default;
         }
 
-        $first = trim(explode(',', $xff)[0] ?? '');
+        $first = trim(explode(',', $xff)[0]);
         return $first !== '' ? $first : $default;
     }
 }

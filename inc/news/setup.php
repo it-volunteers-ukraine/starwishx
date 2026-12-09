@@ -6,27 +6,26 @@
  * File: inc/news/setup.php
  */
 
+declare(strict_types=1);
+
 namespace News;
 
 require_once __DIR__ . '/helpers.php';
 
-spl_autoload_register(function ($class) {
-    $prefix   = 'News\\';
-    $base_dir = __DIR__ . '/';
-    $len      = strlen($prefix);
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'News\\';
 
-    if (strncmp($prefix, $class, $len) !== 0) {
+    if (!str_starts_with($class, $prefix)) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file           = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
 
     if (file_exists($file)) {
         require_once $file;
     }
 });
 
-add_action('after_setup_theme', function () {
+add_action('after_setup_theme', static function (): void {
     \sw_news();
 }, 15);

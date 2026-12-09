@@ -118,6 +118,7 @@ final class OpportunitiesPanel extends AbstractPanel
         // 4. Fetch List Items
         $opportunities = $this->service->getUserOpportunities($userId);
         $total = $this->service->countUserOpportunities($userId);
+        /** @var string $currentLayout */
         $currentLayout = 'compact';
 
         return [
@@ -210,7 +211,7 @@ final class OpportunitiesPanel extends AbstractPanel
             // Badge in a collapsed category group's summary (state.categoryGroupCountLabel)
             /* translators: %d: number of selected categories in one category group */
             'categoryCountLabel' => __('%d selected', 'starwishx'),
-            'layout'      => 'compact',
+            'layout'      => $currentLayout,
             'isLayoutCompact'  => ($currentLayout === 'compact'),
             'isLayoutCard'     => ($currentLayout === 'card'),
             'isLayoutGrid'     => ($currentLayout === 'grid'),

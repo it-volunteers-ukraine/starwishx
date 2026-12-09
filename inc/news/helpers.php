@@ -42,14 +42,14 @@ if (! function_exists('sw_searchable_post_types')) {
 
 if (! function_exists('sw_get_allowed_per_page')) {
     /**
-     * Allowed posts_per_page values — the single source of truth.
+     * Allowed posts_per_page values. The contract lives in
+     * \News\Core\DisplayQuery; this is its template-facing name.
+     *
+     * @return list<int>
      */
     function sw_get_allowed_per_page(): array
     {
-        $allowed = apply_filters('sw_allowed_per_page', [4, 8, 12]);
-        $allowed = array_values(array_unique(array_filter(array_map('intval', (array) $allowed))));
-
-        return $allowed ?: [12];
+        return \News\Core\DisplayQuery::allowedPerPage();
     }
 }
 
@@ -59,16 +59,7 @@ if (! function_exists('sw_get_per_page')) {
      */
     function sw_get_per_page(): int
     {
-        $allowed = sw_get_allowed_per_page();
-        $default = in_array(12, $allowed, true) ? 12 : (int) end($allowed);
-
-        if (! isset($_GET['per_page'])) {
-            return $default;
-        }
-
-        $per_page = (int) sanitize_text_field(wp_unslash($_GET['per_page']));
-
-        return in_array($per_page, $allowed, true) ? $per_page : $default;
+        return \News\Core\DisplayQuery::fromQueryString($_GET)->perPage;
     }
 }
 
@@ -190,25 +181,9 @@ if (! function_exists('sw_get_sort_params')) {
      */
     function sw_get_sort_params(): array
     {
-        $allowed_orderby = ['date', 'title', 'modified', 'relevance'];
+        $display = \News\Core\DisplayQuery::fromQueryString($_GET);
 
-        $orderby = null;
-        if (isset($_GET['sortby'])) {
-            $candidate = strtolower(sanitize_text_field(wp_unslash($_GET['sortby'])));
-            if (in_array($candidate, $allowed_orderby, true)) {
-                $orderby = $candidate;
-            }
-        }
-
-        $order = null;
-        if (isset($_GET['order'])) {
-            $candidate = strtoupper(sanitize_text_field(wp_unslash($_GET['order'])));
-            if (in_array($candidate, ['ASC', 'DESC'], true)) {
-                $order = $candidate;
-            }
-        }
-
-        return ['orderby' => $orderby, 'order' => $order];
+        return ['orderby' => $display->orderBy?->value, 'order' => $display->order?->value];
     }
 }
 
@@ -268,12 +243,16 @@ if (! function_exists('sw_news_latest_by_root_term')) {
                 continue;
             }
 
-            // The root and all of its descendants, breadth-first.
+            // The root and all of its descendants, breadth-first. The id-keyed
+            // set keeps a corrupt parent loop from walking forever, without an
+            // in_array() scan per child.
             $branch = [(int) $term->term_id];
-            for ($i = 0; $i < count($branch); $i++) {
+            $seen   = [$branch[0] => true];
+            for ($i = 0; isset($branch[$i]); $i++) {
                 foreach ($children[$branch[$i]] ?? [] as $child_id) {
-                    if (! in_array($child_id, $branch, true)) {
-                        $branch[] = $child_id;
+                    if (! isset($seen[$child_id])) {
+                        $seen[$child_id] = true;
+                        $branch[]        = $child_id;
                     }
                 }
             }
@@ -331,6 +310,7 @@ if (! function_exists('sw_news_latest_by_root_term')) {
 
         update_post_thumbnail_cache($query);
 
+        /** @var \WP_Post $post_item */
         foreach ($query->posts as $post_item) {
             $post_item->term_name = $term_by_post[$post_item->ID]->name;
             $post_item->term_slug = $term_by_post[$post_item->ID]->slug;

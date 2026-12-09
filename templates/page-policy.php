@@ -73,13 +73,13 @@ sw_breadcrumbs();
         if ($page_title) :
         ?>
             <h1
-                id="policy-title-<?php echo esc_attr($post_id); ?>"
+                id="policy-title-<?php echo esc_attr((string) $post_id); ?>"
                 class="policy-title h3"><?php echo esc_html($page_title); ?></h1>
         <?php endif; ?>
 
         <section
             class="policy-layout"
-            aria-labelledby="policy-title-<?php echo esc_attr($post_id); ?>">
+            aria-labelledby="policy-title-<?php echo esc_attr((string) $post_id); ?>">
 
             <aside
                 class="policy-left"
@@ -98,7 +98,7 @@ sw_breadcrumbs();
                         target="_blank"
                         rel="noopener noreferrer"
                         download
-                        aria-describedby="policy-pdf-meta-<?php echo esc_attr($post_id); ?>">
+                        aria-describedby="policy-pdf-meta-<?php echo esc_attr((string) $post_id); ?>">
                         <span class="policy-pdf-icon" aria-hidden="true">
                             <?php
                             // sw_svg_e() applies wp_kses with a strict SVG allowlist.
@@ -107,7 +107,7 @@ sw_breadcrumbs();
                             ?>
                         </span>
 
-                        <span class="policy-pdf-info" id="policy-pdf-meta-<?php echo esc_attr($post_id); ?>">
+                        <span class="policy-pdf-info" id="policy-pdf-meta-<?php echo esc_attr((string) $post_id); ?>">
                             <span class="policy-pdf-title text-small">
                                 <?php
                                 // echo esc_html(), not esc_html_e(): the title is

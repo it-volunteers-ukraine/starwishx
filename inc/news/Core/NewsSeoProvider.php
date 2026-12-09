@@ -22,18 +22,12 @@ use WP_Term;
 
 final class NewsSeoProvider
 {
-    private ?WP_Term $term = null;
-    private bool $resolved = false;
-
     /**
      * Rank Math filters are attached immediately, not at template_redirect:
      * it builds its canonical from Paper, which is generated earlier than
      * template_redirect, so a late-attached filter never runs.
      * Each callback checks the context itself.
      */
-    /** Query args that only change how a result set is displayed. */
-    private const DISPLAY_PARAMS = ['per_page', 'sortby', 'order'];
-
     public function register(): void
     {
         // Display-parameter URLs are the same posts in a different slice or
@@ -76,41 +70,10 @@ final class NewsSeoProvider
         return $this->term() ? true : $disable;
     }
 
-    /**
-     * Current category term, or null when this is not the category archive.
-     * Resolved lazily — the query is not parsed when register() runs.
-     */
+    /** Current category term, or null when this is not the category archive. */
     private function term(): ?WP_Term
     {
-        if ($this->resolved) {
-            return $this->term;
-        }
-
-        // Before the main query is parsed there is nothing to resolve, and
-        // caching a null now would poison every later call.
-        if (!did_action('wp')) {
-            return null;
-        }
-
-        $this->resolved = true;
-
-        if (!is_post_type_archive(NewsCore::POST_TYPE)) {
-            return null;
-        }
-
-        $slug = (string) get_query_var(NewsCore::QUERY_VAR);
-
-        if ($slug === '') {
-            return null;
-        }
-
-        $term = get_term_by('slug', $slug, NewsCore::TAXONOMY);
-
-        if ($term && !is_wp_error($term)) {
-            $this->term = $term;
-        }
-
-        return $this->term;
+        return NewsCore::instance()->currentTerm();
     }
 
     // ── Title ────────────────────────────────────────────────────────
@@ -158,9 +121,7 @@ final class NewsSeoProvider
             return wp_trim_words(wp_strip_all_tags($term->description), 30, '…');
         }
 
-        $cpt = get_post_type_object(NewsCore::POST_TYPE);
-
-        return $cpt->description ?: $description;
+        return get_post_type_object(NewsCore::POST_TYPE)?->description ?: $description;
     }
 
     // ── Canonical ────────────────────────────────────────────────────
@@ -172,8 +133,10 @@ final class NewsSeoProvider
         // one at the other would be a false canonical, and pairing a cross
         // canonical with noindex is the combination Google warns about. These
         // URLs canonicalise to themselves and rely on noindex instead.
-        if ($this->hasDisplayParams()) {
-            return $this->currentUrl();
+        // Only on the archives this provider owns: elsewhere a stray ?order=
+        // is none of its business.
+        if ($this->isParameterisedArchive()) {
+            return $this->display()->carryInto(home_url(NewsCore::requestPath()));
         }
 
         if (!$this->term()) {
@@ -221,6 +184,11 @@ final class NewsSeoProvider
         return $robots;
     }
 
+    /**
+     * A news archive or search shown with display params that change it. A
+     * param with an unknown value changes nothing, so the URL is the clean
+     * one in disguise: indexable, with the clean canonical.
+     */
     private function isParameterisedArchive(): bool
     {
         if (!did_action('wp')) {
@@ -231,56 +199,36 @@ final class NewsSeoProvider
             return false;
         }
 
-        return $this->hasDisplayParams();
+        return $this->display()->isCustomised();
     }
 
-    private function hasDisplayParams(): bool
+    private function display(): DisplayQuery
     {
-        foreach (self::DISPLAY_PARAMS as $key) {
-            if (isset($_GET[$key])) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Self-referential canonical: current path plus the display params only,
-     * so stray tracking arguments never reach the tag.
-     */
-    private function currentUrl(): string
-    {
-        $path = (string) (wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
-        $url  = home_url($path);
-
-        $params = [];
-        foreach (self::DISPLAY_PARAMS as $key) {
-            if (isset($_GET[$key])) {
-                $params[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
-            }
-        }
-
-        return $params ? add_query_arg($params, $url) : $url;
+        return DisplayQuery::fromQueryString($_GET);
     }
 
     // ── Renderers ────────────────────────────────────────────────────
 
+    /**
+     * rel prev/next keep the display params: page 2 of a 4-per-page list is
+     * not page 2 of the default one.
+     */
     public function renderAdjacentLinks(): void
     {
         if (!$this->term()) {
             return;
         }
 
-        $page  = $this->currentPage();
-        $total = (int) ($GLOBALS['wp_query']->max_num_pages ?? 1);
+        $page    = $this->currentPage();
+        $total   = (int) ($GLOBALS['wp_query']->max_num_pages ?? 1);
+        $display = $this->display();
 
         if ($page > 1) {
-            printf('<link rel="prev" href="%s" />' . "\n", esc_url($this->categoryUrl($page - 1)));
+            printf('<link rel="prev" href="%s">' . "\n", esc_url($display->carryInto($this->categoryUrl($page - 1))));
         }
 
         if ($page < $total) {
-            printf('<link rel="next" href="%s" />' . "\n", esc_url($this->categoryUrl($page + 1)));
+            printf('<link rel="next" href="%s">' . "\n", esc_url($display->carryInto($this->categoryUrl($page + 1))));
         }
     }
 
@@ -294,19 +242,19 @@ final class NewsSeoProvider
         $title       = $this->buildTitle();
 
         if ($description) {
-            printf('<meta name="description" content="%s" />' . "\n", esc_attr($description));
+            printf('<meta name="description" content="%s">' . "\n", esc_attr($description));
         }
 
-        echo '<meta property="og:type" content="website" />' . "\n";
-        printf('<meta property="og:title" content="%s" />' . "\n", esc_attr($title));
+        echo '<meta property="og:type" content="website">' . "\n";
+        printf('<meta property="og:title" content="%s">' . "\n", esc_attr($title));
 
         if ($description) {
-            printf('<meta property="og:description" content="%s" />' . "\n", esc_attr($description));
+            printf('<meta property="og:description" content="%s">' . "\n", esc_attr($description));
         }
 
-        printf('<meta property="og:url" content="%s" />' . "\n", esc_url($canonical));
-        printf('<meta property="og:site_name" content="%s" />' . "\n", esc_attr(get_bloginfo('name')));
-        printf('<link rel="canonical" href="%s" />' . "\n", esc_url($canonical));
+        printf('<meta property="og:url" content="%s">' . "\n", esc_url($canonical));
+        printf('<meta property="og:site_name" content="%s">' . "\n", esc_attr(get_bloginfo('name')));
+        printf('<link rel="canonical" href="%s">' . "\n", esc_url($canonical));
 
         $this->renderAdjacentLinks();
     }
@@ -315,13 +263,10 @@ final class NewsSeoProvider
 
     private function buildTitle(): string
     {
-        $cpt  = get_post_type_object(NewsCore::POST_TYPE);
-        $term = $this->term();
-
         return sprintf(
             '%s — %s',
-            $term ? $term->name : '',
-            $cpt->labels->name ?? __('News', 'starwishx')
+            $this->term()->name ?? '',
+            get_post_type_object(NewsCore::POST_TYPE)?->labels->name ?? __('News', 'starwishx')
         );
     }
 

@@ -75,6 +75,13 @@ and reset passwords for real. Mail goes to the suite's `MockPHPMailer`. The
 bootstrap turns off `EmailPolicy`'s DNS probe (`starwishx/email_dns_check`),
 so nothing needs the network.
 
+## Static analysis (PHPStan)
+
+`pnpm lint:php` analyses the theme's PHP at level 5, for every PHP from the
+floor (8.5.12) to production's. It shares this Composer project and needs no
+database. There's no baseline: every error is either fixed or, when WordPress's
+types are wrong, ignored with a reason in `php/phpstan.neon`.
+
 ## E2E tests: setup
 
 1. **A running site.** Locally that's `https://starwish.local`. Playwright

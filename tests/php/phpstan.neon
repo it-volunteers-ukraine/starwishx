@@ -1,0 +1,82 @@
+# PHPStan: static analysis of the theme's PHP.
+#   pnpm lint:php  (see tests/README.md)
+#
+# It lives here, not in the theme root, because its packages are dev-only:
+# the theme's own vendor/ is committed and deployed. Paths are relative to
+# this file.
+
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 5
+
+    # WordPress's PHPDoc types aren't enforced at runtime and filters can return
+    # anything, so defensive is_wp_error() / is_array() checks are fine.
+    treatPhpDocTypesAsCertain: false
+
+    # On/off switches: both values count.
+    dynamicConstantNames:
+        - LISTING_PRETTY_CATEGORY_URLS
+        - Contact\Core\ContactCore::LOG_SUCCESSFUL_DELIVERY
+        - Shared\Policy\TelegramConfigPolicy::REMOTE_CHECK_ENABLED
+
+    # From the theme's floor (composer.json) to what production runs.
+    phpVersion:
+        min: 80512
+        max: 80600
+
+    # Root templates are listed one by one: `../..` would walk node_modules.
+    paths:
+        - ../../404.php
+        - ../../archive-news.php
+        - ../../archive-opportunity.php
+        - ../../archive-project.php
+        - ../../footer.php
+        - ../../front-page.php
+        - ../../functions.php
+        - ../../header.php
+        - ../../index.php
+        - ../../page.php
+        - ../../search.php
+        - ../../sidebar.php
+        - ../../single.php
+        - ../../taxonomy-category-oportunities.php
+        - ../../inc
+        - ../../template-parts
+        - ../../templates
+
+    excludePaths:
+        # Legacy ACF blocks, on their way out: not checked, but their
+        # functions are still known.
+        analyse:
+            - ../../inc/acf
+
+    ignoreErrors:
+        # Added to posts by WordPress (menu items) and by the News module.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property WP_Post::\$(url|title|menu_item_parent|term_name|term_slug)\.$#'
+        # Private in core, read through its __get().
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property WP_Block_Type::\$uses_context\.$#'
+        # From the ACF Phone Number plugin, behind class_exists().
+        -
+            identifier: class.notFound
+            message: '#libphonenumber#'
+            path: ../../inc/shared/Policy/PhonePolicy.php
+        # WordPress takes a setting id as a string; its PHPDoc says array.
+        -
+            identifier: argument.type
+            message: '#^Parameter \#3 \$args of class WP_Customize_Image_Control#'
+            path: ../../inc/customizer.php
+
+    # monolog and email-validator.
+    bootstrapFiles:
+        - ../../vendor/autoload.php
+
+    scanFiles:
+        - vendor/php-stubs/acf-pro-stubs/acf-pro-stubs.php
+        - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
