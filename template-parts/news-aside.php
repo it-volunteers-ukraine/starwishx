@@ -21,7 +21,6 @@
 
 declare(strict_types=1);
 
-$args        = $args ?? [];
 $posts       = $args['posts'] ?? [];
 $title       = $args['title'] ?? null;
 $title_class = $args['title_class'] ?? 'h3';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Launchpad\Services;
 
+use Shared\Log\Logger;
 use WP_Error;
 
 class MediaService
@@ -67,10 +68,14 @@ class MediaService
             'post_author'    => $userId // Crucial for ownership checks later
         ];
 
-        $attach_id = wp_insert_attachment($attachment, $movefile['file']);
+        $attach_id = wp_insert_attachment($attachment, $movefile['file'], 0, true);
 
         if (is_wp_error($attach_id)) {
-            return $attach_id;
+            // Nothing points to the file now, and core's error carries raw SQL.
+            wp_delete_file($movefile['file']);
+            Logger::error('Launchpad', 'Attachment not saved', ['error' => $attach_id->get_error_message()]);
+
+            return new WP_Error('attachment_failed', __('Could not save the file. Please try again.', 'starwishx'));
         }
 
         // 6. Generate Meta

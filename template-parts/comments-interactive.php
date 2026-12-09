@@ -51,10 +51,10 @@ $max_length = \Comments\Services\CommentsService::CONTENT_MAX_LENGTH;
                     <?php endfor; ?>
                 </span>
                 <span data-wp-text="state.aggregates.avg">
-                    <?php echo esc_html($aggregates['avg']); ?>
+                    <?php echo esc_html((string) $aggregates['avg']); ?>
                 </span>
                 <span class="count">
-                    (<span data-wp-text="state.aggregates.count"><?php echo esc_html($aggregates['count']); ?></span>)
+                    (<span data-wp-text="state.aggregates.count"><?php echo esc_html((string) $aggregates['count']); ?></span>)
                 </span>
             </span>
         </div>

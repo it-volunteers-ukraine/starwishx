@@ -12,13 +12,7 @@ if (! defined('ABSPATH')) {
 
 // Get raw data (safe, loop-context aware)
 $post_id       = get_the_ID();
-$raw_date_ends   = get_post_meta($post_id, 'opportunity_date_ends', true);
-// $date_object = new DateTime($raw_date_ends);
-// $date_ends   =  $date_object->format('d.m.y');
-if ($raw_date_ends) {
-    $timestamp = strtotime($raw_date_ends);
-    $date_ends = date('d.m.Y', $timestamp);
-}
+$date_ends     = sw_format_date_for_ui((string) get_post_meta($post_id, 'opportunity_date_ends', true));
 $raw_excerpt   = get_post_field('post_excerpt', $post_id, 'raw');
 $post = get_post($post_id);
 $raw_description = $post ? $post->post_content : '';
@@ -40,7 +34,9 @@ $display_text = (! empty(trim($raw_excerpt)))
             <div class="oli-meta">
                 <!-- <span class="oli-posttype">< ?php echo esc_html(get_post_type()); ? ></span> -->
                 <!-- <span class="oli-date">< ?php echo get_the_date('d.m.y'); ? ></span> -->
-                <span class="oli-date">Діє до: <?php echo $date_ends ?></span>
+                <?php if ($date_ends !== '') : ?>
+                    <span class="oli-date">Діє до: <?php echo esc_html($date_ends); ?></span>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -21,7 +21,6 @@
 
 declare(strict_types=1);
 
-$args  = $args ?? [];
 $query = $args['query'] ?? $GLOBALS['wp_query'];
 
 $show_per_page  = $args['show_per_page'] ?? true;
@@ -81,8 +80,8 @@ if ($load_more) {
         'perPage'    => $per_page,
         'slug'       => (string) get_query_var(\News\Core\NewsCore::QUERY_VAR),
         'searchTerm' => is_search() ? get_search_query() : '',
-        'orderby'    => $display->orderBy?->value ?? '',
-        'order'      => $display->order?->value ?? '',
+        'orderby'    => $display->orderBy->value ?? '',
+        'order'      => $display->order->value ?? '',
     ]);
 }
 ?>

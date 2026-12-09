@@ -23,7 +23,7 @@ $post_type = 'news';
 $css = sw_get_taxonomy_top_level_colors_styles($taxonomy);
 if (!empty($css)) {
     wp_register_style('cat-oportunities-color-styles', false);
-    wp_enqueue_style('cat-oportunities-color-styles', false);
+    wp_enqueue_style('cat-oportunities-color-styles');
     wp_add_inline_style('cat-oportunities-color-styles', $css);
 }
 
@@ -83,6 +83,7 @@ foreach ($terms as $term) {
     update_post_thumbnail_cache($cat_query);
 
     // Attach term data to each post (term cache already primed by WP_Query)
+    /** @var WP_Post $p */
     foreach ($cat_query->posts as $p) {
         $p->term_name = $term->name;
         $p->term_slug = $term->slug;

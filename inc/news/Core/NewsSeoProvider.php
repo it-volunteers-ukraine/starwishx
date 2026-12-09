@@ -265,7 +265,7 @@ final class NewsSeoProvider
     {
         return sprintf(
             '%s — %s',
-            $this->term()?->name ?? '',
+            $this->term()->name ?? '',
             get_post_type_object(NewsCore::POST_TYPE)?->labels->name ?? __('News', 'starwishx')
         );
     }

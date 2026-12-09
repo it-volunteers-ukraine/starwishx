@@ -55,6 +55,7 @@ class MediaController extends AbstractLaunchpadController
                 'file_too_large' => 413,
                 'invalid_mime'   => 415,
                 'upload_error'   => 400,
+                'attachment_failed' => 500,
             ]);
         }
 

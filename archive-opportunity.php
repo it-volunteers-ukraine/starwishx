@@ -36,7 +36,7 @@ wp_interactivity_state('listing', $listing->getState($filterOverrides));
 $css = sw_get_taxonomy_top_level_colors_styles('category-oportunities');
 if (!empty($css)) {
     wp_register_style('cat-oportunities-color-styles', false);
-    wp_enqueue_style('cat-oportunities-color-styles', false);
+    wp_enqueue_style('cat-oportunities-color-styles');
     wp_add_inline_style('cat-oportunities-color-styles', $css);
 }
 

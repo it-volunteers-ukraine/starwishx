@@ -193,7 +193,7 @@ class OpportunitiesService
 
                 // Fallback: If no root category is assigned but subcategories are,
                 // we could optionally fetch the parent of a subcategory.
-                if (empty($top_category) && !empty($terms)) {
+                if (empty($top_category)) {
                     $first_term = reset($terms);
                     $parent_term = get_term($first_term->parent, 'category-oportunities');
                     if ($parent_term && !is_wp_error($parent_term)) {

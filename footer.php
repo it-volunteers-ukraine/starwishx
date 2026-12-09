@@ -42,9 +42,9 @@ $contact_links = sw_contact_links();
             <nav class="nav">
                 <?php wp_nav_menu([
                     'theme_location'       => 'menu-footer',
-                    'container'            => false,
+                    'container'            => '',
                     'menu_class'           => 'menu',
-                    'menu_id'              => false,
+                    'menu_id'              => '',
                     'echo'                 => true,
                     'items_wrap'           => '<ul id="%1$s" class="footer_list %2$s">%3$s</ul>',
                 ]);

@@ -26,7 +26,7 @@ class ProjectsService
      * Get view data for a single project post.
      *
      * @param int $postId
-     * @return array{title: string, description: string, excerpt: string}
+     * @return array{title: string, description: string, excerpt: string, opportunities_info: mixed, ngo_info: mixed}
      */
     public function getViewData(int $postId): array
     {

@@ -49,7 +49,7 @@
                         <nav class="site-head-nav">
                             <?php wp_nav_menu([
                                 'theme_location' => 'menu-header',
-                                'container'      => false,
+                                'container'      => '',
                                 'menu_class'     => 'menu',
                                 'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
                                 'walker'         => new \Menu\Walkers\DesktopWalker(),
@@ -72,7 +72,7 @@
                     <?php
                     wp_nav_menu([
                         'theme_location' => 'menu-header',
-                        'container'      => false,
+                        'container'      => '',
                         'menu_class'     => 'mobile-menu-list',
                         'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
                         'walker'         => new \Menu\Walkers\MobileWalker(),

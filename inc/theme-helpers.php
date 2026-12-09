@@ -224,7 +224,7 @@ function sw_get_prepared_terms(array $term_ids, string $taxonomy): array
         'hide_empty' => false,
     ]);
 
-    return (is_array($terms) && !is_wp_error($terms)) ? $terms : [];
+    return is_array($terms) ? $terms : [];
 }
 
 /**
@@ -283,10 +283,6 @@ function sw_get_root_terms(int $post_id, string $taxonomy): array
         }
 
         $root_ids[$current_id] = true;
-    }
-
-    if (empty($root_ids)) {
-        return [];
     }
 
     // Single bulk query — hydrate only the root term objects we actually need

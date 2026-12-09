@@ -59,6 +59,7 @@ $placeholders = [
     'message' => __('Enter your message', 'starwishx'),
 ];
 
+/** @var array<string, bool> $required */
 $required = [
     'name'    => true,
     'phone'   => false,

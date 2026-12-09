@@ -41,7 +41,9 @@ final class LaunchpadIntroScenario implements ScenarioInterface
     #[\Override]
     public function isAvailable(int $userId): bool
     {
-        return in_array('subscriber', get_userdata($userId)?->roles ?? [], true);
+        $user = get_userdata($userId);
+
+        return $user && in_array('subscriber', $user->roles, true);
     }
 
     #[\Override]

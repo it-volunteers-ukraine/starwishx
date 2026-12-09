@@ -41,7 +41,9 @@ final class OpportunityFormScenario implements ScenarioInterface
     #[\Override]
     public function isAvailable(int $userId): bool
     {
-        return in_array('contributor', get_userdata($userId)?->roles ?? [], true);
+        $user = get_userdata($userId);
+
+        return $user && in_array('contributor', $user->roles, true);
     }
 
     #[\Override]

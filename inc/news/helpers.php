@@ -310,6 +310,7 @@ if (! function_exists('sw_news_latest_by_root_term')) {
 
         update_post_thumbnail_cache($query);
 
+        /** @var \WP_Post $post_item */
         foreach ($query->posts as $post_item) {
             $post_item->term_name = $term_by_post[$post_item->ID]->name;
             $post_item->term_slug = $term_by_post[$post_item->ID]->slug;

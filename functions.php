@@ -381,6 +381,7 @@ require_once get_template_directory() . '/inc/theme-helpers.php';
  */
 function sw_clear_search_flags_on_spa($vars)
 {
+  /** @var array<string, array{type: string, post_type?: string}> $target_slugs */
   $target_slugs = [
     'listing'       => ['type' => 'page'],
     'launchpad'     => ['type' => 'page'],
@@ -410,7 +411,7 @@ function sw_clear_search_flags_on_spa($vars)
 
   $path          = trim($path, '/');
   $segments      = explode('/', $path);
-  $first_segment = $segments[0] ?? '';
+  $first_segment = $segments[0];
 
   // Only act on explicitly registered slugs.
   if (!array_key_exists($first_segment, $target_slugs)) {

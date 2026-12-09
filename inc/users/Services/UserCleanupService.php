@@ -32,13 +32,6 @@ final class UserCleanupService
     public const DEFAULT_THRESHOLD_DAYS = 2;
     public const DEFAULT_BATCH_SIZE     = 50;
 
-    private UserStateService $stateService;
-
-    public function __construct(UserStateService $stateService)
-    {
-        $this->stateService = $stateService;
-    }
-
     /**
      * @return int[] User IDs that match the inactive-account criteria.
      */

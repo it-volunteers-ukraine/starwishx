@@ -47,7 +47,7 @@ if (is_user_logged_in()) {
             $launchpad = \launchpad();
             $access    = $launchpad->accessController();
 
-            if ($access && $access->shouldUseLaunchpad($user->ID)) {
+            if ($access->shouldUseLaunchpad($user->ID)) {
                 wp_safe_redirect(home_url('/launchpad/'));
                 exit;
             }
