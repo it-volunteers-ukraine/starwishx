@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The user's favorites: the Launchpad panel's cards and the three writes
+ * The user's favorites: the Launchpad panel's cards and the two writes
  * behind favorites/v1 (FavoritesController).
  *
  * Writes answer true or a WP_Error the controller turns into a status:
@@ -97,29 +97,7 @@ final readonly class FavoritesService
     #[\NoDiscard('a failed removal is only reported when the result is acted on')]
     public function removeFavorite(int $userId, int $postId): true|WP_Error
     {
-        return $this->repository->removeFavorite($userId, $postId) === false ? self::dbError() : true;
-    }
-
-    /**
-     * Add the favorite, or remove it when it's there. Removing first: when
-     * a row goes, that's the answer, without reading first.
-     *
-     * @return bool|WP_Error Whether it's a favorite now.
-     */
-    #[\NoDiscard('a refused or failed toggle is only reported when the result is acted on')]
-    public function toggleFavorite(int $userId, int $postId): bool|WP_Error
-    {
-        $removed = $this->repository->removeFavorite($userId, $postId);
-        if ($removed === false) {
-            return self::dbError();
-        }
-        if ($removed > 0) {
-            return false;
-        }
-
-        $added = $this->addFavorite($userId, $postId);
-
-        return is_wp_error($added) ? $added : true;
+        return $this->repository->removeFavorite($userId, $postId) ? true : self::dbError();
     }
 
     private static function dbError(): WP_Error

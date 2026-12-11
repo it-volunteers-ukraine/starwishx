@@ -74,7 +74,7 @@ export class ApiError extends Error {
 const NONCE_INVALID = "rest_cookie_invalid_nonce";
 
 export interface NonceFetchOptions {
-  method?: "GET" | "POST" | "PUT";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: Record<string, unknown>;
 }
 

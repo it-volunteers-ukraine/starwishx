@@ -1,8 +1,12 @@
 <?php
 
 /**
- * favorites/v1: the user's favorites (GET), and adding, removing and
- * toggling one. Logged-in users with the wp_rest nonce only.
+ * favorites/v1: the user's favorites (GET), and adding (POST) and removing
+ * (DELETE) one. Logged-in users with the wp_rest nonce only.
+ *
+ * No "toggle": the request says what the page shows the user doing, so a
+ * page open since before a change in another tab can't undo it unseen.
+ * Both writes are idempotent.
  *
  * GET pages by offset, not page number: the Launchpad panel asks for what
  * comes after the cards it still shows, so the ones removed meanwhile
@@ -34,8 +38,8 @@ final class FavoritesController extends AbstractApiController
     /** Offsets beyond this are refused: far more favorites than anyone has. */
     private const int OFFSET_MAX = 500_000;
 
-    // One per-user bucket across add/remove/toggle, so rotating endpoints
-    // doesn't triple the budget; 256 an hour covers any real browsing.
+    // One per-user bucket across add and remove, so alternating them
+    // doesn't double the budget; 256 an hour covers any real browsing.
     private const int WRITE_RATE_LIMIT_MAX    = 256;
     private const int WRITE_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
@@ -81,13 +85,6 @@ final class FavoritesController extends AbstractApiController
                 'args'                => ['id' => $idArg],
             ],
         ]);
-
-        register_rest_route($this->namespace, '/favorites/toggle/(?P<id>\d+)', [
-            'methods'             => 'POST',
-            'callback'            => [$this, 'toggleFavorite'],
-            'permission_callback' => [$this, 'checkLoggedInWithNonce'],
-            'args'                => ['id' => $idArg],
-        ]);
     }
 
     public function getFavorites(WP_REST_Request $request): WP_REST_Response
@@ -119,14 +116,8 @@ final class FavoritesController extends AbstractApiController
         });
     }
 
-    public function toggleFavorite(WP_REST_Request $request): WP_REST_Response|WP_Error
-    {
-        return $this->write($request, fn(int $userId, int $postId): bool|WP_Error
-            => $this->service->toggleFavorite($userId, $postId));
-    }
-
     /**
-     * The three writes: rate limit, then the change, answering whether the
+     * The two writes: rate limit, then the change, answering whether the
      * post is a favorite now or the error with its status.
      *
      * @param Closure(int, int): (bool|WP_Error) $change Gets the user and post ids, returns the new state.

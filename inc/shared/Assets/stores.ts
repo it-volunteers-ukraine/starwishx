@@ -18,8 +18,8 @@ export interface FavoritesStore {
     config?: { nonce: string; restUrl: string };
   };
   actions: {
-    /** A post id, or the event of an element with a data-id. */
-    toggle(target: number | Event): Promise<void>;
+    /** Add or remove the post: the opposite of what the page shows. */
+    toggle(id: number): Promise<void>;
   };
 }
 

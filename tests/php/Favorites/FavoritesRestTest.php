@@ -1,9 +1,10 @@
 <?php
 
 /**
- * favorites/v1 as the stores call it (wp_rest nonce): adding, removing and
- * toggling a favorite, the Launchpad panel's list and its total, who may
- * call, which posts may be favorited, and the shared rate limit.
+ * favorites/v1 as the stores call it (wp_rest nonce): adding and removing a
+ * favorite (both idempotent, so a stale tab gets what it shows), the
+ * Launchpad panel's list and its total, who may call, which posts may be
+ * favorited, and the shared rate limit.
  *
  * The table is Launchpad's migration's (CreateLaunchpadTables), created
  * once for the class: the WP test suite only turns CREATE TABLE into a
@@ -102,18 +103,43 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $this->assertSame([$postId], self::ids($userId));
     }
 
-    public function test_toggle_adds_then_removes(): void
+    public function test_removing_twice_is_harmless(): void
+    {
+        $userId = $this->subscriber();
+        $postId = $this->post();
+        $this->rest('POST', "favorites/{$postId}");
+
+        $first = $this->rest('DELETE', "favorites/{$postId}");
+        $again = $this->rest('DELETE', "favorites/{$postId}");
+
+        $this->assertSame(['success' => true, 'isFavorite' => false], $first->get_data());
+        $this->assertSame(['success' => true, 'isFavorite' => false], $again->get_data());
+        $this->assertSame([], self::ids($userId));
+    }
+
+    /**
+     * Two tabs, both open before either changed anything: the first adds,
+     * the second (still showing "not a favorite") adds too. Asking for what
+     * the page shows, not "flip it", keeps the favorite.
+     */
+    public function test_a_stale_page_gets_what_it_shows(): void
     {
         $userId = $this->subscriber();
         $postId = $this->post();
 
-        $on  = $this->rest('POST', "favorites/toggle/{$postId}");
-        $this->assertTrue($on->get_data()['isFavorite']);
-        $this->assertSame([$postId], self::ids($userId));
+        $this->rest('POST', "favorites/{$postId}");
+        $stale = $this->rest('POST', "favorites/{$postId}");
 
-        $off = $this->rest('POST', "favorites/toggle/{$postId}");
-        $this->assertFalse($off->get_data()['isFavorite']);
-        $this->assertSame([], self::ids($userId));
+        $this->assertTrue($stale->get_data()['isFavorite']);
+        $this->assertSame([$postId], self::ids($userId));
+    }
+
+    public function test_there_is_no_toggle_route(): void
+    {
+        $this->subscriber();
+        $postId = $this->post();
+
+        $this->assertSame(404, $this->rest('POST', "favorites/toggle/{$postId}")->get_status());
     }
 
     public function test_a_favorite_whose_post_was_unpublished_can_be_removed(): void
@@ -129,19 +155,6 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $this->assertSame([], self::ids($userId));
     }
 
-    public function test_toggle_removes_an_unpublished_favorite_too(): void
-    {
-        $userId = $this->subscriber();
-        $postId = $this->post();
-        $this->rest('POST', "favorites/{$postId}");
-        wp_update_post(['ID' => $postId, 'post_status' => 'private']);
-
-        $off = $this->rest('POST', "favorites/toggle/{$postId}");
-
-        $this->assertSame(200, $off->get_status());
-        $this->assertSame([], self::ids($userId));
-    }
-
     public function test_only_public_published_posts_can_be_added(): void
     {
         $userId = $this->subscriber();
@@ -149,7 +162,7 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $menu   = $this->post(['post_type' => 'nav_menu_item']);
 
         foreach ([$draft, $menu] as $postId) {
-            $response = $this->rest('POST', "favorites/toggle/{$postId}");
+            $response = $this->rest('POST', "favorites/{$postId}");
             $this->assertSame(403, $response->get_status(), "post {$postId}");
             $this->assertSame('forbidden', self::code($response));
         }
@@ -170,7 +183,7 @@ final class FavoritesRestTest extends WP_UnitTestCase
     {
         $postId = $this->post();
 
-        $response = $this->rest('POST', "favorites/toggle/{$postId}");
+        $response = $this->rest('POST', "favorites/{$postId}");
 
         $this->assertSame(401, $response->get_status());
         $this->assertSame('not_authenticated', self::code($response));
@@ -181,7 +194,7 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $this->subscriber();
         $postId = $this->post();
 
-        $response = $this->rest('POST', "favorites/toggle/{$postId}", nonce: false);
+        $response = $this->rest('POST', "favorites/{$postId}", nonce: false);
 
         $this->assertSame(403, $response->get_status());
         $this->assertSame('rest_cookie_invalid_nonce', self::code($response));
@@ -276,7 +289,7 @@ final class FavoritesRestTest extends WP_UnitTestCase
             : $query);
         $suppressed = $wpdb->suppress_errors(true);
 
-        $response = $this->rest('POST', "favorites/toggle/{$postId}");
+        $response = $this->rest('POST', "favorites/{$postId}");
 
         $wpdb->suppress_errors($suppressed);
         $this->assertSame(500, $response->get_status());
@@ -300,12 +313,12 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $this->subscriber();
         $postId = $this->post();
 
-        // 256 per hour across add, remove and toggle.
+        // 256 per hour across add and remove.
         for ($i = 0; $i < 256; $i++) {
-            [$method, $route] = [['POST', 'favorites'], ['DELETE', 'favorites'], ['POST', 'favorites/toggle']][$i % 3];
-            $this->assertSame(200, $this->rest($method, "{$route}/{$postId}")->get_status(), "request {$i}");
+            $method = $i % 2 === 0 ? 'POST' : 'DELETE';
+            $this->assertSame(200, $this->rest($method, "favorites/{$postId}")->get_status(), "request {$i}");
         }
-        $limited = $this->rest('POST', "favorites/toggle/{$postId}");
+        $limited = $this->rest('POST', "favorites/{$postId}");
 
         $this->assertSame(429, $limited->get_status());
         $this->assertSame('rate_limited', self::code($limited));

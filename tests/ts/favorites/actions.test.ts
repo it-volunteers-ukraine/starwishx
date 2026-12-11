@@ -1,6 +1,8 @@
 /**
- * The favorites store's toggle: the list changes at once, follows a failed
- * save back, and nothing is sent without an id or for a guest.
+ * The favorites store's toggle: it asks for what the page shows (POST adds,
+ * DELETE removes - never "flip it", which a stale tab would get wrong), the
+ * list changes at once, follows a failed save back, and nothing is sent
+ * without an id or for a guest.
  *
  * File: tests/ts/favorites/actions.test.ts
  */
@@ -10,7 +12,7 @@ import type { FavoritesStore } from "../../../inc/shared/Assets/stores.ts";
 import { fake } from "../support/interactivity.ts";
 
 const REST_URL = "https://site.test/wp-json/favorites/v1/";
-const toggle = (target: number | Event) => favoritesActions.toggle(target);
+const toggle = (id: number) => favoritesActions.toggle(id);
 
 const fetchMock = vi.fn<typeof fetch>();
 let state: FavoritesStore["state"];
@@ -21,21 +23,12 @@ const json = (body: unknown, init: ResponseInit = {}) =>
 const saved = (isFavorite: boolean, init?: ResponseInit) =>
   json({ success: true, isFavorite }, init);
 
-/** As if the event's element carries `data`. */
-function clicked(data: Record<string, string>): Event {
-  const element = new HTMLElement();
-  Object.assign(element.dataset, data);
-  fake.ref = element;
-  return new Event("click");
-}
-
 beforeEach(() => {
   state = {
     myFavoriteIds: [1, 2],
     config: { nonce: "nonce-1", restUrl: REST_URL },
   };
   fake.stores.set("favorites", state);
-  fake.ref = null;
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -54,10 +47,21 @@ describe("toggle", () => {
     expect(state.myFavoriteIds).toEqual([1, 2, 3]);
   });
 
-  it("removes a favorite", async () => {
+  it("removes a favorite with DELETE", async () => {
     fetchMock.mockResolvedValueOnce(saved(false));
     await toggle(1);
     expect(state.myFavoriteIds).toEqual([2]);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      `${REST_URL}favorites/1`,
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
+  it("follows the server's answer", async () => {
+    // Shouldn't happen (both writes are idempotent), but the server knows best.
+    fetchMock.mockResolvedValueOnce(saved(false));
+    await toggle(3);
+    expect(state.myFavoriteIds).toEqual([1, 2]);
   });
 
   it("starts the list when none was hydrated", async () => {
@@ -67,26 +71,20 @@ describe("toggle", () => {
     expect(state.myFavoriteIds).toEqual([3]);
   });
 
-  it("posts to the toggle route and keeps the refreshed nonce", async () => {
+  it("adds with POST and keeps the refreshed nonce", async () => {
     fetchMock.mockResolvedValueOnce(
       saved(true, { headers: { "X-WP-Nonce": "nonce-2" } }),
     );
     await toggle(3);
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-      `${REST_URL}favorites/toggle/3`,
+      `${REST_URL}favorites/3`,
       expect.objectContaining({
         method: "POST",
         headers: expect.objectContaining({ "X-WP-Nonce": "nonce-1" }),
       }),
     );
     expect(state.config?.nonce).toBe("nonce-2");
-  });
-
-  it("takes the id from the clicked element's data-id", async () => {
-    fetchMock.mockResolvedValueOnce(saved(false));
-    await toggle(clicked({ id: "2" }));
-    expect(state.myFavoriteIds).toEqual([1]);
   });
 });
 
@@ -114,14 +112,11 @@ describe("toggle that isn't saved", () => {
 });
 
 describe("toggle with nothing to save", () => {
-  it.each<Record<string, string>>([{}, { id: "" }, { id: "abc" }])(
-    "ignores a click without an id: %o",
-    async (data) => {
-      await toggle(clicked(data));
-      expect(fetchMock).not.toHaveBeenCalled();
-      expect(state.myFavoriteIds).toEqual([1, 2]);
-    },
-  );
+  it.each([0, Number.NaN])("ignores a missing id: %s", async (id) => {
+    await toggle(id);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(state.myFavoriteIds).toEqual([1, 2]);
+  });
 
   it("sends nothing for a guest", async () => {
     const guest: FavoritesStore["state"] = {};

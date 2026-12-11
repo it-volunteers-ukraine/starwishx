@@ -3,23 +3,19 @@
  *
  * File: inc/favorites/Assets/favorites/actions.ts
  */
-import { getElement } from "@wordpress/interactivity";
 import { isRecord, nonceFetch } from "../../../shared/Assets/store-utils.ts";
 import {
   favoritesStore,
   type FavoritesStore,
 } from "../../../shared/Assets/stores.ts";
 
-/** POST favorites/toggle/{id}: FavoritesController::toggleFavorite() */
-interface ToggleResponse {
+/** POST / DELETE favorites/{id}: FavoritesController::addFavorite() / removeFavorite(). */
+interface SaveResponse {
   isFavorite: boolean;
 }
 
-const isToggleResponse = (data: unknown): data is ToggleResponse =>
+const isSaveResponse = (data: unknown): data is SaveResponse =>
   isRecord(data) && typeof data.isFavorite === "boolean";
-
-/** The post id on the clicked element (data-id); NaN without one. */
-const clickedId = (): number => Number(getElement().ref?.dataset.id);
 
 /** Put `id` in the user's favorites, or take it out. */
 function setFavorite(id: number, favorite: boolean): void {
@@ -30,12 +26,16 @@ function setFavorite(id: number, favorite: boolean): void {
 
 export const favoritesActions = {
   /**
-   * Add or remove a favorite: the id from another store, or the event of an
-   * element with a data-id. The list changes at once and is put back when
-   * saving fails, so callers can await this and then follow the list.
+   * Add or remove a favorite, the opposite of what this page shows. The
+   * list changes at once and is put back when saving fails, so callers can
+   * await this and then follow the list.
+   *
+   * The request says which (POST adds, DELETE removes), not "flip it": a
+   * page open since before a change in another tab would otherwise undo
+   * that change while showing the opposite. Both are idempotent, so a
+   * stale page gets what it shows.
    */
-  async toggle(target: number | Event): Promise<void> {
-    const id = typeof target === "number" ? target : clickedId();
+  async toggle(id: number): Promise<void> {
     if (!id) return;
 
     const { state } = favoritesStore();
@@ -49,12 +49,13 @@ export const favoritesActions = {
     setFavorite(id, !wasFavorite);
 
     try {
-      await nonceFetch(
+      const saved = await nonceFetch(
         config,
-        `${config.restUrl}favorites/toggle/${id}`,
-        isToggleResponse,
-        { method: "POST" },
+        `${config.restUrl}favorites/${id}`,
+        isSaveResponse,
+        { method: wasFavorite ? "DELETE" : "POST" },
       );
+      setFavorite(id, saved.isFavorite);
     } catch (error) {
       console.error("Favorite toggle failed:", error);
       setFavorite(id, wasFavorite);

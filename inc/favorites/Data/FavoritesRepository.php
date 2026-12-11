@@ -155,22 +155,23 @@ final class FavoritesRepository
     }
 
     /**
-     * Remove a favorite.
-     *
-     * @return int|false Rows removed (0: it wasn't a favorite), false when the database fails.
+     * Remove a favorite; one that isn't there is fine. False only when the
+     * database fails.
      */
     #[\NoDiscard('a failed write is only reported when the result is acted on')]
-    public function removeFavorite(int $userId, int $postId): int|false
+    public function removeFavorite(int $userId, int $postId): bool
     {
         global $wpdb;
 
         unset($this->idsByUser[$userId]);
 
-        return $wpdb->delete(
+        $result = $wpdb->delete(
             $this->table(),
             ['user_id' => $userId, 'object_id' => $postId, 'object_type' => self::OBJECT_TYPE],
             ['%d', '%d', '%s']
         );
+
+        return $result !== false;
     }
 
     /**
