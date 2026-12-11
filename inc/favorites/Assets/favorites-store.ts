@@ -3,9 +3,9 @@
  * Namespace: favorites
  *
  * The user's favorites and the one action that changes them. The hearts
- * belong to other stores (listing, projects, single opportunity), which
- * check for a guest and then call toggle(); only the Launchpad's Remove
- * button calls it from the markup.
+ * and the Launchpad's Remove buttons belong to other stores (listing,
+ * projects, single opportunity, launchpad), which call toggle() with the
+ * post id.
  *
  * No state is declared here: FavoritesCore hydrates it for logged-in users,
  * and store() merges client state over the server's, so a default

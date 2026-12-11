@@ -334,6 +334,7 @@ export interface ProfilePanelData extends ProfileData {
 /** A favorites card - FavoritesService::getUserFavorites(). */
 export interface FavoriteItem {
   id: number;
+  title: string;
 }
 
 /** FavoritesPanel::getInitialState(). */
@@ -345,6 +346,10 @@ export interface FavoritesPanelData {
   perPage: number;
   totalPages: number;
   hasMore: boolean;
+  /** What the status region last announced (a removal); empty at first. */
+  notice: string;
+  /** Translated, with %s for the card title. */
+  messages: { removed: string; removeFailed: string };
 }
 
 /** state.panels: the known panels; others (chat) register via a hook. */

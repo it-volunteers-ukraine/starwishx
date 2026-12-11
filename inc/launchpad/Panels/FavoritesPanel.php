@@ -45,6 +45,14 @@ final class FavoritesPanel extends AbstractPanel
             'perPage'     => self::PER_PAGE,
             'totalPages'  => (int) ceil($total / self::PER_PAGE),
             'hasMore'     => $total > self::PER_PAGE,
+            // The status region, which tells a screen reader that Remove worked.
+            'notice'      => '',
+            'messages'    => [
+                /* translators: %s: title of the post removed from favorites */
+                'removed'      => __('%s removed from favorites.', 'starwishx'),
+                /* translators: %s: title of the post that could not be removed from favorites */
+                'removeFailed' => __('%s could not be removed from favorites. Please try again.', 'starwishx'),
+            ],
         ];
     }
 
@@ -55,7 +63,9 @@ final class FavoritesPanel extends AbstractPanel
 ?>
         <!-- Outer wrapper uses main launchpad store -->
         <div class="launchpad-panel launchpad-panel--favorites" data-wp-interactive="launchpad">
-            <h2 class="panel-title"><?php esc_html_e('Favorites', 'starwishx'); ?></h2>
+            <?php // tabindex -1: where focus goes when the last card is removed (favorites/focus.ts). ?>
+            <h2 class="panel-title" tabindex="-1"><?php esc_html_e('Favorites', 'starwishx'); ?></h2>
+            <p class="screen-reader-text" role="status" data-wp-text="<?= $this->statePath('notice') ?>"></p>
             <div
                 class="launchpad-alert launchpad-alert--error"
                 role="alert"
@@ -78,6 +88,7 @@ final class FavoritesPanel extends AbstractPanel
             // card is reached by its heading. The image repeats the title's
             // link, so it is skipped by Tab and screen readers; View and
             // Remove name the card for those who hear them out of context.
+            // Remove moves focus to a neighbour before its card hides.
             ?>
             <ul class="favorites-grid" data-wp-bind--aria-busy="<?= $this->statePath('isLoading') ?>">
                 <template data-wp-each--item="<?= $this->statePath('items') ?>">
@@ -115,13 +126,11 @@ final class FavoritesPanel extends AbstractPanel
                                     <?php esc_html_e('View', 'starwishx'); ?>
                                     <span class="screen-reader-text" data-wp-text="context.item.title"></span>
                                 </a>
-                                <!-- Delegates to the independent favorites store via cross-namespace syntax. -->
                                 <button
                                     type="button"
-                                    class="btn-secondary__small button-link-delete"
-                                    data-wp-bind--data-id="context.item.id"
+                                    class="btn-secondary__small button-link-delete favorite-card__remove"
                                     data-wp-class--is-active="state.isCurrentItemFavorite"
-                                    data-wp-on--click="favorites::actions.toggle">
+                                    data-wp-on--click="actions.favorites.remove">
                                     <?php esc_html_e('Remove', 'starwishx'); ?>
                                     <span class="screen-reader-text" data-wp-text="context.item.title"></span>
                                 </button>
