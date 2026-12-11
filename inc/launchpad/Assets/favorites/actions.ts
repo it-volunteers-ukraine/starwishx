@@ -13,19 +13,17 @@ import type { FavoriteItem, ItemContext } from "../types.ts";
 import { apiErrorMessage, fetchJson, focus, loadedPanel } from "../utils.ts";
 import { moveFocusFromCard } from "./focus.ts";
 
-/** GET favorites - FavoritesController (inc/favorites). */
+/** GET favorites - FavoritesController::getFavorites() (inc/favorites). */
 interface FavoritesPage {
   items: FavoriteItem[];
   total: number;
-  total_pages: number;
 }
 
 function isFavoritesPage(value: unknown): value is FavoritesPage {
   return (
     isRecord(value) &&
     Array.isArray(value.items) &&
-    typeof value.total === "number" &&
-    typeof value.total_pages === "number"
+    typeof value.total === "number"
   );
 }
 
@@ -38,7 +36,9 @@ export const favoritesActions = {
    * A card's Remove button. Removing hides the card, and with it the
    * focused button: focus moves to a neighbour first (focus.ts), and the
    * status region says what happened, since the newly focused button
-   * doesn't. When saving fails the card comes back, and so does focus.
+   * doesn't. Once saved, the card leaves the list, so Load more starts
+   * after the cards still shown. When saving fails the card comes back,
+   * and so does focus.
    */
   async remove(): Promise<void> {
     const p = loadedPanel(launchpadStore().state, "favorites");
@@ -57,12 +57,20 @@ export const favoritesActions = {
       p.error = withTitle(p.messages.removeFailed, item.title);
       focus(button);
     } else {
+      p.items = p.items.filter((card) => Number(card.id) !== id);
+      p.total = Math.max(0, p.total - 1);
       p.notice = withTitle(p.messages.removed, item.title);
     }
   },
 
   /**
-   * Load more favorites (pagination in Favorites panel)
+   * Load more: the favorites after the cards shown. By offset, not page
+   * number - removing a card takes it out of p.items and out of the
+   * server's list alike, so page 2 would skip a favorite for each one
+   * removed. A card whose removal is still saving doesn't count either
+   * (it's out of myFavoriteIds already); if that save fails, or a favorite
+   * added in another tab shifts the list, a card already shown comes back,
+   * and isn't added twice.
    */
   async loadMore(): Promise<void> {
     const p = loadedPanel(launchpadStore().state, "favorites");
@@ -71,17 +79,20 @@ export const favoritesActions = {
 
     p.isLoading = true;
     try {
-      const nextPage = p.page + 1;
+      const ids = favoritesStore().state.myFavoriteIds ?? [];
+      const offset = p.items.filter((card) =>
+        ids.some((favId) => Number(favId) === Number(card.id)),
+      ).length;
       const data = await fetchJson(
-        `${restUrl}favorites?page=${nextPage}&per_page=${p.perPage}`,
+        `${restUrl}favorites?offset=${offset}&per_page=${p.perPage}`,
         isFavoritesPage,
       );
       if (data) {
-        p.items = [...p.items, ...data.items];
-        p.page = nextPage;
+        const shown = new Set(p.items.map((card) => Number(card.id)));
+        const added = data.items.filter((card) => !shown.has(Number(card.id)));
+        p.items = [...p.items, ...added];
         p.total = data.total;
-        p.totalPages = data.total_pages;
-        p.hasMore = nextPage < data.total_pages;
+        p.hasMore = offset + added.length < data.total;
       }
     } catch (error) {
       p.error = apiErrorMessage(error);

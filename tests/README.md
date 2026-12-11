@@ -174,8 +174,8 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
       temporary table.
     - It covers adding once only, toggling, removing a favorite whose post
       was unpublished, which posts may be added (public and published), who
-      may call, the list (newest first, plain text, no sticky posts) and its
-      total, a failed save (500), and the shared rate limit (the 257th write
+      may call, the list (newest first, plain text, no sticky posts, paged by
+      offset) and its total, a failed save (500), and the shared rate limit (the 257th write
       gets a 429).
   - Tour tests:
     - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of

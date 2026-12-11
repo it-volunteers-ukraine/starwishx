@@ -220,7 +220,6 @@ final class FavoritesRestTest extends WP_UnitTestCase
 
         $this->assertSame([$shown], array_column($data['items'], 'id'));
         $this->assertSame(1, $data['total']);
-        $this->assertSame(1, $data['total_pages']);
         $this->assertSame(1, \favorites()->service()->countUserFavorites(get_current_user_id()));
     }
 
@@ -236,11 +235,31 @@ final class FavoritesRestTest extends WP_UnitTestCase
         $this->assertSame([$favorite], array_column($data['items'], 'id'));
     }
 
-    public function test_a_page_past_the_limit_is_refused(): void
+    public function test_the_list_pages_by_offset(): void
+    {
+        $this->subscriber();
+        $posts = [];
+        for ($i = 0; $i < 4; $i++) {
+            $posts[] = $postId = $this->post();
+            $this->rest('POST', "favorites/{$postId}");
+        }
+        [$oldest, $second, $third, $newest] = $posts;
+
+        // The panel showed the newest two, then removed one of them: it asks
+        // for what comes after the one it still shows.
+        $this->rest('DELETE', "favorites/{$newest}");
+        $data = $this->rest('GET', 'favorites', ['offset' => 1, 'per_page' => 2])->get_data();
+
+        $this->assertSame([$second, $oldest], array_column($data['items'], 'id'));
+        $this->assertSame(3, $data['total']);
+        $this->assertNotContains($third, array_column($data['items'], 'id'));
+    }
+
+    public function test_an_offset_past_the_limit_is_refused(): void
     {
         $this->subscriber();
 
-        $response = $this->rest('GET', 'favorites', ['page' => PHP_INT_MAX, 'per_page' => 50]);
+        $response = $this->rest('GET', 'favorites', ['offset' => PHP_INT_MAX, 'per_page' => 50]);
 
         $this->assertSame(422, $response->get_status());
         $this->assertSame('invalid_data', self::code($response));

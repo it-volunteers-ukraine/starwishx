@@ -339,12 +339,11 @@ export interface FavoriteItem {
 
 /** FavoritesPanel::getInitialState(). */
 export interface FavoritesPanelData {
+  /** The cards loaded so far, minus those removed (Load more starts after them). */
   items: FavoriteItem[];
   total: number;
-  page: number;
   /** FavoritesPanel::PER_PAGE. */
   perPage: number;
-  totalPages: number;
   hasMore: boolean;
   /** What the status region last announced (a removal); empty at first. */
   notice: string;

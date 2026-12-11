@@ -4,6 +4,10 @@
  * favorites/v1: the user's favorites (GET), and adding, removing and
  * toggling one. Logged-in users with the wp_rest nonce only.
  *
+ * GET pages by offset, not page number: the Launchpad panel asks for what
+ * comes after the cards it still shows, so the ones removed meanwhile
+ * don't make it skip favorites (inc/launchpad/Assets/favorites/actions.ts).
+ *
  * File: inc/favorites/Api/FavoritesController.php
  */
 
@@ -27,8 +31,8 @@ final class FavoritesController extends AbstractApiController
     private const int PER_PAGE_MAX     = 50;
     private const int PER_PAGE_DEFAULT = 4;
 
-    /** Pages beyond this are refused: a larger offset overflows into a float. */
-    private const int PAGE_MAX = 10_000;
+    /** Offsets beyond this are refused: far more favorites than anyone has. */
+    private const int OFFSET_MAX = 500_000;
 
     // One per-user bucket across add/remove/toggle, so rotating endpoints
     // doesn't triple the budget; 256 an hour covers any real browsing.
@@ -50,10 +54,10 @@ final class FavoritesController extends AbstractApiController
             'callback'            => [$this, 'getFavorites'],
             'permission_callback' => [$this, 'checkLoggedInWithNonce'],
             'args'                => [
-                'page'     => [
+                'offset'   => [
                     'type'              => 'integer',
-                    'default'           => 1,
-                    'validate_callback' => RestArg::intRange(1, self::PAGE_MAX, __('Page', 'starwishx')),
+                    'default'           => 0,
+                    'validate_callback' => RestArg::intRange(0, self::OFFSET_MAX, __('Offset', 'starwishx')),
                 ],
                 'per_page' => [
                     'type'              => 'integer',
@@ -88,16 +92,15 @@ final class FavoritesController extends AbstractApiController
 
     public function getFavorites(WP_REST_Request $request): WP_REST_Response
     {
-        $page    = (int) $request->get_param('page');
-        $perPage = (int) $request->get_param('per_page');
-        $userId  = get_current_user_id();
-        $total   = $this->service->countUserFavorites($userId);
+        $userId = get_current_user_id();
 
         return $this->success([
-            'items'       => $this->service->getUserFavorites($userId, $perPage, ($page - 1) * $perPage),
-            'total'       => $total,
-            'page'        => $page,
-            'total_pages' => (int) ceil($total / $perPage),
+            'items' => $this->service->getUserFavorites(
+                $userId,
+                (int) $request->get_param('per_page'),
+                (int) $request->get_param('offset')
+            ),
+            'total' => $this->service->countUserFavorites($userId),
         ]);
     }
 

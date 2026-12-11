@@ -41,9 +41,7 @@ final class FavoritesPanel extends AbstractPanel
         return [
             'items'       => $favorites,
             'total'       => $total,
-            'page'        => 1,
             'perPage'     => self::PER_PAGE,
-            'totalPages'  => (int) ceil($total / self::PER_PAGE),
             'hasMore'     => $total > self::PER_PAGE,
             // The status region, which tells a screen reader that Remove worked.
             'notice'      => '',
