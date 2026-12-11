@@ -1701,11 +1701,15 @@
 /* ======================================
    COMPONENT: FAVORITES GRID
    ====================================== */
+// A <ul> of cards: no bullets or indent.
 .favorites-grid {
     display: grid;
     grid-template-columns: 1fr; // Always compact/list view
     gap: 1.5rem;
     transition: all 0.3s ease-in-out;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .favorite-card {

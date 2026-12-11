@@ -3,6 +3,19 @@
 /**
  * Favorites Control (Frontend Version)
  *
+ * The heart on a single opportunity or project page, in the
+ * starwishx/opportunities store (inc/launchpad/Assets/single-opportunity-store.ts).
+ *
+ * One native control: the label wraps the checkbox, so a click anywhere on
+ * it toggles, and no id is needed (a page can show the control twice).
+ * Spans inside, because a label holds phrasing content. With the text
+ * shown, it names the checkbox; the icon-only variant hides it, so there
+ * the checkbox has an aria-label.
+ *
+ * Bound to click, not change: only a click can be cancelled, which keeps a
+ * guest's checkbox from ticking (actions.toggle). The same markup as the
+ * project cards' heart (template-parts/project-card-heart.php).
+ *
  * File: template-parts/control-favorites.php
  *
  * Arguments:
@@ -12,75 +25,52 @@
 
 declare(strict_types=1);
 
-if (!defined('ABSPATH')) exit;
+defined('ABSPATH') || exit;
 
-// Data Normalization
-$post_id    = isset($args['post_id']) ? (int) $args['post_id'] : get_the_ID();
-$show_label = isset($args['show_label']) ? (bool) $args['show_label'] : true;
+$post_id    = (int) ($args['post_id'] ?? get_the_ID());
+$show_label = (bool) ($args['show_label'] ?? true);
+$logged_in  = is_user_logged_in();
 
-// SSR: Determine initial favorite state so the server renders the correct HTML.
-// The JS getter (state.isFavorite) takes over for reactivity on the client.
-$is_favorite  = function_exists('favorites') && \favorites()->isUserFavorite($post_id);
-$nolabel_attr = "";
-
-// With the text shown, the <label for> below names the checkbox ("Add to
-// favorites" / "Favorites"); an aria-label would replace that visible wording.
-// The icon-only variant hides the text (display:none), so there the checkbox
-// keeps an aria-label of its own.
-$aria_label_attr = '';
-
-// Dynamic modifier class so CSS can adjust margins/gaps when the label is missing
-$wrapper_classes = ['control-favorites-wrapper'];
-if (! $show_label) {
-    $wrapper_classes[] = 'control-favorites-wrapper--icon-only';
-    $nolabel_attr = "-nolabel"; // in case 2 different kind controls of same id same time
-    $aria_label_attr = ' aria-label="' . esc_attr__('Toggle Favorite', 'starwishx') . '"';
-}
+// Rendered in its current state; state.isFavorite takes over on the client.
+$is_favorite = $logged_in && function_exists('favorites') && \favorites()->isUserFavorite($post_id);
 ?>
-<div
-    class="<?php esc_attr_e(implode(' ', $wrapper_classes)) ?>"
+<label
+    class="control-favorites-wrapper<?php if (!$show_label) echo ' control-favorites-wrapper--icon-only'; ?>"
     data-wp-interactive="starwishx/opportunities"
-    data-wp-context='{ "id": <?= (int)$post_id ?> }'>
-    <label
-        for="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
-        class="heart-label<?php if ($is_favorite) echo ' is-active'; ?>"
-        data-wp-class--is-active="state.isFavorite">
-        <span class="heart-label__text">
-            <span class="heart-label__text--inactive"><?php esc_html_e('Add to favorites', 'starwishx'); ?></span>
-            <span class="heart-label__text--active"><?php esc_html_e('Favorites', 'starwishx'); ?></span>
+    <?php echo wp_interactivity_data_wp_context(['id' => $post_id]); ?>>
+    <?php if ($show_label) : ?>
+        <span
+            class="heart-label<?php if ($is_favorite) echo ' is-active'; ?>"
+            data-wp-class--is-active="state.isFavorite">
+            <span class="heart-label__text">
+                <span class="heart-label__text--inactive"><?php esc_html_e('Add to favorites', 'starwishx'); ?></span>
+                <span class="heart-label__text--active"><?php esc_html_e('Favorites', 'starwishx'); ?></span>
+            </span>
         </span>
-    </label>
-
-    <?php if (is_user_logged_in()) : ?>
-        <div class="heart" title="<?php esc_attr_e('Favorites', 'starwishx'); ?>">
-            <input
-                type="checkbox"
-                class="heart__checkbox"
-                id="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
-                data-id="<?= esc_attr((string) $post_id) ?>"
-                <?php if ($is_favorite) echo 'checked '; ?>data-wp-bind--checked="state.isFavorite"
-                data-wp-on--change="actions.toggle"<?= $aria_label_attr ?>>
-            <div class="heart__icon"></div>
-            <div class="heart__lines" aria-hidden="true">
+    <?php endif; ?>
+    <span class="<?php echo $logged_in ? 'heart' : 'heart--img'; ?>"
+        title="<?php esc_attr_e('Favorites', 'starwishx'); ?>">
+        <input
+            type="checkbox"
+            class="<?php echo $logged_in ? 'heart__checkbox' : 'heart__checkbox--img'; ?>"
+            <?php if (!$show_label) : ?>
+            aria-label="<?php esc_attr_e('Toggle Favorite', 'starwishx'); ?>"
+            <?php endif; ?>
+            <?php if ($is_favorite) echo 'checked'; ?>
+            data-wp-bind--checked="state.isFavorite"
+            data-wp-on--click="actions.toggle">
+        <?php if ($logged_in) : ?>
+            <span class="heart__icon"></span>
+            <span class="heart__lines" aria-hidden="true">
                 <span class="heart__line"></span>
                 <span class="heart__line"></span>
                 <span class="heart__line"></span>
                 <span class="heart__line"></span>
                 <span class="heart__line"></span>
                 <span class="heart__line"></span>
-            </div>
-        </div>
-    <?php else : ?>
-        <div class="heart--img" title="<?php esc_attr_e('Favorites', 'starwishx'); ?>">
-            <input
-                type="checkbox"
-                class="heart__checkbox--img"
-                id="favorite-<?= esc_attr((string) $post_id) . $nolabel_attr ?>"
-                data-id="<?= esc_attr((string) $post_id) ?>"
-                <?php if ($is_favorite) echo 'checked '; ?>data-wp-bind--checked="state.isFavorite"
-                data-wp-on--change="actions.toggle"<?= $aria_label_attr ?>>
-            <img class="heart__image" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-heart-gradient.svg" alt="">
-        </div>
-    <?php endif ?>
-
-</div>
+            </span>
+        <?php else : ?>
+            <img class="heart__image" src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/img/icon-heart-gradient.svg" alt="">
+        <?php endif; ?>
+    </span>
+</label>

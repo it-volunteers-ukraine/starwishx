@@ -7,7 +7,7 @@
  * cleanup hooks, and asset enqueueing.
  * Consumed by: Launchpad (dashboard panel), Listing (grid), Projects (cards),
  *              single-opportunity & single-project templates.
- * 
+ *
  * Version: 0.7.5
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
@@ -20,30 +20,23 @@ declare(strict_types=1);
 
 namespace Favorites\Core;
 
+use Favorites\Api\FavoritesController;
 use Favorites\Data\FavoritesRepository;
 use Favorites\Services\FavoritesService;
-use Favorites\Api\FavoritesController;
 use Shared\Build\AssetFile;
+use WP_Post;
 
 final class FavoritesCore
 {
     private static ?self $instance = null;
 
-    private FavoritesRepository $repository;
-    private FavoritesService $service;
-
-    /** @var int[]|null Cached favorite IDs for the current user (populated during enqueueAssets) */
-    private ?array $cachedIds = null;
-
     public static function instance(
         ?FavoritesRepository $repository = null,
         ?FavoritesService $service = null
     ): self {
-        if (!self::$instance) {
-            $repository = $repository ?? new FavoritesRepository();
-            $service    = $service    ?? new FavoritesService($repository);
-
-            self::$instance = new self($repository, $service);
+        if (self::$instance === null) {
+            $repository ??= new FavoritesRepository();
+            self::$instance = new self($repository, $service ?? new FavoritesService($repository));
         }
 
         return self::$instance;
@@ -55,12 +48,9 @@ final class FavoritesCore
     }
 
     private function __construct(
-        FavoritesRepository $repository,
-        FavoritesService $service
+        private readonly FavoritesRepository $repository,
+        private readonly FavoritesService $service
     ) {
-        $this->repository = $repository;
-        $this->service    = $service;
-
         $this->bootstrap();
     }
 
@@ -70,7 +60,7 @@ final class FavoritesCore
         add_action('rest_api_init', [$this, 'registerRestRoutes']);
 
         // Data cleanup hooks
-        add_action('delete_post', [$this, 'cleanupPostFavorites']);
+        add_action('delete_post', [$this, 'cleanupPostFavorites'], 10, 2);
         add_action('delete_user', [$this, 'cleanupUserFavorites']);
 
         // Asset enqueueing
@@ -79,7 +69,7 @@ final class FavoritesCore
 
     public function registerRestRoutes(): void
     {
-        (new FavoritesController($this->service))->registerRoutes();
+        new FavoritesController($this->service)->registerRoutes();
     }
 
     /**
@@ -118,11 +108,8 @@ final class FavoritesCore
         $userId = get_current_user_id();
 
         if ($userId > 0) {
-            $ids = $this->repository->getFavoriteIds($userId, 'post', 9999, 0);
-            $this->cachedIds = $ids;
-
             wp_interactivity_state('favorites', [
-                'myFavoriteIds' => $ids,
+                'myFavoriteIds' => $this->repository->getFavoriteIds($userId),
                 'config'        => [
                     'nonce'   => wp_create_nonce('wp_rest'),
                     'restUrl' => rest_url('favorites/v1/'),
@@ -144,27 +131,23 @@ final class FavoritesCore
     }
 
     /**
-     * Check if the current user has favorited a post.
-     * Uses the cached IDs from enqueueAssets() to avoid extra DB queries.
+     * Has the current user favorited the post? Answered from the ids the
+     * repository read once for this request (the hydration's list).
      */
     public function isUserFavorite(int $postId): bool
     {
-        if ($this->cachedIds !== null) {
-            return in_array($postId, $this->cachedIds, true);
-        }
-
-        $userId = get_current_user_id();
-        if ($userId <= 0) {
-            return false;
-        }
-
-        return $this->repository->isFavorite($userId, $postId);
+        return $this->repository->isFavorite(get_current_user_id(), $postId);
     }
 
     // --- Cleanup ---
 
-    public function cleanupPostFavorites(int $postId): void
+    /** Revisions are never favorited: no query for each one deleted. */
+    public function cleanupPostFavorites(int $postId, WP_Post $post): void
     {
+        if ($post->post_type === 'revision') {
+            return;
+        }
+
         $this->repository->deleteByPost($postId);
     }
 

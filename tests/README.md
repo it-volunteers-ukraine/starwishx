@@ -150,8 +150,9 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     what the store relies on: `novalidate`, the submit handler, and that every
     `data-field` names a string field of the state and has a label.
   - Tests of shared code (`inc/shared`) go in `tests/php/Shared/`, of the
-    comments module in `tests/php/Comments/`, of the tour module in
-    `tests/php/Tour/` (each folder is a testsuite).
+    comments module in `tests/php/Comments/`, of the favorites module in
+    `tests/php/Favorites/`, of the tour module in `tests/php/Tour/` (each
+    folder is a testsuite).
   - Comments tests extend `CommentsTestCase`:
     - It registers the allowed post types when they're missing. On the site
       they come from SCF's acf-json, which the test run doesn't load.
@@ -166,6 +167,16 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
       typed, and who may edit.
     - `CommentsRestTest` covers who may read, the field errors, and each
       refusal's code and status.
+  - Favorites tests:
+    - `FavoritesRestTest` calls `favorites/v1` with the nonce. It creates the
+      table once for the class (`CreateLaunchpadTables::run()` in
+      `wpSetUpBeforeClass()`): inside a test, CREATE TABLE becomes a
+      temporary table.
+    - It covers adding once only, toggling, removing a favorite whose post
+      was unpublished, which posts may be added (public and published), who
+      may call, the list (newest first, plain text, no sticky posts) and its
+      total, a failed save (500), and the shared rate limit (the 257th write
+      gets a 429).
   - Tour tests:
     - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of
       finished tours (`TourProgress`: once only, the newest 100, corrupted
