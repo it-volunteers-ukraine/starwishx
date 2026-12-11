@@ -5,7 +5,7 @@
  * File: tests/ts/favorites/actions.test.ts
  */
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { favoritesActions } from "../../../inc/favorites/Assets/favorites-store.ts";
+import { favoritesActions } from "../../../inc/favorites/Assets/favorites/actions.ts";
 import type { FavoritesStore } from "../../../inc/shared/Assets/stores.ts";
 import { fake } from "../support/interactivity.ts";
 

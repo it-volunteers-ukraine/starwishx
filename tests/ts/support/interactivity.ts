@@ -13,6 +13,8 @@
 export const fake: {
   /** store(ns).state, by namespace. */
   stores: Map<string, object>;
+  /** store(ns).actions, by namespace: another module's store, stood in for. */
+  actions: Map<string, object>;
   /** getServerState(ns), by namespace. */
   server: Map<string, object>;
   /** getElement().ref */
@@ -21,6 +23,7 @@ export const fake: {
   context: object;
 } = {
   stores: new Map(),
+  actions: new Map(),
   server: new Map(),
   ref: null,
   context: {},
@@ -29,7 +32,7 @@ export const fake: {
 export const interactivity = {
   store: (namespace: string) => ({
     state: fake.stores.get(namespace) ?? {},
-    actions: {},
+    actions: fake.actions.get(namespace) ?? {},
   }),
   getServerState: (namespace: string) => fake.server.get(namespace) ?? {},
   getElement: () => ({ ref: fake.ref, attributes: {} }),

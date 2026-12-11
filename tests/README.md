@@ -182,7 +182,8 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     Node types). The contract fixture is imported as a JSON module.
   - `tests/ts/setup.ts` mocks `@wordpress/interactivity` with
     `support/interactivity.ts`. Put the state in `fake.stores`, the clicked
-    element in `fake.ref` and what `getContext()` returns in `fake.context`.
+    element in `fake.ref`, what `getContext()` returns in `fake.context` and
+    another store's actions in `fake.actions` (cleared before each test).
   - Comments: `installComments()` (`support/comments.ts`) installs the
     hydrated state with the store's real getters; `inContext({ item, reply })`
     acts as if inside the list loop. Call `cancelPendingCloses()` before each
