@@ -133,15 +133,17 @@ describe("hearts", () => {
 
   it("shows a guest the login popup and changes nothing", async () => {
     state.isUserLoggedIn = false;
-    await clickHeart();
+    const event = await clickHeart();
     expect(open).toHaveBeenCalledOnce();
     expect(toggle).not.toHaveBeenCalled();
     expect(state.isFavorited).toBe(false);
+    // Cancelled, so the checkbox doesn't tick.
+    expect(event.defaultPrevented).toBe(true);
   });
 
-  it("cancels the click, so the card's link doesn't open", async () => {
+  it("lets a logged-in user's click tick the checkbox", async () => {
     const event = await clickHeart();
-    expect(event.defaultPrevented).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it("does nothing outside a card", async () => {

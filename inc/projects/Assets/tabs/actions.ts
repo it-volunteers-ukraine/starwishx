@@ -22,22 +22,22 @@ export const tabActions: ProjectsActions = {
   },
 
   /**
-   * The heart on a card. withSyncEvent: the heart sits inside the card's
-   * link, so the click is cancelled to keep it from opening.
+   * A click on a card's favorites checkbox - directly, via its label, or
+   * Space. withSyncEvent because a guest's click is cancelled: the box must
+   * not tick when nothing was saved - same as listing-store.ts.
    */
-  toggleFavorite: withSyncEvent(async (event?: Event): Promise<void> => {
-    event?.preventDefault();
-
+  toggleFavorite: withSyncEvent(async (event: Event): Promise<void> => {
     const { item } = getContext<Partial<CardContext>>();
     if (!item?.id) return;
 
     // Guest guard: show auth popup instead of toggling
     if (!projectsStore().state.isUserLoggedIn) {
+      event.preventDefault();
       popupStore().actions.open();
       return;
     }
 
-    // Optimistic local update
+    // Optimistic local update: the browser has ticked the box, this agrees
     item.isFavorite = !item.isFavorite;
 
     // Delegate to favorites domain store
