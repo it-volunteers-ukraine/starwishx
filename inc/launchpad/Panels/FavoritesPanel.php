@@ -117,6 +117,7 @@ final class FavoritesPanel extends AbstractPanel
                             </a>
                             <!-- Delegates to the independent favorites store via cross-namespace syntax. -->
                             <button
+                                type="button"
                                 class="btn-secondary__small button-link-delete"
                                 data-wp-bind--data-id="context.item.id"
                                 data-wp-class--is-active="state.isCurrentItemFavorite"

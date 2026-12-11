@@ -2,7 +2,7 @@
  * Favorites Actions for Main Launchpad Store
  *
  * This only handles pagination in the Favorites Panel.
- * The toggle action lives in inc/favorites/Assets/favorites-store.js.
+ * The toggle action lives in inc/favorites/Assets/favorites-store.ts.
  *
  * File: inc/launchpad/Assets/favorites/actions.ts
  */

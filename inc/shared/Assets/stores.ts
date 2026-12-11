@@ -10,16 +10,16 @@
  */
 import { store } from "@wordpress/interactivity";
 
-/** inc/favorites/Assets/favorites-store.js, hydrated by FavoritesCore. */
+/** inc/favorites/Assets/favorites-store.ts, hydrated by FavoritesCore. */
 export interface FavoritesStore {
-  // Guests don't load the favorites module, so for them store("favorites")
-  // is an empty store: everything optional.
+  // Hydrated for logged-in users only: for guests it's empty.
   state: {
     myFavoriteIds?: number[];
-    config?: { nonce?: string; restUrl?: string };
+    config?: { nonce: string; restUrl: string };
   };
   actions: {
-    toggle(id: number): Promise<void>;
+    /** A post id, or the event of an element with a data-id. */
+    toggle(target: number | Event): Promise<void>;
   };
 }
 
