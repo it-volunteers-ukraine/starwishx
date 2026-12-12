@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T23:27:42+00:00\n"
+"POT-Creation-Date: 2026-12-12T18:51:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: starwishx\n"
@@ -49,7 +49,7 @@ msgstr ""
 
 #: archive-news.php:119
 #: archive-news.php:140
-#: inc/favorites/Services/FavoritesService.php:21
+#: inc/favorites/Services/FavoritesService.php:140
 #: inc/news/Core/NewsSeoProvider.php:269
 #: templates/single-news.php:116
 #: templates/single-opportunity.php:254
@@ -176,7 +176,7 @@ msgid "Get in Touch"
 msgstr ""
 
 #: front-page.php:23
-#: template-parts/contact-section.php:28
+#: template-parts/contact-section.php:38
 msgid "Do you have any questions or suggestions?<br />Leave a request and we will respond within 2 business days."
 msgstr ""
 
@@ -409,14 +409,13 @@ msgid "Play video"
 msgstr ""
 
 #: inc/chat/Api/ActivityController.php:55
-#: inc/favorites/Api/FavoritesController.php:58
-#: inc/favorites/Services/FavoritesService.php:20
+#: inc/favorites/Services/FavoritesService.php:139
 #: inc/listing/Api/MainController.php:53
 msgid "Page"
 msgstr ""
 
 #: inc/chat/Api/ActivityController.php:64
-#: inc/favorites/Api/FavoritesController.php:67
+#: inc/favorites/Api/FavoritesController.php:69
 msgid "Per page"
 msgstr ""
 
@@ -504,14 +503,14 @@ msgid "Refresh"
 msgstr ""
 
 #: inc/chat/Panels/ChatPanel.php:80
-#: inc/launchpad/Panels/FavoritesPanel.php:67
+#: inc/launchpad/Panels/FavoritesPanel.php:76
 #: inc/launchpad/Panels/OpportunitiesPanel.php:400
 #: template-parts/comments-interactive.php:376
 msgid "Loading..."
 msgstr ""
 
 #: inc/chat/Panels/ChatPanel.php:134
-#: inc/launchpad/Panels/FavoritesPanel.php:137
+#: inc/launchpad/Panels/FavoritesPanel.php:148
 #: inc/launchpad/Panels/OpportunitiesPanel.php:541
 #: inc/listing/Core/ResultsGrid.php:94
 msgid "Load More"
@@ -528,7 +527,7 @@ msgid "Items per page"
 msgstr ""
 
 #: inc/comments/Api/CommentsController.php:121
-#: inc/favorites/Api/FavoritesController.php:203
+#: inc/favorites/Services/FavoritesService.php:76
 msgid "Post not found."
 msgstr ""
 
@@ -536,10 +535,9 @@ msgstr ""
 #. translators: 1: action name (e.g., "Password change"), 2: human-readable wait duration
 #. translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration
 #: inc/comments/Api/CommentsController.php:232
-#: inc/contact/Api/ContactController.php:52
 #: inc/launchpad/Api/SecurityController.php:128
 #: inc/listing/Api/MainController.php:169
-#: inc/shared/Core/AbstractApiController.php:331
+#: inc/shared/Core/AbstractApiController.php:332
 #, php-format
 msgid "%1$s limit reached. Please wait %2$s before trying again."
 msgstr ""
@@ -635,78 +633,80 @@ msgstr ""
 msgid "You are posting too quickly. Please wait a moment."
 msgstr ""
 
-#: inc/contact/Api/ContactController.php:53
-msgid "Contact form"
-msgstr ""
-
-#: inc/contact/Api/ContactController.php:71
-#: inc/contact/Api/ContactController.php:166
-msgid "Message sent successfully!"
-msgstr ""
-
-#: inc/contact/Api/ContactController.php:84
-#: inc/contact/Api/ContactController.php:114
-#: inc/shared/Policy/PasswordPolicy.php:115
-msgid "Please enter a valid email address"
-msgstr ""
-
-#: inc/contact/Api/ContactController.php:98
-msgid "Links are not allowed in fields"
-msgstr ""
-
-#: inc/contact/Api/ContactController.php:133
-msgid "Please fill in all required fields"
-msgstr ""
-
-#: inc/contact/Api/ContactController.php:151
-#: inc/contact/Api/ContactController.php:159
-msgid "Server error. Please try again later."
-msgstr ""
-
-#: inc/contact/Channels/EmailChannel.php:43
-msgid "No email recipient configured."
-msgstr ""
-
-#. translators: %s: sender name
-#: inc/contact/Channels/EmailChannel.php:48
-#, php-format
-msgid "Message from website by %s"
-msgstr ""
-
-#: inc/contact/Channels/EmailChannel.php:54
+#: inc/contact/Api/ContactController.php:59
+#: inc/contact/Channels/EmailChannel.php:58
 #: inc/contact/Channels/TelegramChannel.php:78
 msgid "Name"
 msgstr ""
 
-#: inc/contact/Channels/EmailChannel.php:56
-#: inc/contact/Channels/TelegramChannel.php:80
-#: inc/launchpad/Api/ProfileController.php:128
-#: inc/launchpad/Panels/ProfilePanel.php:177
-#: inc/launchpad/Panels/ProfilePanel.php:247
-#: template-parts/contact-section.php:50
-msgid "Phone"
-msgstr ""
-
-#: inc/contact/Channels/EmailChannel.php:57
-#: inc/contact/Channels/TelegramChannel.php:73
-msgid "Not specified"
-msgstr ""
-
-#: inc/contact/Channels/EmailChannel.php:58
+#: inc/contact/Api/ContactController.php:60
+#: inc/contact/Channels/EmailChannel.php:62
 #: inc/contact/Channels/TelegramChannel.php:82
 #: inc/gateway/Api/RegisterController.php:56
 #: inc/launchpad/Panels/ProfilePanel.php:145
 #: inc/launchpad/Panels/ProfilePanel.php:256
-#: template-parts/contact-section.php:51
+#: template-parts/contact-section.php:85
 msgid "Email"
 msgstr ""
 
+#: inc/contact/Api/ContactController.php:61
 #: inc/contact/Channels/EmailChannel.php:60
+#: inc/contact/Channels/TelegramChannel.php:80
+#: inc/launchpad/Api/ProfileController.php:128
+#: inc/launchpad/Panels/ProfilePanel.php:177
+#: inc/launchpad/Panels/ProfilePanel.php:247
+#: template-parts/contact-section.php:77
+msgid "Phone"
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:62
+#: inc/contact/Channels/EmailChannel.php:64
 #: inc/contact/Channels/TelegramChannel.php:84
 msgid "Message"
 msgstr ""
 
-#: inc/contact/Channels/EmailChannel.php:78
+#: inc/contact/Api/ContactController.php:78
+msgid "Contact form"
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:106
+msgid "Links are not allowed in fields"
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:136
+msgid "Please fill in all required fields"
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:152
+#: inc/contact/Api/ContactController.php:160
+msgid "Server error. Please try again later."
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:180
+msgid "Message sent successfully!"
+msgstr ""
+
+#: inc/contact/Api/ContactController.php:187
+#: inc/shared/Policy/PasswordPolicy.php:115
+msgid "Please enter a valid email address"
+msgstr ""
+
+#: inc/contact/Channels/EmailChannel.php:47
+msgid "No email recipient configured."
+msgstr ""
+
+#. translators: %s: sender name
+#: inc/contact/Channels/EmailChannel.php:52
+#, php-format
+msgid "Message from website by %s"
+msgstr ""
+
+#: inc/contact/Channels/EmailChannel.php:61
+#: inc/contact/Channels/TelegramChannel.php:73
+msgid "Not specified"
+msgstr ""
+
+#: inc/contact/Channels/EmailChannel.php:94
 msgid "Failed to deliver email."
 msgstr ""
 
@@ -714,34 +714,34 @@ msgstr ""
 msgid "New message from website"
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:191
+#: inc/contact/Core/ContactCore.php:149
 msgid "Please fill in this field"
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:192
+#: inc/contact/Core/ContactCore.php:150
 msgid "Invalid email address"
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:193
+#: inc/contact/Core/ContactCore.php:151
 msgid "Invalid phone number"
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:194
-#: template-parts/contact-section.php:299
+#: inc/contact/Core/ContactCore.php:152
+#: template-parts/contact-section.php:296
 msgid "Thank you!"
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:195
-#: template-parts/contact-section.php:303
+#: inc/contact/Core/ContactCore.php:153
+#: template-parts/contact-section.php:300
 msgid "Your message has been sent successfully."
 msgstr ""
 
-#: inc/contact/Core/ContactCore.php:196
+#: inc/contact/Core/ContactCore.php:154
 #: inc/listing/Core/ListingCore.php:486
 msgid "Something went wrong. Please try again later."
 msgstr ""
 
-#: inc/contact/Support/ContactLinks.php:76
+#: inc/contact/Support/ContactLinks.php:77
 msgid "Email:"
 msgstr ""
 
@@ -757,29 +757,35 @@ msgstr ""
 msgid "Facebook:"
 msgstr ""
 
-#: inc/favorites/Api/FavoritesController.php:42
+#: inc/favorites/Api/FavoritesController.php:53
 msgid "Post ID"
 msgstr ""
 
-#: inc/favorites/Api/FavoritesController.php:211
+#: inc/favorites/Api/FavoritesController.php:64
+msgid "Offset"
+msgstr ""
+
+#: inc/favorites/Api/FavoritesController.php:134
+msgid "Favorites changes"
+msgstr ""
+
+#: inc/favorites/Services/FavoritesService.php:80
 msgid "Favorites are only allowed on published posts."
 msgstr ""
 
-#. translators: 1: human-readable wait duration
-#: inc/favorites/Api/FavoritesController.php:233
-#, php-format
-msgid "Too many favorites changes. Please wait %1$s before trying again."
+#: inc/favorites/Services/FavoritesService.php:105
+msgid "Your favorites could not be saved. Please try again."
 msgstr ""
 
-#: inc/favorites/Services/FavoritesService.php:17
+#: inc/favorites/Services/FavoritesService.php:136
 msgid "Opportunity"
 msgstr ""
 
-#: inc/favorites/Services/FavoritesService.php:18
+#: inc/favorites/Services/FavoritesService.php:137
 msgid "Project"
 msgstr ""
 
-#: inc/favorites/Services/FavoritesService.php:19
+#: inc/favorites/Services/FavoritesService.php:138
 msgid "Post"
 msgstr ""
 
@@ -1259,15 +1265,15 @@ msgstr ""
 msgid "Password changed. Please log in again."
 msgstr ""
 
-#: inc/launchpad/Core/LaunchpadCore.php:265
+#: inc/launchpad/Core/LaunchpadCore.php:252
 msgid "Please enter a valid phone number."
 msgstr ""
 
-#: inc/launchpad/Core/LaunchpadCore.php:266
+#: inc/launchpad/Core/LaunchpadCore.php:253
 msgid "Please fill in all fields."
 msgstr ""
 
-#: inc/launchpad/Core/LaunchpadCore.php:267
+#: inc/launchpad/Core/LaunchpadCore.php:254
 msgid "Please enter your password."
 msgstr ""
 
@@ -1293,7 +1299,7 @@ msgid "Pending"
 msgstr ""
 
 #: inc/launchpad/Panels/FavoritesPanel.php:25
-#: inc/launchpad/Panels/FavoritesPanel.php:58
+#: inc/launchpad/Panels/FavoritesPanel.php:65
 #: inc/launchpad/Panels/StatsPanel.php:63
 #: inc/listing/Core/ListingCore.php:492
 #: inc/listing/Core/ResultsGrid.php:147
@@ -1301,25 +1307,33 @@ msgstr ""
 #: inc/listing/Filters/FavoritesFilter.php:45
 #: inc/listing/Filters/FavoritesFilter.php:123
 #: inc/tour/Scenarios/LaunchpadIntroScenario.php:79
-#: template-parts/control-favorites.php:50
-#: template-parts/control-favorites.php:55
-#: template-parts/control-favorites.php:74
-#: template-parts/project-card-opportunity.php:42
-#: template-parts/project-card-opportunity.php:60
-#: template-parts/project-card-opportunity.php:98
-#: template-parts/project-card-opportunity.php:118
+#: template-parts/control-favorites.php:47
+#: template-parts/control-favorites.php:52
+#: template-parts/project-card-heart.php:43
 msgid "Favorites"
 msgstr ""
 
-#: inc/launchpad/Panels/FavoritesPanel.php:73
+#. translators: %s: title of the post removed from favorites
+#: inc/launchpad/Panels/FavoritesPanel.php:50
+#, php-format
+msgid "%s removed from favorites."
+msgstr ""
+
+#. translators: %s: title of the post that could not be removed from favorites
+#: inc/launchpad/Panels/FavoritesPanel.php:52
+#, php-format
+msgid "%s could not be removed from favorites. Please try again."
+msgstr ""
+
+#: inc/launchpad/Panels/FavoritesPanel.php:82
 msgid "No favorites yet."
 msgstr ""
 
-#: inc/launchpad/Panels/FavoritesPanel.php:116
+#: inc/launchpad/Panels/FavoritesPanel.php:124
 msgid "View"
 msgstr ""
 
-#: inc/launchpad/Panels/FavoritesPanel.php:124
+#: inc/launchpad/Panels/FavoritesPanel.php:132
 msgid "Remove"
 msgstr ""
 
@@ -1998,15 +2012,13 @@ msgid "Clear all filters"
 msgstr ""
 
 #: inc/listing/Core/ResultsGrid.php:138
-#: template-parts/control-favorites.php:49
-#: template-parts/project-card-opportunity.php:33
-#: template-parts/project-card-opportunity.php:89
+#: template-parts/control-favorites.php:46
+#: template-parts/project-card-heart.php:34
 msgid "Add to favorites"
 msgstr ""
 
 #: inc/listing/Core/ResultsGrid.php:141
-#: template-parts/project-card-opportunity.php:36
-#: template-parts/project-card-opportunity.php:92
+#: template-parts/project-card-heart.php:37
 msgid "In favorites"
 msgstr ""
 
@@ -2287,11 +2299,11 @@ msgstr ""
 msgid "Only latin letters, digits, and the characters . _ - are allowed."
 msgstr ""
 
-#: inc/shared/Telegram/TelegramClient.php:64
+#: inc/shared/Telegram/TelegramClient.php:62
 msgid "Telegram transport error."
 msgstr ""
 
-#: inc/shared/Telegram/TelegramClient.php:76
+#: inc/shared/Telegram/TelegramClient.php:74
 msgid "Telegram rejected the message."
 msgstr ""
 
@@ -2563,13 +2575,13 @@ msgid "Write your review here..."
 msgstr ""
 
 #: template-parts/comments-interactive.php:120
-#: template-parts/contact-section.php:277
+#: template-parts/contact-section.php:60
 msgid "Send"
 msgstr ""
 
 #: template-parts/comments-interactive.php:121
 #: template-parts/comments-interactive.php:358
-#: template-parts/contact-section.php:280
+#: template-parts/contact-section.php:276
 msgid "Sending..."
 msgstr ""
 
@@ -2596,46 +2608,42 @@ msgstr ""
 msgid "Write a reply..."
 msgstr ""
 
-#: template-parts/contact-section.php:26
+#: template-parts/contact-section.php:36
 msgid "Contact"
 msgstr ""
 
-#: template-parts/contact-section.php:27
+#: template-parts/contact-section.php:37
 msgid "Open to dialogue"
 msgstr ""
 
-#: template-parts/contact-section.php:49
+#: template-parts/contact-section.php:69
 msgid "Your name"
 msgstr ""
 
-#: template-parts/contact-section.php:52
-msgid "Your message"
-msgstr ""
-
-#: template-parts/contact-section.php:56
+#: template-parts/contact-section.php:70
 msgid "Enter your name"
 msgstr ""
 
-#: template-parts/contact-section.php:57
+#: template-parts/contact-section.php:78
 msgid "Enter your phone number"
 msgstr ""
 
-#: template-parts/contact-section.php:58
+#: template-parts/contact-section.php:86
 msgid "Enter your email"
 msgstr ""
 
-#: template-parts/contact-section.php:59
-msgid "Enter your message"
-msgstr ""
-
-#. translators: %s: privacy policy link, captioned with the page title
-#: template-parts/contact-section.php:76
+#. translators: 1: the Send button's label, 2: privacy policy link, captioned with the page title
+#: template-parts/contact-section.php:100
 #, php-format
-msgid "By clicking the “Submit” button, you automatically agree to the %s."
+msgid "By clicking the “%1$s” button, you automatically agree to the %2$s."
 msgstr ""
 
-#: template-parts/contact-section.php:292
-msgid "Success"
+#: template-parts/contact-section.php:226
+msgid "Your message"
+msgstr ""
+
+#: template-parts/contact-section.php:232
+msgid "Enter your message"
 msgstr ""
 
 #: template-parts/content-none.php:4
@@ -2656,11 +2664,8 @@ msgstr ""
 msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
 msgstr ""
 
-#: template-parts/control-favorites.php:37
-#: template-parts/project-card-opportunity.php:48
-#: template-parts/project-card-opportunity.php:66
-#: template-parts/project-card-opportunity.php:105
-#: template-parts/project-card-opportunity.php:125
+#: template-parts/control-favorites.php:57
+#: template-parts/project-card-heart.php:48
 msgid "Toggle Favorite"
 msgstr ""
 
