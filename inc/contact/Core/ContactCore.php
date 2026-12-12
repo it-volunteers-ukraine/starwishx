@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Contact\Core;
 
 use Shared\Build\AssetFile;
+use Shared\Build\PhoneInputAssets;
 
 final class ContactCore
 {
@@ -131,7 +132,7 @@ final class ContactCore
 
         $this->assetsLoaded = true;
 
-        $this->enqueuePhoneAssets();
+        PhoneInputAssets::enqueue();
 
         if (function_exists('wp_register_script_module')) {
             $asset = AssetFile::read('assets/js/contact-store.module.js', ['@wordpress/interactivity']);
@@ -145,35 +146,6 @@ final class ContactCore
         }
 
         $this->hydrateState();
-    }
-
-    /**
-     * intlTelInput v26 — CDN handles shared with other modules (WP deduplicates).
-     */
-    private function enqueuePhoneAssets(): void
-    {
-        if (! wp_script_is('intl-tel-input', 'registered')) {
-            wp_register_script(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/js/intlTelInputWithUtils.min.js',
-                [],
-                null,
-                [
-                    'in_footer' => true,
-                    'strategy'   => 'defer',
-                ]
-            );
-        }
-        wp_enqueue_script('intl-tel-input');
-
-        if (! wp_style_is('intl-tel-input', 'registered')) {
-            wp_register_style(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/css/intlTelInput.min.css',
-                []
-            );
-        }
-        wp_enqueue_style('intl-tel-input');
     }
 
     /**
