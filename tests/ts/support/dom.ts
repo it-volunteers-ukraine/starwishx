@@ -9,15 +9,49 @@ import { vi } from "vite-plus/test";
 
 class FakeElement {
   readonly dataset: Record<string, string | undefined> = {};
+  focus(): void {}
 }
 
 class FakeInputElement extends FakeElement {
+  name = "";
   value = "";
   checked = false;
+  required = false;
 }
 
 class FakeTextAreaElement extends FakeElement {
+  name = "";
   value = "";
+  required = false;
+}
+
+type FakeControl = FakeInputElement | FakeTextAreaElement;
+
+/**
+ * A form holding the controls append()ed to it. querySelector(All) knows
+ * the two selectors the stores use: `[required]` and `[name="..."]`.
+ */
+class FakeFormElement extends FakeElement {
+  readonly #controls: FakeControl[] = [];
+
+  append(...controls: FakeControl[]): void {
+    this.#controls.push(...controls);
+  }
+
+  querySelectorAll(selector: string): FakeControl[] {
+    const name = /^\[name="([^"]+)"\]$/.exec(selector)?.[1];
+    return this.#controls.filter((control) =>
+      selector === "[required]" ? control.required : control.name === name,
+    );
+  }
+
+  querySelector(selector: string): FakeControl | null {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
+
+  reset(): void {
+    for (const control of this.#controls) control.value = "";
+  }
 }
 
 class FakeAnchorElement extends FakeElement {
@@ -52,6 +86,7 @@ export function installDom(): void {
     HTMLElement: FakeElement,
     HTMLInputElement: FakeInputElement,
     HTMLTextAreaElement: FakeTextAreaElement,
+    HTMLFormElement: FakeFormElement,
     HTMLAnchorElement: FakeAnchorElement,
     window: { location, history },
   })) {
