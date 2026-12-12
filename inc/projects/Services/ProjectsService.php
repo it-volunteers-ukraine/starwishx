@@ -102,22 +102,29 @@ class ProjectsService
             return [];
         }
 
-        $posts = get_posts([
-            'post_type'      => $postType,
-            'include'        => $ids,
-            'orderby'        => 'post__in',
-            'posts_per_page' => count($ids),
-            'post_status'    => 'publish',
+        // get_posts()'s defaults, kept as a WP_Query so the thumbnails can be
+        // primed from it.
+        $query = new \WP_Query([
+            'post_type'           => $postType,
+            'post__in'            => $ids,
+            'orderby'             => 'post__in',
+            'posts_per_page'      => count($ids),
+            'post_status'         => 'publish',
+            'ignore_sticky_posts' => true,
+            'no_found_rows'       => true,
+            'suppress_filters'    => true,
         ]);
 
-        if (empty($posts)) {
+        /** @var \WP_Post[] $posts */
+        $posts = $query->posts;
+        if ($posts === []) {
             return [];
         }
 
-        // Prime thumbnail cache in a single query
-        update_post_thumbnail_cache(
-            new \WP_Query(['posts' => $posts, 'update_post_meta_cache' => false])
-        );
+        // Every card's thumbnail in one query. Not new WP_Query(['posts' => ...]):
+        // 'posts' isn't a query var, so that ran a query of its own (the
+        // latest blog posts) and primed their thumbnails instead.
+        update_post_thumbnail_cache($query);
 
         $cards = [];
 

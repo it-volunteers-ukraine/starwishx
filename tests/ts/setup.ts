@@ -20,6 +20,7 @@ beforeEach(() => {
   resetDom();
   installGateway();
   fake.context = {};
+  fake.actions.clear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });

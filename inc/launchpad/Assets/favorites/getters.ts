@@ -26,11 +26,20 @@ export const favoritesPanelGetters = {
     return ids.some((favId) => Number(favId) === id);
   },
 
-  /** Hide the empty state while loading or once there are items. */
+  /**
+   * Hide the empty state while loading, while a card is still a favorite
+   * (Remove hides the others), or while more pages wait to be loaded.
+   */
   get shouldHideFavoritesEmpty(): boolean {
     const panel = this.panels.favorites;
     if (!panel) return false;
     if (panel.isLoading) return true;
-    return !!loadedPanel(this, "favorites")?.items.length;
+    const loaded = loadedPanel(this, "favorites");
+    if (!loaded) return false;
+    if (loaded.hasMore) return true;
+    const ids = favoritesStore().state.myFavoriteIds ?? [];
+    return loaded.items.some((item) =>
+      ids.some((favId) => Number(favId) === Number(item.id)),
+    );
   },
 } satisfies FavoritesGetters & ThisType<LaunchpadState>;

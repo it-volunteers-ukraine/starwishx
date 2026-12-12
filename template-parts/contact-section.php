@@ -3,8 +3,16 @@
 /**
  * Contact Section — template part
  *
- * Renders: section header (titles), contact info, form, success/error popups.
- * Reactive form powered by Interactivity API store "contact".
+ * Renders: section header (titles), contact info, the form and its success
+ * popup. Reactive form powered by Interactivity API store "contact"
+ * (inc/contact/Assets); it loads the store itself, so any page that
+ * includes this part gets a working form (ContactCore::loadAssets() runs
+ * once).
+ *
+ * Accessibility: each field's error is its description (aria-describedby),
+ * not part of its label, and aria-invalid follows it; the success is
+ * announced through a status region (the popup is only visual); Send stays
+ * focusable while sending (aria-disabled).
  *
  * Accepts $args (via get_template_part 3rd param):
  *   title_small, title_medium, title_big, subtitle
@@ -18,6 +26,8 @@ defined('ABSPATH') || exit;
 
 use Contact\Core\ContactCore;
 
+\contact()->loadAssets();
+
 /* ===========================
    Template args (headings)
    =========================== */
@@ -30,8 +40,9 @@ $args = wp_parse_args($args ?? [], [
 ]);
 $title_small  = $args['title_small'];
 $title_medium = $args['title_medium'];
-$title_big = wp_kses($args['title_big'], ['br' => []]);
+$title_big    = wp_kses($args['title_big'], ['br' => []]);
 $subtitle     = $args['subtitle'];
+
 /* ===========================
    Contact info (Theme Settings → Common Info)
    =========================== */
@@ -42,29 +53,42 @@ $avatars       = get_field('avatars', 'option');
 /* ===========================
    Form config
    =========================== */
+// Unique per instance: the section may appear twice (shortcode), ids may not.
+$uid         = wp_unique_id('contact-');
 $char_limit  = ContactCore::MESSAGE_MAX_LENGTH;
 $sprite_path = get_template_directory_uri() . '/assets/img/sprites.svg';
+$send_label  = __('Send', 'starwishx');
 
-$labels = [
-    'name'    => __('Your name', 'starwishx'),
-    'phone'   => __('Phone', 'starwishx'),
-    'email'   => __('Email', 'starwishx'),
-    'message' => __('Your message', 'starwishx'),
-];
-
-$placeholders = [
-    'name'    => __('Enter your name', 'starwishx'),
-    'phone'   => __('Enter your phone number', 'starwishx'),
-    'email'   => __('Enter your email', 'starwishx'),
-    'message' => __('Enter your message', 'starwishx'),
-];
-
-/** @var array<string, bool> $required */
-$required = [
-    'name'    => true,
-    'phone'   => false,
-    'email'   => true,
-    'message' => true,
+/**
+ * The single-line fields, in form order (the CSS lays them out by position).
+ *
+ * @var array<string, array{label: string, placeholder: string, type: string, autocomplete: string, maxlength: int, required: bool}> $fields
+ */
+$fields = [
+    'name' => [
+        'label'        => __('Your name', 'starwishx'),
+        'placeholder'  => __('Enter your name', 'starwishx'),
+        'type'         => 'text',
+        'autocomplete' => 'name',
+        'maxlength'    => ContactCore::NAME_MAX_LENGTH,
+        'required'     => true,
+    ],
+    'phone' => [
+        'label'        => __('Phone', 'starwishx'),
+        'placeholder'  => __('Enter your phone number', 'starwishx'),
+        'type'         => 'tel',
+        'autocomplete' => 'tel',
+        'maxlength'    => ContactCore::PHONE_MAX_LENGTH,
+        'required'     => false,
+    ],
+    'email' => [
+        'label'        => __('Email', 'starwishx'),
+        'placeholder'  => __('Enter your email', 'starwishx'),
+        'type'         => 'email',
+        'autocomplete' => 'email',
+        'maxlength'    => ContactCore::EMAIL_MAX_LENGTH,
+        'required'     => true,
+    ],
 ];
 
 /* Privacy policy link: Settings → Privacy, captioned with the page title */
@@ -72,8 +96,9 @@ $privacy_url = get_privacy_policy_url();
 
 $policy_html = $privacy_url
     ? sprintf(
-        /* translators: %s: privacy policy link, captioned with the page title */
-        __('By clicking the “Submit” button, you automatically agree to the %s.', 'starwishx'),
+        /* translators: 1: the Send button's label, 2: privacy policy link, captioned with the page title */
+        __('By clicking the “%1$s” button, you automatically agree to the %2$s.', 'starwishx'),
+        esc_html($send_label),
         sprintf(
             '<a href="%s" target="_blank" rel="noopener">%s</a>',
             esc_url($privacy_url),
@@ -81,21 +106,37 @@ $policy_html = $privacy_url
         )
     )
     : '';
+
 /* ===========================
-   Helper: render label
+   Helpers: label, error
    =========================== */
-$render_label = static function (string $text, bool $is_required): string {
-    $html = '<span class="label-text">' . esc_html($text) . '</span>';
-    if ($is_required) {
-        $html .= '<span class="label-required">*</span>';
-    }
-    return $html;
+// The asterisk is for the eye: `required` already tells assistive tech.
+$render_label = static function (string $id, string $text, bool $is_required): string {
+    return sprintf(
+        '<label class="label-wrapper" for="%s"><span class="label-text">%s</span>%s</label>',
+        esc_attr($id),
+        esc_html($text),
+        $is_required ? '<span class="label-required" aria-hidden="true">*</span>' : ''
+    );
+};
+
+// The field's description (aria-describedby): empty, and hidden, while it's valid.
+$render_error = static function (string $id, string $field) use ($sprite_path): string {
+    return sprintf(
+        '<span class="contact-error" id="%1$s" hidden data-wp-bind--hidden="!state.errors.%2$s">'
+            . '<svg class="icon" aria-hidden="true"><use href="%3$s#icon-error"></use></svg>'
+            . '<span data-wp-text="state.errors.%2$s"></span>'
+            . '</span>',
+        esc_attr($id),
+        esc_attr($field),
+        esc_url($sprite_path)
+    );
 };
 ?>
 
 <section class="contact-section"
     data-wp-interactive="contact"
-    <?= $title_medium ? 'aria-labelledby="contact-heading"' : '' ?>>
+    <?= $title_medium ? 'aria-labelledby="' . esc_attr("{$uid}-heading") . '"' : '' ?>>
 
     <div class="container contact-container">
 
@@ -109,31 +150,33 @@ $render_label = static function (string $text, bool $is_required): string {
                     <?php endif; ?>
 
                     <?php if ($title_medium): ?>
-                        <h2 id="contact-heading" class="contact-title-medium"><?= esc_html($title_medium) ?></h2>
+                        <h2 id="<?= esc_attr("{$uid}-heading") ?>" class="contact-title-medium"><?= esc_html($title_medium) ?></h2>
                     <?php endif; ?>
 
                     <?php if ($subtitle): ?>
-                        <div class="contact-subtitle"><?= esc_html($subtitle) ?></div>
+                        <p class="contact-subtitle"><?= esc_html($subtitle) ?></p>
                     <?php endif; ?>
                 </header>
             <?php endif; ?>
 
             <div class="contact-list">
                 <?php if ($title_big): ?>
-                    <div class="contact-title-big"><?= wp_kses_post($title_big) ?></div>
+                    <p class="contact-title-big"><?= $title_big // kses'd above: text and <br> only ?></p>
                 <?php endif; ?>
 
-                <div class="contact-group">
-                    <?php foreach ($contact_links as $link): ?>
-                        <div class="contact-item">
-                            <?= sw_svg($link['icon'], 24, null, 'icon') ?>
-                            <span class="contact-label"><?= esc_html($link['label']) ?></span>
-                            <a href="<?= esc_url($link['url']) ?>" <?= $link['external'] ? ' target="_blank" rel="noopener"' : '' ?> class="contact-value">
-                                <?= esc_html($link['text']) ?>
-                            </a>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php if ($contact_links): ?>
+                    <address class="contact-address">
+                        <ul class="contact-group">
+                            <?php foreach ($contact_links as $link): ?>
+                                <li class="contact-item">
+                                    <?= sw_svg($link['icon'], 24, null, 'icon') // kses-escaped, aria-hidden ?>
+                                    <span class="contact-label"><?= esc_html($link['label']) ?></span>
+                                    <a href="<?= esc_url($link['url']) ?>" class="contact-value"<?= $link['external'] ? ' target="_blank" rel="noopener"' : '' ?>><?= esc_html($link['text']) ?></a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </address>
+                <?php endif; ?>
 
                 <?php if (! empty($avatars) && is_array($avatars)): ?>
                     <div class="contact-avatars">
@@ -142,9 +185,10 @@ $render_label = static function (string $text, bool $is_required): string {
                             if (! $img_id) {
                                 continue;
                             }
+                            // Decorative (alt=""): the faces add nothing to the links beside them.
                         ?>
                             <div class="contact-avatar-item">
-                                <?= wp_get_attachment_image($img_id, [48, 48], false, ['alt' => 'avatar']) ?>
+                                <?= wp_get_attachment_image($img_id, [48, 48], false, ['alt' => '']) ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -155,103 +199,55 @@ $render_label = static function (string $text, bool $is_required): string {
         <!-- RIGHT COLUMN: form -->
         <form class="contact-form" data-wp-on--submit="actions.submit" novalidate>
 
-            <!-- Name -->
-            <label class="contact-form-field">
-                <span class="label-wrapper">
-                    <?= $render_label($labels['name'], $required['name']) ?>
-                </span>
-                <input type="text"
-                    name="name"
-                    <?= $required['name'] ? 'required' : '' ?>
-                    placeholder="<?= esc_attr($placeholders['name']) ?>"
-                    data-wp-on--input="actions.updateField"
-                    data-wp-bind--value="state.fields.name"
-                    data-wp-class--input-error="state.errors.name">
-                <span class="contact-error" hidden
-                    data-wp-bind--hidden="!state.errors.name">
-                    <svg class="icon" aria-hidden="true">
-                        <use href="<?= esc_url($sprite_path) ?>#icon-error"></use>
-                    </svg>
-                    <span data-wp-text="state.errors.name"></span>
-                </span>
-            </label>
-
-            <!-- Phone -->
-            <label class="contact-form-field">
-                <span class="label-wrapper">
-                    <?= $render_label($labels['phone'], $required['phone']) ?>
-                </span>
-                <input type="tel"
-                    name="phone"
-                    class="contact-phone-input"
-                    <?= $required['phone'] ? 'required' : '' ?>
-                    placeholder="<?= esc_attr($placeholders['phone']) ?>"
-                    data-wp-init="callbacks.initPhone"
-                    data-wp-on--input="actions.updateField"
-                    data-wp-bind--value="state.fields.phone"
-                    data-wp-class--input-error="state.errors.phone">
-                <span class="contact-error" hidden
-                    data-wp-bind--hidden="!state.errors.phone">
-                    <svg class="icon" aria-hidden="true">
-                        <use href="<?= esc_url($sprite_path) ?>#icon-error"></use>
-                    </svg>
-                    <span data-wp-text="state.errors.phone"></span>
-                </span>
-            </label>
-
-            <!-- Email -->
-            <label class="contact-form-field">
-                <span class="label-wrapper">
-                    <?= $render_label($labels['email'], $required['email']) ?>
-                </span>
-                <input type="email"
-                    name="email"
-                    <?= $required['email'] ? 'required' : '' ?>
-                    placeholder="<?= esc_attr($placeholders['email']) ?>"
-                    data-wp-on--input="actions.updateField"
-                    data-wp-bind--value="state.fields.email"
-                    data-wp-class--input-error="state.errors.email">
-                <span class="contact-error" hidden
-                    data-wp-bind--hidden="!state.errors.email">
-                    <svg class="icon" aria-hidden="true">
-                        <use href="<?= esc_url($sprite_path) ?>#icon-error"></use>
-                    </svg>
-                    <span data-wp-text="state.errors.email"></span>
-                </span>
-            </label>
+            <?php foreach ($fields as $key => $field):
+                $id = "{$uid}-{$key}";
+            ?>
+                <div class="contact-form-field">
+                    <?= $render_label($id, $field['label'], $field['required']) ?>
+                    <input type="<?= esc_attr($field['type']) ?>"
+                        id="<?= esc_attr($id) ?>"
+                        name="<?= esc_attr($key) ?>"
+                        <?= $key === 'phone' ? 'class="contact-phone-input" data-wp-init="callbacks.initPhone"' : '' ?>
+                        autocomplete="<?= esc_attr($field['autocomplete']) ?>"
+                        maxlength="<?= esc_attr((string) $field['maxlength']) ?>"
+                        <?= $field['required'] ? 'required' : '' ?>
+                        placeholder="<?= esc_attr($field['placeholder']) ?>"
+                        aria-describedby="<?= esc_attr("{$id}-error") ?>"
+                        data-wp-on--input="actions.updateField"
+                        data-wp-bind--value="state.fields.<?= esc_attr($key) ?>"
+                        data-wp-bind--aria-invalid="state.invalid.<?= esc_attr($key) ?>"
+                        data-wp-class--input-error="state.errors.<?= esc_attr($key) ?>">
+                    <?= $render_error("{$id}-error", $key) ?>
+                </div>
+            <?php endforeach; ?>
 
             <!-- Message -->
-            <label class="contact-form-textarea">
-                <span class="label-wrapper">
-                    <?= $render_label($labels['message'], $required['message']) ?>
-                </span>
+            <div class="contact-form-textarea">
+                <?= $render_label("{$uid}-message", __('Your message', 'starwishx'), true) ?>
                 <span class="textarea-wrapper">
                     <textarea name="message"
+                        id="<?= esc_attr("{$uid}-message") ?>"
                         maxlength="<?= esc_attr((string) $char_limit) ?>"
-                        <?= $required['message'] ? 'required' : '' ?>
-                        placeholder="<?= esc_attr($placeholders['message']) ?>"
+                        required
+                        placeholder="<?= esc_attr__('Enter your message', 'starwishx') ?>"
+                        aria-describedby="<?= esc_attr("{$uid}-message-error") ?>"
                         data-wp-on--input="actions.updateField"
                         data-wp-bind--value="state.fields.message"
+                        data-wp-bind--aria-invalid="state.invalid.message"
                         data-wp-class--input-error="state.errors.message"></textarea>
                     <span class="contact-counter"
                         data-wp-text="state.counterText">0/<?= esc_html((string) $char_limit) ?></span>
                 </span>
-                <span class="contact-error" hidden
-                    data-wp-bind--hidden="!state.errors.message">
-                    <svg class="icon" aria-hidden="true">
-                        <use href="<?= esc_url($sprite_path) ?>#icon-error"></use>
-                    </svg>
-                    <span data-wp-text="state.errors.message"></span>
-                </span>
-            </label>
+                <?= $render_error("{$uid}-message-error", 'message') ?>
+            </div>
 
             <!-- Privacy -->
             <?php if ($policy_html): ?>
-                <div class="contact-privacy">
+                <p class="contact-privacy">
                     <?= wp_kses($policy_html, [
                         'a' => ['href' => true, 'target' => true, 'rel' => true],
                     ]) ?>
-                </div>
+                </p>
             <?php endif; ?>
 
             <!-- Honeypot -->
@@ -269,12 +265,12 @@ $render_label = static function (string $text, bool $is_required): string {
                 <span data-wp-text="state.serverError"></span>
             </div>
 
-            <!-- Submit -->
+            <!-- Submit: aria-disabled, not disabled, so focus stays on it while sending -->
             <button type="submit"
                 class="contact-submit"
-                data-wp-bind--disabled="state.isSubmitting">
+                data-wp-bind--aria-disabled="state.isSubmitting">
                 <span data-wp-bind--hidden="state.isSubmitting">
-                    <?= esc_html__('Send', 'starwishx') ?>
+                    <?= esc_html($send_label) ?>
                 </span>
                 <span hidden data-wp-bind--hidden="!state.isSubmitting">
                     <?= esc_html__('Sending...', 'starwishx') ?>
@@ -284,12 +280,13 @@ $render_label = static function (string $text, bool $is_required): string {
 
     </div>
 
-    <!-- POPUP: Success -->
+    <!-- Announces the success: the popup below isn't focused, so it isn't read -->
+    <p class="screen-reader-text" role="status" data-wp-text="state.statusText"></p>
+
+    <!-- POPUP: Success (visual; dismissed by a click or after 3 s) -->
     <div class="contact-popup contact-popup-success"
         data-wp-class--is-visible="state.showSuccess"
-        data-wp-on--click="actions.dismissPopup"
-        role="dialog"
-        aria-label="<?= esc_attr__('Success', 'starwishx') ?>">
+        data-wp-on--click="actions.dismissPopup">
         <div class="contact-popup-inner">
             <svg class="contact-popup-icon" aria-hidden="true">
                 <use href="<?= esc_url($sprite_path) ?>#icon-success"></use>

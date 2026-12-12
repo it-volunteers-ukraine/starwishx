@@ -1,15 +1,15 @@
 /**
  * Projects Store — Tab Getters
  *
- * Computed properties for tab visibility and counts.
- * 'this' refers to the state proxy.
+ * Computed properties for the tabs and their cards.
+ * 'this' refers to the state proxy (ThisType below).
  *
- * File: inc/projects/Assets/tabs/getters.js
+ * File: inc/projects/Assets/tabs/getters.ts
  */
-
 import { getContext } from "@wordpress/interactivity";
+import type { CardContext, ProjectsGetters, ProjectsState } from "../types.ts";
 
-export const tabGetters = {
+export const tabGetters: ProjectsGetters & ThisType<ProjectsState> = {
   get isAboutActive() {
     return this.activeTab === "about";
   },
@@ -22,20 +22,12 @@ export const tabGetters = {
     return this.activeTab === "ngos";
   },
 
-  get hasOpportunities() {
-    return Array.isArray(this.opportunities) && this.opportunities.length > 0;
-  },
-
-  get hasNgos() {
-    return Array.isArray(this.ngos) && this.ngos.length > 0;
-  },
-
   get opportunitiesCount() {
-    return this.counts?.opportunities ?? 0;
+    return this.counts.opportunities;
   },
 
   get ngosCount() {
-    return this.counts?.ngos ?? 0;
+    return this.counts.ngos;
   },
 
   /**
@@ -47,9 +39,8 @@ export const tabGetters = {
    * within the data-wp-each loop.
    */
   get isFavorited() {
-    const ctx = getContext();
-    const item = ctx?.item;
-    if (!item || !item.id) return false;
+    const { item } = getContext<Partial<CardContext>>();
+    if (!item?.id) return false;
     return !!item.isFavorite;
   },
 };

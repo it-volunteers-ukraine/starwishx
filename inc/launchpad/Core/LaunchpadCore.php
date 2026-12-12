@@ -21,6 +21,7 @@ use Launchpad\Services\ProfileService;
 use Launchpad\Services\StatsService;
 use Launchpad\Services\SecurityService;
 use Launchpad\Services\MediaService;
+use Shared\Build\PhoneInputAssets;
 use Shared\Policy\MessengerPolicy;
 use Shared\Policy\PasswordPolicy;
 use Shared\Policy\UsernamePolicy;
@@ -213,22 +214,8 @@ final class LaunchpadCore
         // Main Dashboard App
         if (is_page('launchpad') && is_user_logged_in()) {
 
-            // intlTelInput CDN — phone field widget (CSS + all-in-one JS with utils)
-            wp_enqueue_style(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/css/intlTelInput.min.css',
-                []
-            );
-            wp_enqueue_script(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/js/intlTelInputWithUtils.min.js',
-                [],
-                null,
-                [
-                    'in_footer' => true,
-                    'strategy'   => 'defer',
-                ]
-            );
+            // The profile's phone field widget.
+            PhoneInputAssets::enqueue();
 
             $asset = AssetFile::read('assets/js/launchpad-store.module.js', ['@wordpress/interactivity']);
 

@@ -22,18 +22,21 @@ use Shared\Policy\TelegramConfigPolicy;
 use Shared\Telegram\TelegramClient;
 use WP_Error;
 
-final class TelegramChannel implements ChannelInterface
+final readonly class TelegramChannel implements ChannelInterface
 {
+    #[\Override]
     public function getId(): string
     {
         return 'telegram';
     }
 
+    #[\Override]
     public function isEnabled(): bool
     {
-        return (bool) get_field('use_telegram_channel', 'option');
+        return (bool) sw_get_field('use_telegram_channel', 'option');
     }
 
+    #[\Override]
     public function isConfigured(): bool
     {
         return ! is_wp_error(
@@ -41,25 +44,22 @@ final class TelegramChannel implements ChannelInterface
         );
     }
 
-    public function send(ContactMessage $message): bool|WP_Error
+    #[\Override]
+    #[\NoDiscard]
+    public function send(ContactMessage $message): true|WP_Error
     {
-        $client = new TelegramClient(
-            $this->readToken(),
-            $this->readChatId(),
-            'Contact'
-        );
-
-        return $client->sendHtml($this->composeText($message));
+        return new TelegramClient($this->readToken(), $this->readChatId(), 'Contact')
+            ->sendHtml($this->composeText($message));
     }
 
     private function readToken(): string
     {
-        return (string) (get_field('tg_bot_token', 'option') ?: '');
+        return (string) (sw_get_field('tg_bot_token', 'option') ?? '');
     }
 
     private function readChatId(): string
     {
-        return (string) (get_field('tg_chat_id', 'option') ?: '');
+        return (string) (sw_get_field('tg_chat_id', 'option') ?? '');
     }
 
     /**

@@ -28,12 +28,11 @@ class ListingService
     public function __construct(
         QueryBuilder $queryBuilder,
         TermCountingService $termCounter,
-        ?FavoritesService $favoritesService = null
+        FavoritesService $favoritesService
     ) {
         $this->queryBuilder     = $queryBuilder;
         $this->termCounter      = $termCounter;
-        // TODO: wire FavoritesService explicitly in ListingCore
-        $this->favoritesService = $favoritesService ?? new FavoritesService();
+        $this->favoritesService = $favoritesService;
     }
 
     /**
@@ -111,14 +110,12 @@ class ListingService
         }
 
         // --- Favorites (current user only) ----------------------------------
-        // The user's ids in one query, not one isFavorite() query per card.
+        // The user's ids in one query, not one isFavorite() query per card -
+        // the same read FavoritesCore hydrates the favorites store with.
         // Page loads only: the client overwrites isFavorite on REST results.
         $userId      = get_current_user_id();
         $favoriteIds = $userId > 0 && !wp_is_serving_rest_request()
-            ? array_fill_keys(
-                $this->favoritesService->getRepository()->getFavoriteIds($userId, 'post', 9999, 0),
-                true
-            )
+            ? array_fill_keys($this->favoritesService->getRepository()->getFavoriteIds($userId), true)
             : [];
 
         return [

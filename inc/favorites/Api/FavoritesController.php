@@ -1,76 +1,76 @@
 <?php
-// File: inc/favorites/Api/FavoritesController.php
+
+/**
+ * favorites/v1: the user's favorites (GET), and adding (POST) and removing
+ * (DELETE) one. Logged-in users with the wp_rest nonce only.
+ *
+ * No "toggle": the request says what the page shows the user doing, so a
+ * page open since before a change in another tab can't undo it unseen.
+ * Both writes are idempotent.
+ *
+ * GET pages by offset, not page number: the Launchpad panel asks for what
+ * comes after the cards it still shows, so the ones removed meanwhile
+ * don't make it skip favorites (inc/launchpad/Assets/favorites/actions.ts).
+ *
+ * File: inc/favorites/Api/FavoritesController.php
+ */
 
 declare(strict_types=1);
 
 namespace Favorites\Api;
 
+use Closure;
 use Favorites\Services\FavoritesService;
 use Shared\Core\AbstractApiController;
-use Shared\Policy\RateLimitPolicy;
 use Shared\Validation\RestArg;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class FavoritesController extends AbstractApiController
+final class FavoritesController extends AbstractApiController
 {
+    #[\Override]
     protected $namespace = 'favorites/v1';
 
-    private const PER_PAGE_MAX = 50;
-    private const PER_PAGE_DEFAULT = 4;
+    private const int PER_PAGE_MAX     = 50;
+    private const int PER_PAGE_DEFAULT = 4;
 
-    // Shared per-user bucket across add/remove/toggle — a single angry user
-    // can page-thrash favorites UI buttons faster than a human would, but
-    // 256/hour still covers any realistic browsing session.
-    private const WRITE_RATE_LIMIT_MAX    = 256;
-    private const WRITE_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    /** Offsets beyond this are refused: far more favorites than anyone has. */
+    private const int OFFSET_MAX = 500_000;
 
-    private FavoritesService $service;
+    // One per-user bucket across add and remove, so alternating them
+    // doesn't double the budget; 256 an hour covers any real browsing.
+    private const int WRITE_RATE_LIMIT_MAX    = 256;
+    private const int WRITE_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
-    public function __construct(FavoritesService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(private readonly FavoritesService $service) {}
 
+    #[\Override]
     public function registerRoutes(): void
     {
         $idArg = [
-            'validate_callback' => RestArg::intRange(
-                1,
-                PHP_INT_MAX,
-                __('Post ID', 'starwishx')
-            ),
+            'type'              => 'integer',
+            'validate_callback' => RestArg::intRange(1, PHP_INT_MAX, __('Post ID', 'starwishx')),
         ];
 
-        // GET List
         register_rest_route($this->namespace, '/favorites', [
             'methods'             => 'GET',
             'callback'            => [$this, 'getFavorites'],
             'permission_callback' => [$this, 'checkLoggedInWithNonce'],
             'args'                => [
-                'page'     => [
+                'offset'   => [
                     'type'              => 'integer',
-                    'default'           => 1,
-                    'validate_callback' => RestArg::intRange(
-                        1,
-                        PHP_INT_MAX,
-                        __('Page', 'starwishx')
-                    ),
+                    'default'           => 0,
+                    'validate_callback' => RestArg::intRange(0, self::OFFSET_MAX, __('Offset', 'starwishx')),
                 ],
                 'per_page' => [
                     'type'              => 'integer',
                     'default'           => self::PER_PAGE_DEFAULT,
-                    'validate_callback' => RestArg::intRange(
-                        1,
-                        self::PER_PAGE_MAX,
-                        __('Per page', 'starwishx')
-                    ),
+                    'validate_callback' => RestArg::intRange(1, self::PER_PAGE_MAX, __('Per page', 'starwishx')),
                 ],
             ],
         ]);
 
-        // POST (Add) / DELETE (Remove)
         register_rest_route($this->namespace, '/favorites/(?P<id>\d+)', [
             [
                 'methods'             => 'POST',
@@ -85,167 +85,66 @@ class FavoritesController extends AbstractApiController
                 'args'                => ['id' => $idArg],
             ],
         ]);
-
-        register_rest_route($this->namespace, '/favorites/toggle/(?P<id>\d+)', [
-            'methods'             => 'POST',
-            'callback'            => [$this, 'toggleFavorite'],
-            'permission_callback' => [$this, 'checkLoggedInWithNonce'],
-            'args'                => ['id' => $idArg],
-        ]);
     }
 
     public function getFavorites(WP_REST_Request $request): WP_REST_Response
     {
-        $page = (int) $request->get_param('page');
-        $perPage = (int) $request->get_param('per_page');
         $userId = get_current_user_id();
 
-        $items = $this->service->getUserFavorites(
-            $userId,
-            $perPage,
-            ($page - 1) * $perPage
-        );
-
-        $total = $this->service->countUserFavorites($userId);
-
         return $this->success([
-            'items'       => $items,
-            'total'       => $total,
-            'page'        => $page,
-            'total_pages' => (int) ceil($total / $perPage),
+            'items' => $this->service->getUserFavorites(
+                $userId,
+                (int) $request->get_param('per_page'),
+                (int) $request->get_param('offset')
+            ),
+            'total' => $this->service->countUserFavorites($userId),
         ]);
     }
 
     public function addFavorite(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $userId = get_current_user_id();
-
-        $rateLimited = $this->applyWriteRateLimit($userId);
-        if ($rateLimited !== null) {
-            return $rateLimited;
-        }
-
-        $postId = (int) $request->get_param('id');
-        $postCheck = $this->ensureFavoritablePost($postId);
-        if ($postCheck !== null) {
-            return $postCheck;
-        }
-
-        $this->service->addFavorite($userId, $postId);
-
-        return $this->success([
-            'success'    => true,
-            'isFavorite' => true,
-        ]);
+        return $this->write($request, fn(int $userId, int $postId): true|WP_Error
+            => $this->service->addFavorite($userId, $postId));
     }
 
+    /** No check on the post: a favorite whose post went private or into the trash can still go. */
     public function removeFavorite(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $userId = get_current_user_id();
-
-        $rateLimited = $this->applyWriteRateLimit($userId);
-        if ($rateLimited !== null) {
-            return $rateLimited;
-        }
-
-        $postId = (int) $request->get_param('id');
-        $postCheck = $this->ensureFavoritablePost($postId);
-        if ($postCheck !== null) {
-            return $postCheck;
-        }
-
-        $this->service->removeFavorite($userId, $postId);
-
-        return $this->success([
-            'success'    => true,
-            'isFavorite' => false,
-        ]);
-    }
-
-    public function toggleFavorite(WP_REST_Request $request): WP_REST_Response|WP_Error
-    {
-        $userId = get_current_user_id();
-
-        $rateLimited = $this->applyWriteRateLimit($userId);
-        if ($rateLimited !== null) {
-            return $rateLimited;
-        }
-
-        $postId = (int) $request->get_param('id');
-        $postCheck = $this->ensureFavoritablePost($postId);
-        if ($postCheck !== null) {
-            return $postCheck;
-        }
-
-        $result = $this->service->toggleFavorite($userId, $postId);
-
-        return $this->success([
-            'success'    => true,
-            'isFavorite' => (bool) ($result['isFavorite'] ?? false),
-        ]);
+        return $this->write($request, function (int $userId, int $postId): bool|WP_Error {
+            $removed = $this->service->removeFavorite($userId, $postId);
+            return is_wp_error($removed) ? $removed : false;
+        });
     }
 
     /**
-     * Guard: post must exist and be published before a user can favorite it.
+     * The two writes: rate limit, then the change, answering whether the
+     * post is a favorite now or the error with its status.
      *
-     * Mirrors the pre-existing check in toggleFavorite and extends it to
-     * add/remove so all three write paths share the same contract — no way
-     * to favorite a draft/trash/private post by hitting POST directly.
-     *
-     * Returns null when the post is favoritable, or a localized WP_Error
-     * otherwise. Callers short-circuit on non-null return.
+     * @param Closure(int, int): (bool|WP_Error) $change Gets the user and post ids, returns the new state.
      */
-    private function ensureFavoritablePost(int $postId): ?WP_Error
+    private function write(WP_REST_Request $request, Closure $change): WP_REST_Response|WP_Error
     {
-        $post = get_post($postId);
-        if (!$post) {
-            return $this->error(
-                __('Post not found.', 'starwishx'),
-                404,
-                'not_found'
-            );
-        }
+        $userId = get_current_user_id();
 
-        if ($post->post_status !== 'publish') {
-            return $this->error(
-                __('Favorites are only allowed on published posts.', 'starwishx'),
-                403,
-                'forbidden'
-            );
-        }
-
-        return null;
-    }
-
-    /**
-     * Per-user rate limit — single shared bucket for all favorites writes.
-     *
-     * Toggle/add/remove share one counter so an attacker can't triple their
-     * effective budget by rotating across endpoints. `mapServiceError()`
-     * translates the policy's `rate_limited` code into 429.
-     */
-    private function applyWriteRateLimit(int $userId): ?WP_Error
-    {
-        $key = RateLimitPolicy::key('favorites_write', (string) $userId);
-
-        $message = sprintf(
-            /* translators: 1: human-readable wait duration */
-            __('Too many favorites changes. Please wait %1$s before trying again.', 'starwishx'),
-            human_time_diff(time(), time() + self::WRITE_RATE_LIMIT_WINDOW)
-        );
-
-        $check = RateLimitPolicy::check(
-            $key,
+        $rateLimited = $this->rateLimit(
+            'favorites_write',
+            $userId,
             self::WRITE_RATE_LIMIT_MAX,
             self::WRITE_RATE_LIMIT_WINDOW,
-            $message
+            __('Favorites changes', 'starwishx')
         );
-        if (is_wp_error($check)) {
-            return $this->mapServiceError($check);
+        if ($rateLimited !== null) {
+            return $rateLimited;
         }
 
-        RateLimitPolicy::hit($key, self::WRITE_RATE_LIMIT_WINDOW);
+        $isFavorite = $change($userId, (int) $request->get_param('id'));
+        if (is_wp_error($isFavorite)) {
+            return $this->mapServiceError($isFavorite, ['forbidden' => 403, 'db_error' => 500]);
+        }
 
-        return null;
+        return $this->success([
+            'success'    => true,
+            'isFavorite' => $isFavorite,
+        ]);
     }
 }

@@ -37,10 +37,8 @@ final class TelegramClient
      *
      * Error data carries 'httpStatus' on API failures so callers that
      * classify retryable vs permanent (5xx vs 4xx) can read it.
-     *
-     * @return true|WP_Error
      */
-    public function sendHtml(string $html): bool|WP_Error
+    public function sendHtml(string $html): true|WP_Error
     {
         $response = wp_remote_post(
             self::API_BASE . $this->token . '/sendMessage',

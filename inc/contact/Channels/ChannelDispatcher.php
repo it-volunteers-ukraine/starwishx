@@ -20,27 +20,25 @@ use Contact\Core\ContactCore;
 use Contact\Dto\ContactMessage;
 use Shared\Log\Logger;
 
-final class ChannelDispatcher
+final readonly class ChannelDispatcher
 {
-    /** @var ChannelInterface[] */
-    private array $channels;
-
     /**
-     * @param ChannelInterface[]|null $channels Override the default channel set (tests).
+     * @param list<ChannelInterface> $channels The channels to try, in order
+     *                                         (tests pass their own).
      */
-    public function __construct(?array $channels = null)
-    {
-        $this->channels = $channels ?? [
-            new EmailChannel(),
-            new TelegramChannel(),
-        ];
-    }
+    public function __construct(
+        private array $channels = [new EmailChannel(), new TelegramChannel()],
+    ) {}
 
     /**
      * Send the message across all enabled+configured channels.
      *
-     * @return array{attempted:int, succeeded:int, failures:string[]}
+     * #[NoDiscard]: the caller must tell the visitor whether anything was
+     * delivered.
+     *
+     * @return array{attempted: int, succeeded: int, failures: list<string>}
      */
+    #[\NoDiscard]
     public function dispatch(ContactMessage $message): array
     {
         $attempted   = 0;
@@ -71,9 +69,7 @@ final class ChannelDispatcher
 
             $attempted++;
 
-            $result = $channel->send($message);
-
-            if ($result === true) {
+            if ($channel->send($message) === true) {
                 $succeeded++;
                 if (ContactCore::LOG_SUCCESSFUL_DELIVERY) {
                     Logger::debug('Contact', 'Channel delivered', [

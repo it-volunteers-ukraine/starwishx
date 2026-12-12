@@ -3,7 +3,7 @@
 /**
  * Contact module — Core Singleton
  * Orchestrates: REST endpoint, Interactivity API assets & state, shortcode.
- * 
+ *
  * Version: 0.7.5
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
@@ -16,14 +16,18 @@ declare(strict_types=1);
 
 namespace Contact\Core;
 
+use Contact\Api\ContactController;
 use Shared\Build\AssetFile;
+use Shared\Build\PhoneInputAssets;
+use Shared\Policy\TelegramConfigPolicy;
 
 final class ContactCore
 {
-    public const NAME_MAX_LENGTH    = 100;
-    public const EMAIL_MAX_LENGTH   = 254; // RFC 5321 total-length cap
-    public const PHONE_MAX_LENGTH   = 30;  // E.164 + separators/formatting slack
-    public const MESSAGE_MAX_LENGTH = 500;
+    // Field caps: the inputs' maxlength, and where the controller cuts.
+    public const int NAME_MAX_LENGTH    = 100;
+    public const int EMAIL_MAX_LENGTH   = 254; // RFC 5321 total-length cap
+    public const int PHONE_MAX_LENGTH   = 30;  // E.164 + separators/formatting slack
+    public const int MESSAGE_MAX_LENGTH = 500;
 
     /**
      * When true, successful per-channel deliveries are recorded at debug level.
@@ -31,26 +35,20 @@ final class ContactCore
      * The Logger also gates debug output behind WP_DEBUG, so this is the
      * narrower of the two switches.
      */
-    public const LOG_SUCCESSFUL_DELIVERY = true;
+    public const bool LOG_SUCCESSFUL_DELIVERY = true;
+
+    /** The page templates that render the contact section (template-parts/contact-section.php). */
+    private const array FORM_TEMPLATES = ['front-page.php', 'templates/page-contact.php'];
 
     private static ?self $instance = null;
     private bool $assetsLoaded     = false;
 
     public static function instance(): self
     {
-        if (! self::$instance) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
+        return self::$instance ??= new self();
     }
 
     private function __construct()
-    {
-        $this->bootstrap();
-    }
-
-    private function bootstrap(): void
     {
         add_action('rest_api_init', [$this, 'registerRestRoutes']);
         add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
@@ -67,20 +65,20 @@ final class ContactCore
     private function registerAcfValidators(): void
     {
         // tg_bot_token — group_6a0199cd6b786 field_6a0199cd43e7d
-        add_filter('acf/validate_value/key=field_6a0199cd43e7d', static function ($valid, $value) {
+        add_filter('acf/validate_value/key=field_6a0199cd43e7d', static function (mixed $valid, mixed $value): mixed {
             if ($valid !== true || $value === '' || $value === null) {
                 return $valid;
             }
-            $result = \Shared\Policy\TelegramConfigPolicy::validateToken((string) $value);
+            $result = TelegramConfigPolicy::validateToken((string) $value);
             return is_wp_error($result) ? $result->get_error_message() : true;
         }, 10, 2);
 
         // tg_chat_id — group_6a0199cd6b786 field_6a019c0ea55c1
-        add_filter('acf/validate_value/key=field_6a019c0ea55c1', static function ($valid, $value) {
+        add_filter('acf/validate_value/key=field_6a019c0ea55c1', static function (mixed $valid, mixed $value): mixed {
             if ($valid !== true || $value === '' || $value === null) {
                 return $valid;
             }
-            $result = \Shared\Policy\TelegramConfigPolicy::validateChatId((string) $value);
+            $result = TelegramConfigPolicy::validateChatId((string) $value);
             return is_wp_error($result) ? $result->get_error_message() : true;
         }, 10, 2);
     }
@@ -91,7 +89,7 @@ final class ContactCore
 
     public function registerRestRoutes(): void
     {
-        (new \Contact\Api\ContactController())->registerRoutes();
+        new ContactController()->registerRoutes();
     }
 
     /* ---------------------------------------------------------------
@@ -99,29 +97,20 @@ final class ContactCore
        --------------------------------------------------------------- */
 
     /**
-     * Enqueue on matching page templates (hook: wp_enqueue_scripts).
+     * Enqueue in <head> on the templates that show the form (hook:
+     * wp_enqueue_scripts). Anywhere else the section loads them itself, late
+     * (template-parts/contact-section.php), as the shortcode does.
      */
     public function enqueueAssets(): void
     {
-        if (! $this->needsContactAssets()) {
-            return;
+        if (is_front_page() || is_page_template(self::FORM_TEMPLATES)) {
+            $this->loadAssets();
         }
-
-        $this->loadAssets();
-    }
-
-    /**
-     * Determine whether the current request needs contact form assets.
-     */
-    private function needsContactAssets(): bool
-    {
-        return is_page_template('front-page.php')
-            || is_page_template('page-contact.php');
     }
 
     /**
      * Register & enqueue intlTelInput + Interactivity module + state.
-     * Idempotent — safe to call more than once (shortcode path).
+     * Idempotent — safe to call more than once (template part, shortcode).
      */
     public function loadAssets(): void
     {
@@ -131,63 +120,32 @@ final class ContactCore
 
         $this->assetsLoaded = true;
 
-        $this->enqueuePhoneAssets();
+        PhoneInputAssets::enqueue();
 
-        if (function_exists('wp_register_script_module')) {
-            $asset = AssetFile::read('assets/js/contact-store.module.js', ['@wordpress/interactivity']);
-            wp_register_script_module(
-                '@starwishx/contact',
-                $asset['url'],
-                $asset['dependencies'],
-                $asset['version']
-            );
-            wp_enqueue_script_module('@starwishx/contact');
-        }
+        $asset = AssetFile::read('assets/js/contact-store.module.js', ['@wordpress/interactivity']);
+        wp_register_script_module(
+            '@starwishx/contact',
+            $asset['url'],
+            $asset['dependencies'],
+            $asset['version']
+        );
+        wp_enqueue_script_module('@starwishx/contact');
 
         $this->hydrateState();
     }
 
     /**
-     * intlTelInput v26 — CDN handles shared with other modules (WP deduplicates).
-     */
-    private function enqueuePhoneAssets(): void
-    {
-        if (! wp_script_is('intl-tel-input', 'registered')) {
-            wp_register_script(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/js/intlTelInputWithUtils.min.js',
-                [],
-                null,
-                [
-                    'in_footer' => true,
-                    'strategy'   => 'defer',
-                ]
-            );
-        }
-        wp_enqueue_script('intl-tel-input');
-
-        if (! wp_style_is('intl-tel-input', 'registered')) {
-            wp_register_style(
-                'intl-tel-input',
-                'https://cdn.jsdelivr.net/npm/intl-tel-input@latest/build/css/intlTelInput.min.css',
-                []
-            );
-        }
-        wp_enqueue_style('intl-tel-input');
-    }
-
-    /**
-     * Hydrate Interactivity API state with infrastructure config & i18n.
+     * Hydrate Interactivity API state with infrastructure config & i18n
+     * (inc/contact/Assets/types.ts: ContactServerState).
      */
     private function hydrateState(): void
     {
         wp_interactivity_state('contact', [
             'config' => [
-                'nonce'      => wp_create_nonce('wp_rest'),
-                'restUrl'    => rest_url('contact/v1/'),
-                'charLimit'  => self::MESSAGE_MAX_LENGTH,
-                'spritePath' => get_template_directory_uri() . '/assets/img/sprites.svg',
-                'messages'   => [
+                'nonce'     => wp_create_nonce('wp_rest'),
+                'restUrl'   => rest_url('contact/v1/'),
+                'charLimit' => self::MESSAGE_MAX_LENGTH,
+                'messages'  => [
                     'required'     => __('Please fill in this field', 'starwishx'),
                     'invalidEmail' => __('Invalid email address', 'starwishx'),
                     'invalidPhone' => __('Invalid phone number', 'starwishx'),
@@ -219,9 +177,9 @@ final class ContactCore
        --------------------------------------------------------------- */
 
     /**
-     * @param array|string $atts
+     * @param array<string, string>|string $atts '' when the shortcode has none.
      */
-    public function renderShortcode($atts): string
+    public function renderShortcode(array|string $atts): string
     {
         $atts = shortcode_atts([
             'title_small'  => '',
@@ -230,11 +188,9 @@ final class ContactCore
             'subtitle'     => '',
         ], $atts, 'starwish_contact');
 
-        $this->loadAssets();
-
         ob_start();
         get_template_part('template-parts/contact-section', null, $atts);
 
-        return ob_get_clean();
+        return (string) ob_get_clean();
     }
 }

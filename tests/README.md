@@ -150,8 +150,9 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     what the store relies on: `novalidate`, the submit handler, and that every
     `data-field` names a string field of the state and has a label.
   - Tests of shared code (`inc/shared`) go in `tests/php/Shared/`, of the
-    comments module in `tests/php/Comments/`, of the tour module in
-    `tests/php/Tour/` (each folder is a testsuite).
+    comments module in `tests/php/Comments/`, of the favorites module in
+    `tests/php/Favorites/`, of the contact module in `tests/php/Contact/`,
+    of the tour module in `tests/php/Tour/` (each folder is a testsuite).
   - Comments tests extend `CommentsTestCase`:
     - It registers the allowed post types when they're missing. On the site
       they come from SCF's acf-json, which the test run doesn't load.
@@ -166,6 +167,26 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
       typed, and who may edit.
     - `CommentsRestTest` covers who may read, the field errors, and each
       refusal's code and status.
+  - Favorites tests:
+    - `FavoritesRestTest` calls `favorites/v1` with the nonce. It creates the
+      table once for the class (`CreateLaunchpadTables::run()` in
+      `wpSetUpBeforeClass()`): inside a test, CREATE TABLE becomes a
+      temporary table.
+    - It covers adding and removing as idempotent (a stale tab gets what it
+      shows; there is no toggle route), removing a favorite whose post
+      was unpublished, which posts may be added (public and published), who
+      may call, the list (newest first, plain text, no sticky posts, paged by
+      offset) and its total, a failed save (500), and the shared rate limit (the 257th write
+      gets a 429).
+  - Contact tests:
+    - `ContactRestTest` calls `contact/v1/send` with the nonce and a JSON
+      body. No delivery channel is enabled in the test site (no ACF
+      options), so a valid message ends at 500 `no_channel`; delivery itself
+      is tested by calling `send()` on a controller built with stand-in
+      channels (`new ChannelDispatcher([...])`).
+    - It covers the nonce, non-string fields, a name of "0", the honeypot,
+      the per-IP rate limit (the 4th attempt in an hour gets a 429), what the
+      channels receive, and that the contact page's template loads the form.
   - Tour tests:
     - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of
       finished tours (`TourProgress`: once only, the newest 100, corrupted
@@ -182,7 +203,8 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     Node types). The contract fixture is imported as a JSON module.
   - `tests/ts/setup.ts` mocks `@wordpress/interactivity` with
     `support/interactivity.ts`. Put the state in `fake.stores`, the clicked
-    element in `fake.ref` and what `getContext()` returns in `fake.context`.
+    element in `fake.ref`, what `getContext()` returns in `fake.context` and
+    another store's actions in `fake.actions` (cleared before each test).
   - Comments: `installComments()` (`support/comments.ts`) installs the
     hydrated state with the store's real getters; `inContext({ item, reply })`
     acts as if inside the list loop. Call `cancelPendingCloses()` before each

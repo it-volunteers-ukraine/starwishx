@@ -32,9 +32,8 @@ interface ChannelInterface
     public function isConfigured(): bool;
 
     /**
-     * Deliver the message.
-     *
-     * @return true|WP_Error true on success; WP_Error on transport/API failure.
+     * Deliver the message: true, or the transport/API failure. Implementations
+     * mark it #[\NoDiscard] (an attribute here wouldn't reach their callers).
      */
-    public function send(ContactMessage $message): bool|WP_Error;
+    public function send(ContactMessage $message): true|WP_Error;
 }

@@ -334,17 +334,21 @@ export interface ProfilePanelData extends ProfileData {
 /** A favorites card - FavoritesService::getUserFavorites(). */
 export interface FavoriteItem {
   id: number;
+  title: string;
 }
 
 /** FavoritesPanel::getInitialState(). */
 export interface FavoritesPanelData {
+  /** The cards loaded so far, minus those removed (Load more starts after them). */
   items: FavoriteItem[];
   total: number;
-  page: number;
   /** FavoritesPanel::PER_PAGE. */
   perPage: number;
-  totalPages: number;
   hasMore: boolean;
+  /** What the status region last announced (a removal); empty at first. */
+  notice: string;
+  /** Translated, with %s for the card title. */
+  messages: { removed: string; removeFailed: string };
 }
 
 /** state.panels: the known panels; others (chat) register via a hook. */
@@ -511,22 +515,8 @@ export interface LaunchpadStore {
   callbacks: { opportunities: typeof opportunitiesCallbacks };
 }
 
-/** The intlTelInput widget, as profile/actions.ts uses it. */
-export interface PhoneWidget {
-  setNumber(number: string): void;
-  getNumber(): string;
-  isValidNumber(): boolean | null;
-  getSelectedCountryData(): { iso2?: string };
-}
-
-/** The intlTelInput factory (loaded by ProfilePanel as a classic script). */
-export type PhoneWidgetFactory = (
-  input: HTMLInputElement,
-  options: Record<string, unknown>,
-) => PhoneWidget;
-
-declare global {
-  interface Window {
-    intlTelInput?: PhoneWidgetFactory;
-  }
-}
+/** The intlTelInput widget (shared with the contact form). */
+export type {
+  PhoneWidget,
+  PhoneWidgetFactory,
+} from "../../shared/Assets/phone-widget.ts";

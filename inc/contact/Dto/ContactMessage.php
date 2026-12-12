@@ -13,12 +13,12 @@ declare(strict_types=1);
 
 namespace Contact\Dto;
 
-final class ContactMessage
+final readonly class ContactMessage
 {
     public function __construct(
-        public readonly string $name,
-        public readonly string $email,
-        public readonly string $phone,
-        public readonly string $message,
+        public string $name,
+        public string $email,
+        public string $phone,
+        public string $message,
     ) {}
 }

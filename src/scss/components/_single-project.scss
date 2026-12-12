@@ -75,17 +75,6 @@
                         z-index: 2;
                         width: 40px;
                         height: 40px;
-
-                        .heart-label {
-                            display: block;
-                            position: absolute;
-                            z-index: 3;
-                            cursor: pointer;
-                            inset: 0;
-                            background: transparent;
-                            width: 40px;
-                            height: 40px;
-                        }
                     }
                 }
 
@@ -356,6 +345,7 @@
                             rgb(0 0 0 / 0.01%) 35%,
                             rgb(0 0 0 / 0%) 100%
                         );
+                        pointer-events: none; // the image link is under it
                         content: "";
                     }
                 }
@@ -367,32 +357,25 @@
                 aspect-ratio: 16 / 9;
                 overflow: hidden;
 
-                // .control-favorites-wrapper {
-                //     position: absolute;
-                //     right: 0;
-                //     bottom: 0;
-                //     z-index: 3;
-                //     margin: 16px;
-                // }
                 .control-favorites-wrapper--icon-only {
                     position: absolute;
                     right: 0;
                     bottom: 0;
                     z-index: 2;
+                    cursor: pointer;
                     width: 40px;
                     height: 40px;
 
-                    .heart-label {
-                        display: block;
-                        position: absolute;
-                        z-index: 3;
-                        cursor: pointer;
-                        inset: 0;
-                        background: transparent;
-                        width: 40px;
-                        height: 40px;
+                    // The focus ring goes inside: the image clips it.
+                    &:has(:focus-visible) {
+                        outline-offset: -2px;
                     }
                 }
+            }
+
+            &__image-link {
+                position: absolute;
+                inset: 0;
             }
 
             &__image {
