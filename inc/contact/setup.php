@@ -7,31 +7,29 @@
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later
- * 
+ *
  * File: inc/contact/setup.php
  */
+
+declare(strict_types=1);
 
 namespace Contact;
 
 require_once __DIR__ . '/helpers.php';
 
-spl_autoload_register(function ($class) {
-    $prefix   = 'Contact\\';
-    $base_dir = __DIR__ . '/';
-    $len      = strlen($prefix);
-
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for Contact\*: Contact\Api\ContactController is Api/ContactController.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file           = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
-        require_once $file;
+    if (is_file($file)) {
+        require $file;
     }
 });
 
-add_action('after_setup_theme', function () {
+add_action('after_setup_theme', static function (): void {
     \contact();
 }, 15);

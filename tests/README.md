@@ -151,8 +151,8 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     `data-field` names a string field of the state and has a label.
   - Tests of shared code (`inc/shared`) go in `tests/php/Shared/`, of the
     comments module in `tests/php/Comments/`, of the favorites module in
-    `tests/php/Favorites/`, of the tour module in `tests/php/Tour/` (each
-    folder is a testsuite).
+    `tests/php/Favorites/`, of the contact module in `tests/php/Contact/`,
+    of the tour module in `tests/php/Tour/` (each folder is a testsuite).
   - Comments tests extend `CommentsTestCase`:
     - It registers the allowed post types when they're missing. On the site
       they come from SCF's acf-json, which the test run doesn't load.
@@ -178,6 +178,15 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
       may call, the list (newest first, plain text, no sticky posts, paged by
       offset) and its total, a failed save (500), and the shared rate limit (the 257th write
       gets a 429).
+  - Contact tests:
+    - `ContactRestTest` calls `contact/v1/send` with the nonce and a JSON
+      body. No delivery channel is enabled in the test site (no ACF
+      options), so a valid message ends at 500 `no_channel`; delivery itself
+      is tested by calling `send()` on a controller built with stand-in
+      channels (`new ChannelDispatcher([...])`).
+    - It covers the nonce, non-string fields, a name of "0", the honeypot,
+      the per-IP rate limit (the 4th attempt in an hour gets a 429), what the
+      channels receive, and that the contact page's template loads the form.
   - Tour tests:
     - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of
       finished tours (`TourProgress`: once only, the newest 100, corrupted

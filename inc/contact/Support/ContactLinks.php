@@ -10,15 +10,19 @@ declare(strict_types=1);
 
 namespace Contact\Support;
 
+use Uri\WhatWg\Url;
+
 /**
- * The email / Telegram / LinkedIn links from Theme Settings → Common Info,
- * normalised once for every surface that lists them: the footer, the contact
- * section (template-parts/contact-section.php) and the starwishx/contact-card
- * block.
+ * The email / Telegram / LinkedIn / Facebook links from Theme Settings →
+ * Common Info, normalised once for every surface that lists them: the
+ * footer, the contact section (template-parts/contact-section.php) and the
+ * starwishx/contact-card block.
  *
- * Editors type these fields loosely ("@handle" or "https://t.me/handle", a
- * LinkedIn slug or a full URL), so the cleanup lives here instead of being
- * copied into each template. Channels that aren't configured are left out.
+ * Editors type these fields loosely ("@handle", "t.me/handle" or
+ * "https://t.me/handle"; a profile slug or a full URL), so the cleanup lives
+ * here instead of being copied into each template. URLs are read with
+ * PHP 8.5's WHATWG URL parser - the one browsers use - so a host in capitals
+ * or http:// still counts. Channels that aren't configured are left out.
  * Not to be confused with Contact\Channels, which deliver form messages.
  *
  * Per entry: `label` is the translated row label ("Email:"), `text` the
@@ -30,18 +34,11 @@ namespace Contact\Support;
  */
 final class ContactLinks
 {
-    /** ACF option field names this class reads. */
-    private const FIELDS = [
-        'email_link',
-        'email_name',
-        'email_title',
-        'telegram_link',
-        'telegram_name',
-        'telegram_title',
-        'linkedin_link',
-        'linkedin_name',
-        'linkedin_title',
-    ];
+    /** The channels read, each from its {key}_link / _name / _title options. */
+    private const array KEYS = ['email', 'telegram', 'linkedin', 'facebook'];
+
+    /** Hosts a Telegram link may use. */
+    private const array TELEGRAM_HOSTS = ['t.me', 'telegram.me'];
 
     /** @var list<ContactLink>|null */
     private static ?array $links = null;
@@ -51,21 +48,25 @@ final class ContactLinks
      */
     public static function all(): array
     {
-        if (self::$links !== null) {
-            return self::$links;
-        }
+        return self::$links ??= self::build();
+    }
 
+    /**
+     * @return list<ContactLink>
+     */
+    private static function build(): array
+    {
         // ACF keeps option-page values out of autoload and reads two rows per
         // field (the value and its `_` field-key reference), one query each.
-        // Prime them in a single query; get_field() then hits the cache.
-        if (function_exists('wp_prime_option_caches')) {
-            $names = [];
-            foreach (self::FIELDS as $field) {
-                $names[] = 'options_' . $field;
-                $names[] = '_options_' . $field;
+        // Prime them all in a single query; get_field() then hits the cache.
+        $names = [];
+        foreach (self::KEYS as $key) {
+            foreach (['link', 'name', 'title'] as $part) {
+                $names[] = "options_{$key}_{$part}";
+                $names[] = "_options_{$key}_{$part}";
             }
-            wp_prime_option_caches($names);
         }
+        wp_prime_option_caches($names);
 
         $links = [];
 
@@ -82,13 +83,12 @@ final class ContactLinks
             ];
         }
 
-        $telegram = self::option('telegram_link');
-        if ($telegram !== '') {
-            $handle  = ltrim(str_replace('https://t.me/', '', $telegram), '@');
+        $handle = self::telegramHandle(self::option('telegram_link'));
+        if ($handle !== '') {
             $links[] = [
                 'key'      => 'telegram',
                 'label'    => __('Telegram:', 'starwishx'),
-                'url'      => 'https://t.me/' . $handle,
+                'url'      => 'https://t.me/' . rawurlencode($handle),
                 'text'     => '@' . (self::option('telegram_name') ?: $handle),
                 'title'    => self::option('telegram_title'),
                 'icon'     => 'icon-telegram',
@@ -101,7 +101,7 @@ final class ContactLinks
             $links[] = [
                 'key'      => 'linkedin',
                 'label'    => __('LinkedIn:', 'starwishx'),
-                'url'      => str_starts_with($linkedin, 'http') ? $linkedin : 'https://linkedin.com/in/' . $linkedin,
+                'url'      => self::profileUrl($linkedin, 'https://linkedin.com/in/'),
                 'text'     => self::option('linkedin_name') ?: $linkedin,
                 'title'    => self::option('linkedin_title'),
                 'icon'     => 'icon-linkedin',
@@ -114,19 +114,66 @@ final class ContactLinks
             $links[] = [
                 'key'      => 'facebook',
                 'label'    => __('Facebook:', 'starwishx'),
-                'url'      => str_starts_with($facebook, 'http') ? $facebook : 'https://facebook.com/' . $facebook,
+                'url'      => self::profileUrl($facebook, 'https://facebook.com/'),
                 'text'     => self::option('facebook_name') ?: $facebook,
                 'title'    => self::option('facebook_title'),
                 'icon'     => 'icon-facebook',
                 'external' => true,
             ];
         }
-        return self::$links = $links;
+
+        return $links;
+    }
+
+    /**
+     * The handle in "@handle", "handle", "t.me/handle" or a t.me /
+     * telegram.me URL; '' when there is none (a URL of another site).
+     */
+    private static function telegramHandle(string $value): string
+    {
+        $url = Url::parse($value);
+        if ($url !== null) {
+            return self::isTelegram($url) ? self::firstSegment($url) : '';
+        }
+
+        // No scheme: "t.me/handle", or a bare handle.
+        $url = Url::parse('https://' . $value);
+        if ($url !== null && self::isTelegram($url)) {
+            return self::firstSegment($url);
+        }
+
+        return ltrim($value, '@');
+    }
+
+    private static function isTelegram(Url $url): bool
+    {
+        return in_array($url->getAsciiHost(), self::TELEGRAM_HOSTS, true);
+    }
+
+    /** "/handle/more" → "handle". */
+    private static function firstSegment(Url $url): string
+    {
+        return strstr(ltrim($url->getPath(), '/') . '/', '/', true);
+    }
+
+    /**
+     * An http(s) URL as given (normalised), else `$value` taken as the
+     * profile path under `$base` ("slug", or "groups/slug": each segment
+     * encoded).
+     */
+    private static function profileUrl(string $value, string $base): string
+    {
+        $url = Url::parse($value);
+        if ($url !== null && in_array($url->getScheme(), ['http', 'https'], true)) {
+            return $url->toAsciiString();
+        }
+
+        return $base . implode('/', array_map(rawurlencode(...), explode('/', trim($value, '/'))));
     }
 
     private static function option(string $name): string
     {
-        $value = function_exists('get_field') ? get_field($name, 'option') : '';
+        $value = sw_get_field($name, 'option');
 
         return is_string($value) ? trim($value) : '';
     }

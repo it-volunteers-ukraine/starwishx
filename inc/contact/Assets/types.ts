@@ -19,7 +19,6 @@ export interface ContactConfig {
   nonce: string;
   restUrl: string;
   charLimit: number;
-  spritePath: string;
   messages: {
     required: string;
     invalidEmail: string;
@@ -47,6 +46,10 @@ export interface ContactGetters {
   readonly charCount: number;
   /** "120/500" under the message. */
   readonly counterText: string;
+  /** Each field's aria-invalid. */
+  readonly invalid: Record<ContactField, boolean>;
+  /** The status region's text: the success message while it shows, else "". */
+  readonly statusText: string;
 }
 
 export type ContactState = ContactServerState & ContactGetters;

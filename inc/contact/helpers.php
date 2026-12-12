@@ -6,6 +6,8 @@
  * File: inc/contact/helpers.php
  */
 
+declare(strict_types=1);
+
 if (! function_exists('contact')) {
     function contact(): \Contact\Core\ContactCore
     {

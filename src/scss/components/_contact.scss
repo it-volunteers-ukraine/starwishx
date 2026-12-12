@@ -369,6 +369,16 @@
     &:active {
         background-color: $buttons-color-background-primary-pressed;
     }
+
+    // Sending: still focusable (not `disabled`), but a click does nothing.
+    &[aria-disabled="true"] {
+        cursor: progress;
+    }
+}
+
+// <address> is italic by default.
+.contact-address {
+    font-style: normal;
 }
 
 .contact-group {

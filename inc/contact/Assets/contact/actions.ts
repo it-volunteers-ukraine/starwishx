@@ -95,7 +95,9 @@ export const contactActions = {
 
   /**
    * Check the form, then POST it. withSyncEvent: it cancels the native
-   * submit. An invalid form focuses its first invalid field.
+   * submit. An invalid form focuses its first invalid field. Send is only
+   * aria-disabled while a message is on its way (it keeps focus), so a
+   * second submit meanwhile is ignored here.
    */
   submit: withSyncEvent(async (event: Event): Promise<void> => {
     event.preventDefault();
@@ -104,6 +106,7 @@ export const contactActions = {
     if (!(form instanceof HTMLFormElement)) return;
 
     const { state } = contactStore();
+    if (state.isSubmitting) return;
     const { config } = state;
     const { messages } = config;
 

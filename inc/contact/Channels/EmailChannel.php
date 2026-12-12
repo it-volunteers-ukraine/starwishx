@@ -3,10 +3,9 @@
 /**
  * Email delivery channel for contact form submissions.
  *
- * Recipient resolution: ACF option `email_link`, falling back to the WP
- * `admin_email` site option. Composition mirrors the previous inline
- * wp_mail() call that lived in ContactController prior to multi-channel
- * extraction.
+ * Recipient: the ACF option `email_link` (the address the site shows), else
+ * the WP `admin_email` site option. Plain-text body; Reply-To is the visitor,
+ * so answering the mail answers them.
  *
  * File: inc/contact/Channels/EmailChannel.php
  */
@@ -19,24 +18,29 @@ use Contact\Dto\ContactMessage;
 use Shared\Log\Logger;
 use WP_Error;
 
-final class EmailChannel implements ChannelInterface
+final readonly class EmailChannel implements ChannelInterface
 {
+    #[\Override]
     public function getId(): string
     {
         return 'email';
     }
 
+    #[\Override]
     public function isEnabled(): bool
     {
-        return (bool) get_field('use_email_channel', 'option');
+        return (bool) sw_get_field('use_email_channel', 'option');
     }
 
+    #[\Override]
     public function isConfigured(): bool
     {
         return $this->resolveRecipient() !== '';
     }
 
-    public function send(ContactMessage $message): bool|WP_Error
+    #[\Override]
+    #[\NoDiscard]
+    public function send(ContactMessage $message): true|WP_Error
     {
         $to = $this->resolveRecipient();
         if ($to === '') {
@@ -63,14 +67,26 @@ final class EmailChannel implements ChannelInterface
 
         $headers = [sprintf('Reply-To: %s', $message->email)];
 
-        if (wp_mail($to, $subject, $body, $headers)) {
+        // wp_mail() reports why it failed through this action, also when an
+        // SMTP plugin replaces PHPMailer; listen for this one call only.
+        $failure = null;
+        $capture = static function (WP_Error $error) use (&$failure): void {
+            $failure = $error;
+        };
+        add_action('wp_mail_failed', $capture);
+        try {
+            $sent = wp_mail($to, $subject, $body, $headers);
+        } finally {
+            remove_action('wp_mail_failed', $capture);
+        }
+
+        if ($sent) {
             return true;
         }
 
-        global $phpmailer;
         Logger::error('Contact', 'Email send failed', [
-            'channel'   => $this->getId(),
-            'smtpError' => $phpmailer->ErrorInfo ?? 'unknown',
+            'channel' => $this->getId(),
+            'error'   => $failure instanceof WP_Error ? $failure->get_error_message() : 'unknown',
         ]);
 
         return new WP_Error(
@@ -79,13 +95,16 @@ final class EmailChannel implements ChannelInterface
         );
     }
 
+    /** The configured address when it is a valid one, else the site admin's; '' if neither is. */
     private function resolveRecipient(): string
     {
-        $configured = (string) (get_field('email_link', 'option') ?: '');
-        if ($configured !== '') {
-            return $configured;
+        foreach ([sw_get_field('email_link', 'option'), get_option('admin_email', '')] as $candidate) {
+            $email = is_string($candidate) ? sanitize_email($candidate) : '';
+            if ($email !== '' && is_email($email)) {
+                return $email;
+            }
         }
 
-        return (string) get_option('admin_email', '');
+        return '';
     }
 }

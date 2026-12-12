@@ -111,7 +111,6 @@ beforeEach(() => {
       nonce: "nonce-1",
       restUrl: REST_URL,
       charLimit: 500,
-      spritePath: "/sprites.svg",
       messages: MESSAGES,
     },
     fields: { name: "", phone: "", email: "", message: "" },
@@ -177,7 +176,52 @@ describe("counterText", () => {
   });
 });
 
+describe("invalid", () => {
+  it("follows each field's error, for aria-invalid", async () => {
+    type("message", "Hello");
+    await submit();
+    expect(state.invalid).toEqual({
+      name: true,
+      phone: false,
+      email: true,
+      message: false,
+    });
+
+    type("name", "Olena");
+    expect(state.invalid.name).toBe(false);
+  });
+});
+
+describe("statusText", () => {
+  it("announces the success only while it shows", () => {
+    expect(state.statusText).toBe("");
+    state.showSuccess = true;
+    expect(state.statusText).toBe(
+      `${MESSAGES.successTitle} ${MESSAGES.successText}`,
+    );
+  });
+});
+
 describe("submit", () => {
+  it("ignores a second submit while one is on its way", async () => {
+    fillIn();
+    const { promise, resolve } = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(promise);
+
+    fake.ref = form;
+    const action: SyncAwareAction = contactActions.submit;
+    const first: unknown = action(new Event("submit", { cancelable: true }));
+    expect(state.isSubmitting).toBe(true);
+
+    const second = await submit();
+    expect(second.defaultPrevented).toBe(true);
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    resolve(sent());
+    await first;
+    expect(state.showSuccess).toBe(true);
+  });
+
   it("cancels the native submit", async () => {
     fillIn();
     fetchMock.mockResolvedValueOnce(sent());

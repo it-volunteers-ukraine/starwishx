@@ -302,9 +302,10 @@ abstract class AbstractApiController extends WP_REST_Controller
     }
 
     /**
-     * Per-user rate limit for one action, with a message that names it.
+     * Rate limit for one action, with a message that names it.
      *
-     * Counts this request against `$action`'s bucket for `$userId` and
+     * Counts this request against `$action`'s bucket for `$subject` (a user
+     * id, or the client IP for public endpoints - ClientIp::resolve()) and
      * returns the 429 to send once `$max` requests landed within `$window`
      * seconds; null while under the limit. The wait in the message is derived
      * from the window (human_time_diff()), so the wording follows any change
@@ -319,12 +320,12 @@ abstract class AbstractApiController extends WP_REST_Controller
     #[\NoDiscard]
     protected function rateLimit(
         string $action,
-        int $userId,
+        int|string $subject,
         int $max,
         int $window,
         string $actionLabel
     ): ?WP_Error {
-        $key = RateLimitPolicy::key($action, (string) $userId);
+        $key = RateLimitPolicy::key($action, (string) $subject);
 
         $message = sprintf(
             /* translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration */
