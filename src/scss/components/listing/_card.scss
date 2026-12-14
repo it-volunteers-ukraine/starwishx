@@ -1,5 +1,6 @@
 @use "../../variables" as *;
 @use "../../mixins/media";
+@use "../../mixins/shade" as *;
 
 // The results grid and its cards.
 
@@ -236,19 +237,7 @@
                     position: absolute;
                     inset: 0;
                     border-radius: $radius-image;
-                    background: linear-gradient(
-                        180deg,
-                        rgb(0 0 0 / 50%) 0%,
-                        rgb(0 0 0 / 25%) 10%,
-                        rgb(0 0 0 / 15%) 15%,
-                        rgb(0 0 0 / 7%) 25%,
-                        rgb(0 0 0 / 0.01%) 35%,
-                        rgb(0 0 0 / 0.01%) 65%,
-                        rgb(0 0 0 / 7%) 75%,
-                        rgb(0 0 0 / 15%) 85%,
-                        rgb(0 0 0 / 25%) 90%,
-                        rgb(0 0 0 / 50%) 100%
-                    );
+                    background: $shade-edges;
                     pointer-events: none;
                     content: "";
                 }

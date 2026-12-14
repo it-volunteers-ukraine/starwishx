@@ -1,24 +1,19 @@
 @use "../variables" as *;
 @use "../mixins/media";
+@use "../mixins/shade" as *;
+@use "single-shared";
+
+// A single project: sidebar (image + tabs), the tab panels with the
+// project's opportunities and NGOs as cards, and the news aside.
 
 .single-project {
     &__layout {
-        display: flex;
-        flex-flow: column wrap;
-
-        @include media.min-tablet {
-            flex-flow: row nowrap;
-        }
+        @extend %single-layout;
 
         .project-main {
-            display: flex;
-            flex: 1 1 auto;
-            flex-flow: column wrap;
-            gap: 24px;
+            @extend %single-main;
 
-            @include media.min-laptop {
-                flex-flow: row nowrap;
-            }
+            gap: 24px;
 
             .project-sidebar {
                 display: flex;
@@ -48,15 +43,7 @@
                         position: absolute;
                         z-index: 1;
                         inset: 0;
-                        background: linear-gradient(
-                            0deg,
-                            rgb(0 0 0 / 50%) 0%,
-                            rgb(0 0 0 / 25%) 10%,
-                            rgb(0 0 0 / 15%) 15%,
-                            rgb(0 0 0 / 7%) 25%,
-                            rgb(0 0 0 / 0.01%) 35%,
-                            rgb(0 0 0 / 0%) 100%
-                        );
+                        background: $shade-bottom;
                         content: "";
                     }
 
@@ -162,23 +149,16 @@
                     justify-content: space-between;
 
                     &__share {
-                        display: inline-flex;
-                        column-gap: 9px;
-                        align-items: center;
-
-                        .icon-share {
-                            width: 18px;
-                            height: 18px;
-                            color: $icon-color-accent;
-                        }
+                        @extend %single-share;
                     }
                 }
 
+                // A tab's panel fades in when its tab is chosen.
                 .project-panel {
                     animation: fadeIn 0.4s ease-in-out;
 
-                    &[hidden] {
-                        display: none;
+                    @media (prefers-reduced-motion: reduce) {
+                        animation: none;
                     }
 
                     .opportunities-info,
@@ -188,92 +168,7 @@
                 }
 
                 .project-content {
-                    a {
-                        color: $text-accent;
-                    }
-
-                    h2 {
-                        color: $text-accent;
-                        font-weight: 600;
-                        font-size: 18px;
-                        line-height: 1.2;
-
-                        @include media.min-desktop {
-                            font-size: 20px;
-                        }
-                    }
-
-                    p {
-                        margin-top: 16px;
-                    }
-
-                    ul,
-                    ol {
-                        margin-top: 16px;
-                        margin-bottom: 12px;
-                        margin-left: 1.5rem;
-                    }
-
-                    ul {
-                        list-style: disc;
-
-                        li {
-                            list-style: disc;
-                        }
-                    }
-
-                    h2,
-                    h3 {
-                        margin-top: 24px;
-
-                        @include media.min-laptop {
-                            margin-top: 32px;
-                        }
-                    }
-
-                    .wp-block-embed {
-                        margin-top: 16px;
-
-                        // border-radius: $radius-image;
-                        overflow: hidden;
-
-                        iframe {
-                            border-radius: $radius-image;
-
-                            // height: 100%;
-                            width: 100%;
-                            min-height: 400px;
-
-                            @include media.max-mobile {
-                                height: 281px;
-                            }
-                        }
-                    }
-
-                    .wp-block-gallery {
-                        margin-top: 16px;
-
-                        figure {
-                            border-radius: $radius-image;
-                            overflow: hidden;
-                        }
-                    }
-
-                    .section {
-                        padding: 0;
-
-                        .container {
-                            padding: 0;
-                        }
-                    }
-
-                    .faq-inner {
-                        @include media.max-tabland {
-                            .accordion {
-                                margin-left: 0;
-                            }
-                        }
-                    }
+                    @extend %entry-content;
                 }
             }
         }
@@ -336,15 +231,7 @@
                         position: absolute;
                         z-index: 1;
                         inset: 0;
-                        background: linear-gradient(
-                            0deg,
-                            rgb(0 0 0 / 50%) 0%,
-                            rgb(0 0 0 / 25%) 10%,
-                            rgb(0 0 0 / 15%) 15%,
-                            rgb(0 0 0 / 7%) 25%,
-                            rgb(0 0 0 / 0.01%) 35%,
-                            rgb(0 0 0 / 0%) 100%
-                        );
+                        background: $shade-bottom;
                         pointer-events: none; // the image link is under it
                         content: "";
                     }
@@ -419,6 +306,7 @@
                 line-height: 1.4;
             }
 
+            // Five lines at most.
             &__excerpt {
                 display: -webkit-box;
                 margin: 0;
@@ -455,47 +343,7 @@
         }
 
         .project-aside {
-            @include media.max-tablet {
-                margin-bottom: 80px;
-            }
-
-            .news-container {
-                direction: ltr;
-
-                @include media.min-tablet {
-                    margin-left: 12px;
-                    border-left: 4px solid $surface-violet;
-                    padding-left: 20px;
-                }
-            }
-
-            @include media.min-tabland {
-                flex: 0 0 215px;
-            }
-
-            @include media.min-tablet {
-                flex: 0 0 325px;
-            }
-
-            @include media.min-laptop {
-                flex: 0 0 425px;
-            }
-
-            .lnew-main_title {
-                margin-bottom: 24px;
-            }
-
-            .lnew-item {
-                &:not(:last-child) {
-                    margin-bottom: 18px;
-                }
-
-                .lnew-date {
-                    margin-bottom: 2px;
-                    color: $text-light;
-                    font-size: 14px;
-                }
-            }
+            @extend %single-aside;
         }
     }
 }
