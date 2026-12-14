@@ -1,0 +1,92 @@
+@use "../../mixins/media" as *;
+
+// The opportunities list and its three layouts (data-layout): compact (a
+// list), grid (three columns) and card (two).
+
+.opportunities-grid {
+    display: grid;
+    gap: 12px;
+    transition: all 0.3s ease-in-out;
+
+    .opportunity-info {
+        display: none;
+    }
+
+    &[data-layout="compact"] {
+        .opportunity-card {
+            align-items: center;
+            gap: 1rem;
+
+            &__figure {
+                aspect-ratio: 1;
+                width: 80px;
+            }
+
+            .opportunity-content {
+                grid-template-rows: auto;
+                gap: 4px 1rem;
+
+                .opportunity-title {
+                    margin-bottom: 0;
+                }
+
+                .opportunity-meta {
+                    grid-row-start: 2;
+                    grid-column-start: 1;
+                    margin-bottom: 0;
+
+                    .opportunity-date {
+                        order: 1;
+                    }
+
+                    .opportunity-badge {
+                        order: 2;
+                    }
+
+                    .opportunity-engage {
+                        order: 3;
+                    }
+                }
+
+                .opportunity-info {
+                    display: none;
+                }
+
+                .opportunity-taxonomy {
+                    grid-row-start: 3;
+                    grid-column-start: 1;
+                }
+
+                .opportunity-excerpt {
+                    grid-row: span 3 / span 3;
+                    grid-row-start: 1;
+                    grid-column-start: 3;
+                }
+            }
+
+            .opportunity-actions {
+                grid-column: auto;
+            }
+        }
+    }
+
+    &[data-layout="grid"] {
+        @include min-tabland {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @include max-tabland {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include max-tablet {
+            grid-template-columns: auto;
+        }
+    }
+
+    &[data-layout="card"] {
+        @include min-tabland {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+}

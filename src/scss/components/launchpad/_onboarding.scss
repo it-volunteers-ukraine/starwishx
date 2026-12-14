@@ -1,0 +1,25 @@
+@use "../../variables" as *;
+
+// The onboarding panel shown before a profile is complete.
+
+.launchpad-panel--onboarding {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 780px;
+
+    .panel-title {
+        margin-bottom: 0.5rem;
+        color: $text-dark;
+        font-weight: 600;
+        font-size: 2rem;
+        line-height: 1.2;
+    }
+
+    .panel-description > * {
+        margin: 0 0 0.33rem;
+        color: $text-light;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+}

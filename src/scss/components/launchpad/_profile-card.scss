@@ -1,0 +1,105 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+@use "mixins" as *;
+
+// The profile summary at the top of the Profile panel.
+
+$role-badges: (
+    "subscriber": (
+        border-color: $buttons-color-text-secondary-hover,
+        background-color: $dropdown-surface-color-selected,
+        color: $text-light,
+    ),
+    "contributor": (
+        border-color: $element-card-tech-stroke,
+        background-color: $element-card-tech-fill,
+        color: $element-card-tech-text,
+    ),
+);
+
+.profile-card {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    border: 2px dashed $element-card-cult-stroke;
+    border-radius: 12px;
+    background: $surface-violet;
+    padding: 1.5rem;
+    max-width: 820px;
+
+    @include max-tablet {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .profile-avatar {
+        grid-row: span 2;
+        border: 2px solid $element-card-social-text;
+        border-radius: $radius-input;
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+
+        @include max-tablet {
+            grid-row: auto;
+            width: 80px;
+            height: 80px;
+        }
+    }
+
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        h2 {
+            color: $text-dark;
+            font-size: 1.5rem;
+        }
+    }
+
+    .profile-auth,
+    .profile-meta {
+        margin-top: 12px;
+        color: $text-basic;
+        font-size: 0.95rem;
+
+        div {
+            margin-top: 4px;
+        }
+
+        .profile-role {
+            margin-bottom: 8px;
+
+            .status-badge {
+                @each $role, $styles in $role-badges {
+                    &[data-role="#{$role}"] {
+                        @include declarations($styles);
+                    }
+                }
+            }
+        }
+    }
+
+    &__controls {
+        display: flex;
+        grid-column: 2;
+        align-items: flex-start;
+        gap: 0.5rem;
+
+        @include max-tablet {
+            grid-column: 1;
+            flex-wrap: wrap;
+        }
+    }
+
+    .btn-secondary__small {
+        background: $surface-primary;
+
+        &:hover {
+            background-color: $buttons-color-background-secondary-hover;
+        }
+    }
+}

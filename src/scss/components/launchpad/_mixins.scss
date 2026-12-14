@@ -1,0 +1,36 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// Below this width the sidebar stacks above the panels and its tabs become
+// a row: the tablet breakpoint plus the room the sidebar needs.
+@mixin sidebar-collapsed {
+    @media only screen and (max-width: ($width-tablet + 290px - 0.02px)) {
+        @content;
+    }
+}
+
+// A thin scrollbar for the dropdown lists (WebKit/Blink only).
+@mixin thin-scrollbar($track: $surface-violet, $thumb: $buttons-color-background-primary-disabled) {
+    &::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: $track;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-right: none;
+        border-left: none;
+        border-radius: 4px;
+        background-color: $thumb;
+    }
+}
+
+// Writes a map of property: value pairs, for the badge variant maps.
+@mixin declarations($map) {
+    @each $property, $value in $map {
+        #{$property}: $value;
+    }
+}

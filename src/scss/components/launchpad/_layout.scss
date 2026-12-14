@@ -1,0 +1,238 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+@use "mixins" as *;
+
+// Container, the sidebar with its tabs, and the panel area.
+
+.launchpad-container {
+    margin-top: 40px;
+    margin-bottom: 64px;
+    padding: 0;
+    min-height: 64dvh;
+}
+
+.launchpad-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0.5rem;
+    overflow: hidden;
+
+    @include max-laptop {
+        grid-template-columns: 220px 1fr;
+    }
+
+    @include sidebar-collapsed {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ======================================
+   SIDEBAR & TABS
+   ====================================== */
+
+.launchpad-sidebar {
+    display: flex;
+    flex-direction: column;
+    background: $surface-primary;
+
+    .launchpad-sidebar-footer {
+        margin-top: auto;
+        padding: 1rem;
+    }
+
+    @include max-tablet {
+        border-right: none;
+        border-bottom: 1px solid $input-color-border-default;
+        padding: 1rem 0;
+        overflow: hidden;
+    }
+}
+
+.launchpad-tabs {
+    display: flex;
+    flex-flow: column wrap;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+
+    // A row of tabs that scrolls sideways, without a scrollbar.
+    @include sidebar-collapsed {
+        flex-flow: row nowrap;
+        gap: 4px;
+        padding: 0;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .launchpad-tab {
+        display: flex;
+        position: relative;
+        align-items: center;
+        transition: all $animations;
+        cursor: pointer;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        padding: 1rem 1.5rem;
+        width: 100%;
+        color: $buttons-color-text-secondary-default;
+        font-weight: 400;
+        font-size: 1rem;
+        text-align: left;
+        white-space: nowrap;
+
+        @include max-tablet {
+            flex-shrink: 0;
+            padding: 0.75rem 1rem;
+            width: auto;
+        }
+
+        .launchpad-tab__icon {
+            transition: all $animations;
+            margin-right: 0.5rem;
+            width: 18px;
+            min-width: 18px;
+            height: 18px;
+            color: $icon-color-default-stroke;
+            font-size: 18px;
+        }
+
+        &:hover {
+            background: $buttons-color-background-secondary-hover;
+            color: $icon-color-primary;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-hover;
+            outline-offset: -2px;
+        }
+
+        &.active {
+            background: $element-block-fill;
+            color: $element-block-text;
+            font-weight: 500;
+
+            .launchpad-tab__icon {
+                color: $icon-color-accent;
+
+                svg {
+                    fill: $icon-color-accent;
+                }
+            }
+        }
+
+        @media (prefers-contrast: high) {
+            border: 2px solid transparent;
+
+            &.active {
+                border-color: $icon-color-fill;
+            }
+        }
+    }
+}
+
+.tab-text {
+    display: block;
+    line-height: 1.2;
+}
+
+// Unread count on a tab (chat).
+.launchpad-tab__badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    margin-left: 0.5rem;
+    border-radius: 10px;
+    background: $dropdown-surface-color-pressed;
+    padding: 0 6px;
+    min-width: 20px;
+    height: 20px;
+    color: $text-accent;
+    font-weight: 600;
+    font-size: 0.7rem;
+    line-height: 1;
+}
+
+/* ======================================
+   PANELS
+   ====================================== */
+
+.launchpad-main {
+    position: relative; // Context for absolute loaders
+    overflow: hidden;
+
+    @include max-tablet {
+        min-height: unset;
+    }
+}
+
+.launchpad-panels {
+    margin: 0 auto;
+}
+
+.launchpad-panel-wrapper[hidden] {
+    display: none !important;
+}
+
+// overflow-wrap is inherited: long words and URLs break anywhere in a panel.
+.launchpad-panel {
+    position: relative;
+    padding: 0 0 2rem;
+    overflow-wrap: anywhere;
+
+    @include max-tablet {
+        padding-bottom: 1rem;
+    }
+}
+
+.launchpad-panel--profile {
+    .launchpad-alert--error {
+        width: fit-content;
+    }
+}
+
+.launchpad-grid__container {
+    .opportunities-pagination {
+        margin-top: 12px;
+        text-align: right;
+    }
+
+    .opportunities-empty {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 3rem 1rem;
+        text-align: center;
+
+        svg {
+            opacity: 0.2;
+            margin-bottom: 1rem;
+            width: 32px;
+            height: 32px;
+            font-size: 32px;
+        }
+
+        p {
+            margin: 0;
+            color: $text-light;
+            font-size: 1rem;
+        }
+    }
+}
+
+.panel-content {
+    border-radius: 16px;
+
+    p {
+        margin-bottom: 1.5rem;
+        color: $text-basic;
+        font-size: 1.125rem;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+}
