@@ -335,80 +335,9 @@
     }
 }
 
-// --- checkbox ---
+// The box itself is in _checkbox.scss; listing filters centre it on the text.
 .filter-checkbox {
-    display: inline-flex;
-    position: relative;
     align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    box-sizing: border-box;
-    user-select: none;
-
-    input[type="checkbox"] {
-        flex: 0 0 20px;
-        appearance: none;
-        position: relative;
-        transition: all 0.2s ease-in-out;
-        cursor: pointer;
-        margin: 0;
-        border: 1px solid $stroke-default;
-        border-radius: 4px;
-        background-color: $surface-primary;
-        width: 20px;
-        height: 20px;
-
-        &:hover {
-            border-color: $input-color-border-hover;
-        }
-
-        &:checked {
-            border-color: $icon-color-fill;
-            background-color: $icon-color-fill;
-        }
-
-        &::after {
-            position: absolute;
-            top: 0;
-            left: 5px;
-            transform: rotate(45deg) scale(0.8);
-            opacity: 0;
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: solid $icon-color-primary;
-            border-width: 0 1px 1px 0;
-            width: 7px;
-            height: 13px;
-            content: "";
-        }
-
-        &:checked::after {
-            transform: rotate(45deg) scale(1);
-            opacity: 1;
-        }
-
-        // Indeterminate state (Dash)
-        &.is-indeterminate,
-        &:indeterminate {
-            border-color: $icon-color-fill;
-            background-color: $icon-color-fill;
-
-            &::after {
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                opacity: 1;
-                border: none;
-                background-color: $icon-color-primary;
-                width: 10px;
-                height: 2px;
-            }
-        }
-
-        &:focus-visible {
-            outline: 2px solid $primary-hover;
-            outline-offset: 2px;
-        }
-    }
 }
 
 .listing-grid {
