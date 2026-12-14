@@ -1,0 +1,30 @@
+@use "../../variables" as *;
+
+// The keyword search box, the focus ring it shares with the in-group
+// search, and the highlighted matches (highlightTerms in inc/listing/Assets/utils.ts).
+
+.listing-search-wrapper {
+    .listing-search-input {
+        transition: border-color $animations;
+        border: 1px solid $input-color-border-filled;
+        border-radius: $radius-input;
+        background: $input-color-surface-default;
+        padding: 12px;
+        width: 100%;
+        color: $text-dark;
+        font-size: 1rem;
+    }
+}
+
+.listing-search-input,
+.filter-search-input {
+    &:focus {
+        outline: 2px solid $input-color-border-filled;
+    }
+}
+
+mark {
+    border-radius: 3px;
+    background: #ffea8a;
+    padding: 0 3px;
+}

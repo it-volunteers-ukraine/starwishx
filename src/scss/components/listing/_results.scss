@@ -1,0 +1,37 @@
+@use "../../variables" as *;
+
+// Above and below the results: the active-filter chips, the error alert,
+// and Load more.
+
+.listing-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+
+    &__clear {
+        margin-left: auto;
+    }
+}
+
+// A failed search or Load more: the message plus "Try again"
+// (grid/actions.ts). Same shape as .sw-pagination__alert.
+.listing-results__alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: $text-dark;
+}
+
+.listing-results {
+    .listing-results__footer {
+        display: flex;
+
+        .btn-load-more {
+            margin-top: 20px;
+            margin-left: auto;
+        }
+    }
+}

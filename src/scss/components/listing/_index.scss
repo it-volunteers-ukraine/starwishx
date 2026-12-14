@@ -1,0 +1,8 @@
+// The /opportunities/ listing (app.css). The order is the cascade order:
+// later partials override earlier ones where selectors tie.
+@use "header";
+@use "filters";
+@use "card";
+@use "search";
+@use "sidebar";
+@use "results";

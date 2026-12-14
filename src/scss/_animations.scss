@@ -1,0 +1,14 @@
+// Keyframes shared across components (comments, gateway, listing,
+// single project). Launchpad has its own, see launchpad/_motion.scss.
+
+@keyframes fadeIn {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
