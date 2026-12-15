@@ -56,9 +56,7 @@ final class ResultsGrid implements RenderableInterface
                             type="button"
                             aria-label="<?php esc_attr_e('Remove filter', 'starwishx'); ?>"
                             data-wp-bind--aria-label="state.chipRemoveLabel">
-                            <svg width="14" height="14" aria-hidden="true">
-                                <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-plus-small"></use>
-                            </svg>
+                            <?php sw_svg_e('icon-plus-small', 14); ?>
                         </button>
                     </span>
                 </template>
@@ -203,9 +201,7 @@ final class ResultsGrid implements RenderableInterface
                                 data-wp-bind--data-rating="context.item.ratingRounded"
                                 aria-hidden="true">
                                 <?php for ($s = 1; $s <= 5; $s++): ?>
-                                    <svg class="icon-star star-<?php echo $s; ?>" width="14" height="14" aria-hidden="true">
-                                        <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-star"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-star', 14, class: 'icon-star star-' . $s); ?>
                                 <?php endfor; ?>
                             </span>
                             <span class="listing-card__rating-avg" data-wp-text="context.item.ratingAvg"></span>

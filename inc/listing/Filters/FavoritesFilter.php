@@ -121,9 +121,7 @@ final class FavoritesFilter extends AbstractFilter
                 data-wp-bind--checked="state.query.favorites"
                 data-wp-on--change="actions.filters.toggleFavorites">
             <span class="label-text"><?php esc_html_e('Favorites', 'starwishx'); ?></span>
-            <svg class="icon-heart" aria-hidden="true" focusable="false">
-                <use href="<?php echo esc_url(get_template_directory_uri()); ?>/assets/img/sprites.svg#icon-heart"></use>
-            </svg>
+            <?php sw_svg_e('icon-heart', 16, 15, class: 'icon-heart'); ?>
             <data class="count" data-wp-bind--value="state.facets.favorites" data-wp-text="state.facets.favorites"></data>
         </label>
 <?php

@@ -145,9 +145,7 @@ $back_url = $referer ? $referer : home_url();
 
     <nav class="gateway-breadcrumbs">
         <a href="<?php echo esc_url($back_url); ?>" class="gateway-breadcrumbs-back">
-            <svg width="13" height="16" class="icon-arrow-left">
-                <use href="<?php echo esc_url(get_template_directory_uri() . '/assets/img/sprites.svg#icon-long-arrow-left'); ?>"></use>
-            </svg> <span><?php echo esc_html($back_label); ?></span></a>
+            <?php sw_svg_e('icon-long-arrow-left', 13, 16, class: 'icon-arrow-left'); ?> <span><?php echo esc_html($back_label); ?></span></a>
     </nav>
     <div class="gateway-layout">
         <div class="gateway-card">

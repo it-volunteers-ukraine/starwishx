@@ -310,9 +310,7 @@ final class ProfilePanel extends AbstractPanel
                                     aria-controls="lp-display-name-list"
                                     data-wp-bind--aria-expanded="<?= $this->statePath('isDisplayNameDropdownOpen') ?>">
                                     <span id="lp-display-name-value" data-wp-text="<?= $this->statePath('displayName') ?>"></span>
-                                    <svg class="lp-dropdown__chevron" viewBox="0 0 11 7" aria-hidden="true">
-                                        <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-arrow-down', 11, 7, class: 'lp-dropdown__chevron'); ?>
                                 </button>
                                 <ul id="lp-display-name-list" class="lp-dropdown__list" role="listbox"
                                     aria-labelledby="lp-display-name-label" hidden

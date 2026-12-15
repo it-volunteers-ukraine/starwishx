@@ -83,9 +83,7 @@ sw_breadcrumbs(false);
                         ) : ?>
                             <div class="info-card info-card--dates">
                                 <dt class="info-card__title">
-                                    <svg width="18" height="18" class="info-card__icon" aria-hidden="true">
-                                        <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-calendar"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-calendar', 18, class: 'info-card__icon'); ?>
                                     <?php esc_html_e('Dates', 'starwishx'); ?>
                                 </dt>
                                 <dd class="date-row">
@@ -109,9 +107,7 @@ sw_breadcrumbs(false);
                         <!-- 3. Location -->
                         <div class="info-card">
                             <dt class="info-card__title">
-                                <svg width="16" height="21" class="info-card__icon" aria-hidden="true">
-                                    <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-location-bold"></use>
-                                </svg>
+                                <?php sw_svg_e('icon-location-bold', 16, 21, class: 'info-card__icon'); ?>
                                 <?php esc_html_e('Location', 'starwishx'); ?>
                             </dt>
                             <?php if (!empty($data['locations'])) : ?>
@@ -131,9 +127,7 @@ sw_breadcrumbs(false);
                         <?php if (!empty($data['beneficiary_terms'])) : ?>
                             <div class="info-card">
                                 <dt class="info-card__title">
-                                    <svg width="24" height="24" class="info-card__icon" aria-hidden="true">
-                                        <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-person"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-person', 24, class: 'info-card__icon'); ?>
                                     <?php esc_html_e('Beneficiaries', 'starwishx'); ?>
                                 </dt>
                                 <dd class="tag-cloud tag-cloud__beneficiaries">
@@ -205,9 +199,7 @@ sw_breadcrumbs(false);
                     <div class="info-card info-card--file">
                         <h2 class="opportunity-content__title"><?php esc_html_e('Document', 'starwishx'); ?></h2>
                         <a href="<?php echo esc_url($data['document']['url']); ?>" class="file-download" download>
-                            <svg width="28" height="28" aria-hidden="true" class="icon-file">
-                                <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-doc"></use>
-                            </svg>
+                            <?php sw_svg_e('icon-doc', 28, class: 'icon-file'); ?>
                             <div class="file-download__meta">
                                 <span class="file-name"><?php echo esc_html($data['document']['title']); ?></span>
                                 <span class="file-size">(<?php echo size_format($data['document']['filesize']); ?>)</span>

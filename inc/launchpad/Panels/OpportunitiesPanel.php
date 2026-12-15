@@ -447,9 +447,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                             data-wp-bind--data-rating="context.item.ratingRounded"
                                                             aria-hidden="true">
                                                             <?php for ($s = 1; $s <= 5; $s++): ?>
-                                                                <svg class="icon-star star-<?php echo $s; ?>" width="14" height="14" aria-hidden="true">
-                                                                    <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-star"></use>
-                                                                </svg>
+                                                                <?php sw_svg_e('icon-star', 14, class: 'icon-star star-' . $s); ?>
                                                             <?php endfor; ?>
                                                         </span>
                                                         <span class="opportunity-engage__rating-avg"
@@ -561,9 +559,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                 <?php echo $isRequired('opportunity_date_starts') ? 'required' : ''; ?>
                                                 data-wp-bind--value="<?= $formPath ?>.date_starts" data-wp-on--input="actions.opportunities.updateForm" data-field="date_starts">
                                             <button type="button" class="input-date-iconed__btn" data-wp-on--click="actions.opportunities.openDatePicker" aria-label="<?php esc_attr_e('Open calendar', 'starwishx'); ?>">
-                                                <svg width="18" height="18" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                                                    <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-calendar"></use>
-                                                </svg>
+                                                <?php sw_svg_e('icon-calendar', 18); ?>
                                             </button>
                                         </div>
                                     </div>
@@ -575,9 +571,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                 data-wp-bind--value="<?= $formPath ?>.date_ends" data-wp-on--input="actions.opportunities.updateForm" data-field="date_ends"
                                                 <?= $this->invalidAttributes('opportunity-date-ends', 'date_ends') ?>>
                                             <button type="button" class="input-date-iconed__btn" data-wp-on--click="actions.opportunities.openDatePicker" aria-label="<?php esc_attr_e('Open calendar', 'starwishx'); ?>">
-                                                <svg width="18" height="18" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                                                    <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-calendar"></use>
-                                                </svg>
+                                                <?php sw_svg_e('icon-calendar', 18); ?>
                                             </button>
                                         </div>
                                         <?= $this->fieldError('opportunity-date-ends', 'date_ends') ?>
@@ -624,9 +618,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                     <span data-wp-bind--hidden="!state.selectedCountryLabel"
                                                         data-wp-text="state.selectedCountryLabel"></span>
                                                 </span>
-                                                <svg class="lp-dropdown__chevron" viewBox="0 0 11 7" aria-hidden="true">
-                                                    <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                                                </svg>
+                                                <?php sw_svg_e('icon-arrow-down', 11, 7, class: 'lp-dropdown__chevron'); ?>
                                             </button>
                                             <ul id="opportunity-country-list" class="lp-dropdown__list" role="listbox"
                                                 aria-labelledby="opportunity-country-label" hidden

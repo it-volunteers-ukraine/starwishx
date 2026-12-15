@@ -172,9 +172,7 @@ ob_start();
                                 <span id="filter-title-s"><?php esc_html_e('Keyword search', 'starwishx'); ?></span>
                                 <span class="filter-count-badge" data-wp-text="state.filterCountLabel"></span>
                             </span>
-                            <svg class="icon-chevron" aria-hidden="true">
-                                <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                            </svg>
+                            <?php sw_svg_e('icon-arrow-down', 14, class: 'icon-chevron'); ?>
                         </summary>
 
                         <div class="listing-filter-group__content">

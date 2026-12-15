@@ -56,7 +56,6 @@ $avatars       = get_field('avatars', 'option');
 // Unique per instance: the section may appear twice (shortcode), ids may not.
 $uid         = wp_unique_id('contact-');
 $char_limit  = ContactCore::MESSAGE_MAX_LENGTH;
-$sprite_path = get_template_directory_uri() . '/assets/img/sprites.svg';
 $send_label  = __('Send', 'starwishx');
 
 /**
@@ -121,15 +120,15 @@ $render_label = static function (string $id, string $text, bool $is_required): s
 };
 
 // The field's description (aria-describedby): empty, and hidden, while it's valid.
-$render_error = static function (string $id, string $field) use ($sprite_path): string {
+$render_error = static function (string $id, string $field): string {
     return sprintf(
         '<span class="contact-error" id="%1$s" hidden data-wp-bind--hidden="!state.errors.%2$s">'
-            . '<svg class="icon" aria-hidden="true"><use href="%3$s#icon-error"></use></svg>'
+            . '%3$s'
             . '<span data-wp-text="state.errors.%2$s"></span>'
             . '</span>',
         esc_attr($id),
         esc_attr($field),
-        esc_url($sprite_path)
+        sw_svg('icon-error', 20, class: 'icon')
     );
 };
 ?>
@@ -259,9 +258,7 @@ $render_error = static function (string $id, string $field) use ($sprite_path): 
             <div class="contact-error contact-error--server" hidden
                 role="alert"
                 data-wp-bind--hidden="!state.serverError">
-                <svg class="icon" aria-hidden="true">
-                    <use href="<?= esc_url($sprite_path) ?>#icon-error"></use>
-                </svg>
+                <?php sw_svg_e('icon-error', 20, class: 'icon'); ?>
                 <span data-wp-text="state.serverError"></span>
             </div>
 
@@ -288,9 +285,7 @@ $render_error = static function (string $id, string $field) use ($sprite_path): 
         data-wp-class--is-visible="state.showSuccess"
         data-wp-on--click="actions.dismissPopup">
         <div class="contact-popup-inner">
-            <svg class="contact-popup-icon" aria-hidden="true">
-                <use href="<?= esc_url($sprite_path) ?>#icon-success"></use>
-            </svg>
+            <?php sw_svg_e('icon-success', 24, class: 'contact-popup-icon'); ?>
             <div class="contact-popup-title"
                 data-wp-text="state.config.messages.successTitle">
                 <?= esc_html__('Thank you!', 'starwishx') ?>
@@ -310,9 +305,7 @@ $render_error = static function (string $id, string $field) use ($sprite_path): 
         role="dialog"
         aria-label="< ?= esc_attr__('Error', 'starwishx') ?>">
         <div class="contact-popup-inner">
-            <svg class="contact-popup-icon" aria-hidden="true">
-                <use href="< ? = esc_url($sprite_path) ?>#icon-error"></use>
-            </svg>
+            < ?php sw_svg_e('icon-error', 24, class: 'contact-popup-icon'); ?>
             <div class="contact-popup-title"
                 data-wp-text="state.config.messages.errorTitle">
                 < ?= esc_html__('Error', 'starwishx') ?>

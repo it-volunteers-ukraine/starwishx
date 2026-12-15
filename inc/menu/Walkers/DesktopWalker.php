@@ -63,9 +63,7 @@ class DesktopWalker extends \Walker_Nav_Menu
         }
 
         if ($depth === 0 && in_array('has-children', $classes, true)) {
-            $output .= '<svg class="arrow-icon" width="24" height="24" aria-hidden="true">
-                <use href="' . get_template_directory_uri() . '/assets/img/sprites.svg#icon-arrows"></use>
-            </svg>';
+            $output .= sw_svg('icon-arrows', 24, class: 'arrow-icon');
         }
 
         $output .= '</a>';
