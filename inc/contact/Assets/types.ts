@@ -19,6 +19,8 @@ export interface ContactConfig {
   nonce: string;
   restUrl: string;
   charLimit: number;
+  /** ISO codes the phone widget does not offer (SenderPolicy). */
+  excludedPhoneCountries: string[];
   messages: {
     required: string;
     invalidEmail: string;

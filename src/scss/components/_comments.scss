@@ -391,18 +391,6 @@
     font-size: 14px;
 }
 
-@keyframes fadeIn {
-    from {
-        transform: translateY(-10px);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
 /* Container holds the value */
 .stars-input[data-value="1"] .star-btn:nth-child(-n + 1),
 .stars-input[data-value="2"] .star-btn:nth-child(-n + 2),

@@ -1,0 +1,181 @@
+@use "../../variables" as *;
+@use "mixins" as *;
+
+// Custom dropdown (replaces native <select>).
+
+.lp-dropdown {
+    position: relative;
+
+    &__trigger {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: border-color $animations;
+        cursor: pointer;
+        border: 1px solid $input-color-border-filled;
+        border-radius: $radius-input;
+        background: $input-color-surface-default;
+        padding: 12px;
+        width: 100%;
+        color: $text-dark;
+        font-size: 1rem;
+        text-align: left;
+
+        &:focus {
+            outline: 2px solid $input-color-border-active;
+        }
+    }
+
+    &__placeholder {
+        color: $input-color-text-default;
+    }
+
+    &__chevron {
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+        fill: none;
+        stroke: #666;
+        margin-left: 8px;
+        width: 11px;
+        height: 7px;
+
+        .lp-dropdown--open & {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__list {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        z-index: 100;
+        margin: 4px 0 0;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+        border: 1px solid $input-color-border-default;
+        border-radius: $radius-input;
+        background: $surface-primary;
+        padding: 8px;
+        padding-right: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+        list-style: none;
+
+        @include thin-scrollbar;
+    }
+
+    &__item {
+        transition: $animations;
+        cursor: pointer;
+        border-radius: $radius-input;
+        padding: 10px 4px;
+
+        // Between items only: a list's first child is its search row or the
+        // data-wp-each <template>, never an item.
+        & + & {
+            margin-top: 2px;
+        }
+
+        &:hover {
+            background: $dropdown-surface-color-hover;
+        }
+
+        &:focus-visible {
+            outline: 1px solid $input-color-border-active;
+            outline-offset: 1px;
+            background: $dropdown-surface-color-selected;
+        }
+
+        &:active {
+            background-color: $dropdown-surface-color-pressed;
+        }
+
+        &--selected {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            color: $icon-color-accent;
+            font-weight: 600;
+        }
+    }
+
+    // Sticky search header — pinned to the top edge of the scrollable
+    // list so the input stays visible as the user scrolls results.
+    // Negative margins span the parent's 8px padding for a flush look.
+    &__search {
+        position: sticky;
+        top: -8px;
+        z-index: 2;
+        margin: -8px -8px 4px;
+        background: $surface-primary;
+        padding: 8px;
+        list-style: none;
+
+        input[type="text"] {
+            transition: border-color $animations;
+            border: 1px solid $input-color-border-filled;
+            border-radius: $radius-input;
+            background: $input-color-surface-default;
+            padding: 8px 12px;
+            width: 100%;
+            color: $text-dark;
+            font-size: 0.9rem;
+
+            &::placeholder {
+                color: $input-color-text-default;
+            }
+
+            &:focus {
+                outline: none;
+                box-shadow: 0 0 0 1px $input-color-border-active;
+                border-color: $input-color-border-active;
+            }
+        }
+    }
+
+    &__no-results {
+        padding: 12px 4px;
+        color: $text-light;
+        font-style: italic;
+        font-size: 0.9rem;
+        list-style: none;
+        text-align: center;
+    }
+}
+
+// A selected item shows an × that turns on hover: clicking it deselects.
+.lp-dropdown--toggleable {
+    .lp-dropdown__item {
+        &--selected {
+            position: relative;
+
+            &::before,
+            &::after {
+                position: absolute;
+                top: 50%;
+                right: 6px;
+                transition: all $animations;
+                border-radius: 2px;
+                background-color: $icon-color-accent;
+                width: 100%;
+                max-width: 16px;
+                height: 2px;
+                max-height: 16px;
+                content: "";
+            }
+
+            &::before {
+                transform: rotate(45deg);
+            }
+
+            &::after {
+                transform: rotate(-45deg);
+            }
+
+            &:hover::after,
+            &:hover::before {
+                transform: rotate(180deg);
+            }
+        }
+    }
+}

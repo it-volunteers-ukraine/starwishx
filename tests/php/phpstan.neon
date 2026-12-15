@@ -62,11 +62,6 @@ parameters:
         -
             identifier: property.notFound
             message: '#^Access to an undefined property WP_Block_Type::\$uses_context\.$#'
-        # From the ACF Phone Number plugin, behind class_exists().
-        -
-            identifier: class.notFound
-            message: '#libphonenumber#'
-            path: ../../inc/shared/Policy/PhonePolicy.php
         # WordPress takes a setting id as a string; its PHPDoc says array.
         -
             identifier: argument.type
@@ -80,3 +75,5 @@ parameters:
     scanFiles:
         - vendor/php-stubs/acf-pro-stubs/acf-pro-stubs.php
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        # From the ACF Phone Number plugin, behind class_exists().
+        - stubs/libphonenumber.php

@@ -1,0 +1,91 @@
+@use "../../variables" as *;
+@use "../../mixins/media";
+
+// The page header, the sidebar + results layout, and the controls row.
+
+.listing-app {
+    margin: 1rem 0 80px;
+
+    &__header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 40px;
+
+        &--figure {
+            margin-left: auto;
+        }
+
+        @include media.max-tabland {
+            display: flex;
+            flex-flow: column wrap;
+            justify-content: space-between;
+            gap: 8px;
+
+            &--figure {
+                display: none;
+            }
+
+            &--image {
+                width: 70px;
+                height: auto;
+            }
+        }
+
+        .page-subtitle--text {
+            color: $text-accent;
+        }
+
+        &--description {
+            margin: 0.5rem 0 0;
+            color: $text-light;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        // A category's title, figure and description change with the filter.
+        .page-subtitle,
+        &--figure:not([hidden]),
+        &--description:not([hidden]) {
+            animation: fadeIn 0.3s ease-in;
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
+        }
+
+        &--image {
+            border-radius: $radius-image;
+        }
+    }
+}
+
+.listing-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    margin-top: 24px;
+
+    @include media.max-laptop {
+        grid-template-columns: 1fr;
+    }
+}
+
+.listing-controls {
+    margin-top: 16px;
+
+    // Opens the filters drawer, below 1440px only.
+    .btn-show-filters {
+        @include media.min-laptop {
+            display: none;
+        }
+
+        svg {
+            margin-right: 6px;
+        }
+
+        .filter-count-badge {
+            margin-left: 4px;
+        }
+    }
+}

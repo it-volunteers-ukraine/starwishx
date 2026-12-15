@@ -82,6 +82,11 @@ floor (8.5.12) to production's. It shares this Composer project and needs no
 database. There's no baseline: every error is either fixed or, when WordPress's
 types are wrong, ignored with a reason in `php/phpstan.neon`.
 
+`php/stubs/libphonenumber.php` declares the part of libphonenumber (from the
+ACF Phone Number plugin) the theme calls, for PHPStan and for editors. Add a
+method there when the theme starts using a new one. Nothing may load it: the
+theme checks `class_exists()` to see if the library is there.
+
 ## E2E tests: setup
 
 1. **A running site.** Locally that's `https://starwish.local`. Playwright

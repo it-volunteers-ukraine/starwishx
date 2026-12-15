@@ -1,0 +1,156 @@
+@use "../../variables" as *;
+@use "../../mixins/media";
+
+// The filters sidebar. Below 1440px it is an off-canvas drawer over a
+// backdrop, and the page behind it stops scrolling.
+
+.listing-backdrop {
+    display: none;
+
+    @include media.max-laptop {
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        background: rgb(0 0 0 / 40%);
+
+        &:not([hidden]) {
+            display: block;
+        }
+    }
+}
+
+body.sidebar-open {
+    @include media.max-laptop {
+        overflow: hidden;
+    }
+}
+
+.listing-sidebar {
+    @include media.max-laptop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+        z-index: 10000;
+
+        // Closed means hidden, not just off-screen, so Tab and screen readers
+        // skip it. visibility flips only once the slide-out has played.
+        visibility: hidden;
+        transition:
+            transform 0.3s ease,
+            visibility 0s linear 0.3s;
+        background: $surface-primary;
+        width: calc(100% - 40px);
+        max-width: 360px;
+        height: 100dvh;
+
+        &.is-open {
+            transform: translateX(0);
+            visibility: visible;
+            transition: transform 0.3s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &,
+            &.is-open {
+                transition: none;
+            }
+        }
+    }
+
+    .listing-sidebar__body {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: 12px;
+
+        // The drawer scrolls here, not on the aside: a scrolling aside would
+        // clip the close button that hangs over its edge.
+        @include media.max-laptop {
+            padding: 12px;
+            height: 100%;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+    }
+
+    .listing-sidebar__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        // As tall as the close button, so the title lines up with it, and
+        // clear of the half of it that sits inside the panel.
+        @include media.max-laptop {
+            padding-right: 12px;
+            min-height: 40px;
+        }
+    }
+
+    // Drawer only. Straddles the panel's top-right edge: the outer half sits
+    // over the strip of backdrop the panel leaves (width: calc(100% - 40px)).
+    // Pinned while the body scrolls under it; z-index keeps it above rows
+    // that are themselves positioned (.filter-checkbox).
+    .listing-sidebar__close {
+        display: none;
+
+        @include media.max-laptop {
+            display: grid;
+            position: absolute;
+            top: 12px;
+            right: 0;
+            place-items: center;
+            transform: translateX(50%);
+            z-index: 1;
+            transition: background 0.2s;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+            border: 1px solid $stroke-default;
+            border-radius: 50%;
+            background: $surface-primary;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            color: $text-basic;
+            stroke-width: 1.5; // icon-close draws a 1-unit stroke by default
+
+            &:hover {
+                background: $dropdown-surface-color-hover;
+            }
+
+            &:focus-visible {
+                outline: 2px solid $primary-hover;
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .sidebar-btn__close {
+        width: 100%;
+
+        @include media.min-laptop {
+            display: none;
+        }
+    }
+
+    .listing-status {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+
+        .listing-status-label {
+            display: flex;
+            flex-flow: row nowrap;
+            align-items: center;
+            gap: 6px;
+
+            .status-label__title {
+                color: $text-light;
+            }
+
+            .status-label__info {
+                color: $text-accent;
+                font-weight: 600;
+            }
+        }
+    }
+}

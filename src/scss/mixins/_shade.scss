@@ -1,0 +1,27 @@
+// Shades laid over a photo, so a heart button or text on it stays readable.
+
+// Dark at the top and bottom edges, clear in the middle.
+$shade-edges: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 50%) 0%,
+    rgb(0 0 0 / 25%) 10%,
+    rgb(0 0 0 / 15%) 15%,
+    rgb(0 0 0 / 7%) 25%,
+    rgb(0 0 0 / 0.01%) 35%,
+    rgb(0 0 0 / 0.01%) 65%,
+    rgb(0 0 0 / 7%) 75%,
+    rgb(0 0 0 / 15%) 85%,
+    rgb(0 0 0 / 25%) 90%,
+    rgb(0 0 0 / 50%) 100%
+);
+
+// Dark at the bottom edge only.
+$shade-bottom: linear-gradient(
+    0deg,
+    rgb(0 0 0 / 50%) 0%,
+    rgb(0 0 0 / 25%) 10%,
+    rgb(0 0 0 / 15%) 15%,
+    rgb(0 0 0 / 7%) 25%,
+    rgb(0 0 0 / 0.01%) 35%,
+    rgb(0 0 0 / 0%) 100%
+);

@@ -1,0 +1,42 @@
+// Panel and form fade-ins, and what reduced motion turns off. Last in the
+// index so its overrides win over the same selectors in other partials.
+
+// Its own name: the global `fadeIn` in _comments.scss (app.css) slides the
+// other way, and this file loads after it for logged-in users.
+@keyframes launchpad-fade-in {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.launchpad-panel-wrapper:not([hidden]),
+.password-form:not([hidden]),
+.profile-form:not([hidden]),
+.profile-card:not([hidden]),
+.launchpad-grid__container:not([hidden]),
+.launchpad-form__container:not([hidden]) {
+    animation: launchpad-fade-in 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .launchpad-panel-wrapper:not([hidden]),
+    .password-form:not([hidden]),
+    .profile-form:not([hidden]),
+    .profile-card:not([hidden]),
+    .launchpad-grid__container:not([hidden]),
+    .launchpad-form__container:not([hidden]) {
+        animation: none;
+    }
+
+    .launchpad-tabs .launchpad-tab,
+    .launchpad-tabs .launchpad-tab .launchpad-tab__icon,
+    .opportunity-card--inner {
+        transition: none;
+    }
+}

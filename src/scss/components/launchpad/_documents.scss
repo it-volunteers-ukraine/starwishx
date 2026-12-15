@@ -1,0 +1,54 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// Document uploads in the opportunity form: the button and the file chips.
+
+.document-btn {
+    svg {
+        width: 24px;
+        height: 24px;
+        color: $icon-color-accent;
+    }
+
+    .document-btn__icon {
+        fill: $icon-color-accent;
+        color: $icon-color-accent;
+    }
+}
+
+.btn-chip--document {
+    gap: 8px;
+
+    @include max-tablet {
+        border-radius: $radius-input;
+    }
+
+    .btn-chip--document__icon {
+        min-width: 18px;
+        color: $icon-color-accent;
+    }
+
+    .btn-chip--document__content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+
+        @include max-tablet {
+            flex-wrap: wrap;
+        }
+    }
+
+    .btn-chip--document__link {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+.documents-chips {
+    .btn-chip {
+        border: 1px dashed $input-color-border-default;
+        border-radius: 12px;
+        padding: 14px 25px;
+    }
+}

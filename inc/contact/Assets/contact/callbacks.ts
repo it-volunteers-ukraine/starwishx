@@ -21,6 +21,7 @@ export const contactCallbacks = {
     const factory = window.intlTelInput;
     if (!(ref instanceof HTMLInputElement) || !factory) return;
 
+    const { state } = contactStore();
     const widget = factory(ref, {
       initialCountry: "auto",
       geoIpLookup(success: (iso2: string) => void, failure: () => void): void {
@@ -34,7 +35,7 @@ export const contactCallbacks = {
           .catch(() => failure());
       },
       countryOrder: ["ua", "pl", "de", "us", "gb"],
-      excludeCountries: ["ru"],
+      excludeCountries: state.config.excludedPhoneCountries,
       nationalMode: true,
       formatAsYouType: true,
       strictMode: true,
@@ -42,7 +43,6 @@ export const contactCallbacks = {
     });
     setPhoneWidget(widget);
 
-    const { state } = contactStore();
     ref.addEventListener("blur", () => {
       try {
         const full = widget.getNumber();

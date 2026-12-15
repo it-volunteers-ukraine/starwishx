@@ -1,0 +1,72 @@
+@use "../../variables" as *;
+@use "mixins" as *;
+
+// The opportunity form's locations: chosen chips and the search dropdown.
+
+.locations-selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.locations-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 12px;
+    border: 1px dashed $primary-hover;
+    border-radius: $radius-input;
+    padding: 10px;
+    min-height: 40px;
+}
+
+.location-search-wrapper {
+    position: relative;
+
+    .location-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        z-index: 100;
+        margin: 4px 0 0;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+        border: 1px solid $input-color-border-default;
+        border-radius: $radius-input;
+        background: $surface-primary;
+        padding: 8px;
+        padding-right: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+        list-style: none;
+
+        @include thin-scrollbar;
+
+        .location-result-item {
+            display: flex;
+            justify-content: space-between;
+            transition: $animations;
+            cursor: pointer;
+            border-radius: $radius-input;
+            background-color: $surface-primary;
+            padding: 4px 10px;
+
+            &:hover,
+            &:focus-visible {
+                outline: none;
+                background: $dropdown-surface-color-selected;
+            }
+
+            &:active,
+            &:active:hover {
+                background-color: $dropdown-surface-color-pressed;
+            }
+
+            .loc-meta {
+                opacity: 0.6;
+                font-size: 0.75em;
+            }
+        }
+    }
+}

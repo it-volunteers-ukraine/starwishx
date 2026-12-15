@@ -1,0 +1,362 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// The Launchpad forms: opportunity, profile, security and password.
+// The checkbox look is in ../_checkbox.scss (app.css).
+
+.launchpad-form,
+.profile-form,
+.security-form,
+.password-form {
+    padding-left: 2px;
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="date"],
+    input[type="tel"],
+    textarea,
+    select {
+        transition: border-color $animations;
+        border: 1px solid $input-color-border-filled;
+        border-radius: $radius-input;
+        background: $input-color-surface-default;
+        padding: 12px;
+        width: 100%;
+        color: $text-dark;
+        font-size: 1rem;
+
+        &::placeholder {
+            color: $input-color-text-default;
+        }
+
+        &:focus {
+            outline: none;
+            box-shadow: 0 0 0 1px $input-color-border-filled;
+            border-color: $input-color-border-filled;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            background: $input-color-surface-disabled;
+            color: $input-color-text-disabled;
+        }
+    }
+
+    // Room for intl-tel-input's country button.
+    #lp-phone {
+        padding-left: 89px !important;
+        font-size: inherit;
+
+        @include min-tabland {
+            padding-left: 93px !important;
+        }
+    }
+
+    .form-group-card {
+        margin-bottom: 2rem;
+
+        .group-card-title {
+            margin-bottom: 1rem;
+            color: $text-dark;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 1rem;
+        width: 100%;
+
+        label,
+        > legend {
+            margin-left: 2px;
+            color: $text-basic;
+            font-size: 0.85rem;
+        }
+
+        // A rendered legend is not a flex item, so the gap under it is its own.
+        > legend {
+            margin-bottom: 6px;
+        }
+
+        .label-required::after {
+            margin-left: 3px;
+            content: "*";
+            color: $icon-color-error;
+            font-weight: bold;
+        }
+
+        .label-info {
+            border-radius: $radius-badge;
+            background-color: rgb(122 90 228 / 10%);
+            padding: 4px;
+        }
+    }
+
+    // Checkbox groups are <fieldset class="form-field"> labelled by a <legend>.
+    // Undo the fieldset's min-content floor so their grids shrink on phones.
+    fieldset.form-field {
+        min-inline-size: 0;
+    }
+
+    // "(max. N)" in a multi-select legend; keeps the legend's colour.
+    .form-field__limit {
+        white-space: nowrap;
+    }
+
+    .form-field__hint {
+        color: $text-light;
+        font-size: 0.95rem;
+    }
+
+    .form-field__footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .char-counter {
+        margin-left: auto;
+        color: $text-light;
+        font-size: 0.75rem;
+
+        &--warn {
+            color: $icon-color-error;
+            font-weight: 600;
+        }
+    }
+
+    .form-field-locations {
+        border: 1px dashed $input-color-border-filled;
+        border-radius: $radius-input;
+        padding: 4px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 1rem;
+
+        @include max-tablet {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        > .form-field {
+            flex: 1;
+        }
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0 0;
+        border-top: 1px solid $input-color-border-default;
+        padding-top: 1rem;
+
+        &--delete {
+            padding-top: 0;
+
+            .btn-profile-delete {
+                gap: 4px;
+                margin-left: auto;
+
+                svg {
+                    color: $icon-color-error;
+                }
+            }
+        }
+    }
+}
+
+// After the shared block: `.form-actions` here overrides its margin.
+.profile-form {
+    .show-more {
+        display: flex;
+        position: relative;
+        justify-content: center;
+        align-items: center;
+        margin-top: 10px;
+
+        // Dashed rules either side of the button.
+        &::before,
+        &::after {
+            position: absolute;
+            flex: 1;
+            margin: 0 15px;
+            border-bottom: 1px dashed $input-color-border-hover;
+            width: calc((100% - 180px) / 2);
+            content: "";
+        }
+
+        &::before {
+            left: 0;
+        }
+
+        &::after {
+            right: 0;
+        }
+    }
+
+    .form-actions {
+        margin-top: 0;
+    }
+
+    .field-notifications {
+        margin-top: 1.2rem;
+        margin-bottom: 0;
+    }
+
+    .launchpad-grid-auto {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 10px;
+
+        @include max-laptop {
+            & > *:last-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @include min-tablet {
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        }
+    }
+
+    .form-field--disabled[type="email"] {
+        background: rgba($dropdown-surface-color-pressed, 0.2);
+        color: $text-light;
+    }
+}
+
+.launchpad-form {
+    &-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+
+        @include max-mobile {
+            flex-wrap: wrap;
+            gap: 20px;
+
+            .btn-secondary__small {
+                margin-left: auto;
+            }
+        }
+    }
+
+    &__container {
+        transition: background 0.4s ease-in-out;
+        border-radius: $radius-xl;
+        background: $surface-violet;
+        padding: 32px;
+
+        .btn-secondary__small {
+            background: $surface-primary;
+            min-width: 112px;
+
+            &:hover {
+                background-color: $buttons-color-background-secondary-hover;
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                background: $buttons-color-background-secondary-disabled;
+                color: $buttons-color-text-secondary-disabled;
+            }
+        }
+
+        @include max-tablet {
+            padding: 32px 6px;
+        }
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+
+        button:last-child {
+            margin-left: auto;
+        }
+    }
+}
+
+.password-form {
+    max-width: 520px;
+}
+
+// The email field with its "Change" button inside it.
+.form-field__group {
+    position: relative;
+
+    .btn-changemail {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        border: unset;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+}
+
+// After the shared inputs, whose padding these override.
+.input-iconed {
+    display: inline-block;
+    position: relative;
+    width: 100%;
+
+    input[type="text"] {
+        padding-left: 36px;
+    }
+
+    svg {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        fill: currentcolor;
+        width: 16px;
+        height: 16px;
+        pointer-events: none; // Clicks go to the input.
+        color: #666;
+    }
+}
+
+.input-date-iconed {
+    position: relative;
+    color: $icon-color-accent;
+
+    // The native picker icon is replaced by the button below.
+    input[type="date"] {
+        appearance: textfield;
+        padding-right: 44px;
+        height: 44px;
+        min-height: 44px;
+
+        &::-webkit-calendar-picker-indicator,
+        &::-webkit-clear-button,
+        &::-webkit-inner-spin-button {
+            display: none;
+        }
+    }
+
+    .input-date-iconed__btn {
+        display: inline-flex;
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        justify-content: center;
+        align-items: center;
+        transform: translateY(-50%);
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        padding: 0;
+        width: 28px;
+        height: 28px;
+    }
+}

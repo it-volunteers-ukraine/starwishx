@@ -1,0 +1,157 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// A panel's header: title group, the control bar (filters and the layout
+// switcher) and the "add" button.
+
+.launchpad-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+
+    hgroup {
+        flex: 1 1 100%;
+        max-width: 780px;
+
+        @include min-laptop {
+            flex: 1 1 auto;
+        }
+    }
+
+    .panel-title {
+        margin-bottom: 0.5rem;
+        color: $text-dark;
+        font-weight: 600;
+        font-size: 2rem;
+        line-height: 1.2;
+
+        @include max-tablet {
+            font-size: 1.5rem;
+        }
+    }
+
+    .panel-description {
+        margin: 0;
+        color: $text-light;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .launchpad-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+        width: 100%;
+
+        @include min-laptop {
+            order: 3;
+        }
+
+        @include max-mobile {
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .launchpad-filters {
+            padding: 10px 9px;
+
+            @include max-tablet {
+                margin-bottom: 20px;
+                padding: 0;
+            }
+
+            .filter-label {
+                color: $text-light;
+                font-weight: 600;
+                font-size: 18px;
+            }
+
+            .filter-checkboxes {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                margin-top: 4px;
+                color: $text-light;
+                font-size: 0.85rem;
+
+                @include max-mobile {
+                    display: inline-flex;
+                    justify-content: space-between;
+                    gap: 6px;
+                    width: 100%;
+                }
+
+                .filter-checkbox {
+                    align-items: flex-end;
+
+                    @include max-tablet {
+                        gap: 3px;
+                    }
+                }
+            }
+        }
+
+        .layout-switcher {
+            @include max-tablet {
+                display: none;
+                order: -1;
+                margin-left: auto;
+            }
+
+            .btn-group-toggle {
+                display: inline-flex;
+                border-radius: 8px;
+                background: $surface-violet;
+                padding: 4px;
+
+                // Visually hidden radio; its label is the button.
+                .layout-check {
+                    position: absolute;
+                    margin: -1px;
+                    padding: 0;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                    clip: rect(0, 0, 0, 0);
+                    border: 0;
+                    white-space: nowrap;
+
+                    &:checked + .layout-btn {
+                        box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+                        background: $surface-primary;
+                        color: $icon-color-accent;
+                    }
+                }
+
+                .layout-btn {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    transition: all 0.2s ease;
+                    cursor: pointer;
+                    border-radius: 6px;
+                    padding: 6px 12px;
+                    color: $text-light;
+
+                    .btn-chip__icon {
+                        color: $buttons-color-background-primary-default;
+                    }
+
+                    &:hover {
+                        color: $text-dark;
+                    }
+                }
+            }
+        }
+    }
+
+    .btn-opportunity__add {
+        flex-shrink: 0;
+        margin-top: 0.5rem;
+    }
+}

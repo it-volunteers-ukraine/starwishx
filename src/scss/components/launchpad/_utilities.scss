@@ -1,0 +1,70 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// Small helpers used across panels: grids, spacing, blur, the asterisk.
+
+.launchpad-grid-3-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+
+    @include min-tablet {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include min-laptop {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.launchpad-grid-3-col--sm {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+
+    @include max-laptop {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include max-tablet {
+        grid-template-columns: 2fr;
+    }
+}
+
+.launchpad-grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.placeholder-box {
+    margin: 20px 0 0;
+
+    @include max-tablet {
+        margin: 1.5rem 0;
+    }
+}
+
+.blurred {
+    filter: blur(5px);
+    transition: filter 0.3s ease;
+    cursor: pointer;
+    user-select: none;
+}
+
+.unblurred {
+    filter: blur(0);
+}
+
+.explanation-block {
+    border: 1px dashed $input-color-border-filled;
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.asterisk::before {
+    margin-right: 3px;
+    content: "*";
+    color: $icon-color-error;
+    font-weight: bold;
+}

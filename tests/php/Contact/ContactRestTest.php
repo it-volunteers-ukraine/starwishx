@@ -8,7 +8,8 @@
  * none is enabled here (no ACF options), so a valid message ends at
  * 500 no_channel - past every check.
  *
- * Also: the contact page's template loads the form's assets.
+ * Also: blocked senders, excluded phone countries and the send log; the
+ * contact page's template loads the form's assets.
  *
  * File: tests/php/Contact/ContactRestTest.php
  */
@@ -22,6 +23,10 @@ use Contact\Channels\ChannelDispatcher;
 use Contact\Channels\ChannelInterface;
 use Contact\Core\ContactCore;
 use Contact\Dto\ContactMessage;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger as MonologLogger;
+use Monolog\LogRecord;
+use Shared\Log\Logger;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -37,11 +42,19 @@ final class ContactRestTest extends WP_UnitTestCase
         'message' => 'Hello',
     ];
 
+    /** Takes what the module logs, in place of the log file. */
+    private TestHandler $log;
+
     #[\Override]
     public function set_up(): void
     {
         parent::set_up();
         wp_set_current_user(0);
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+
+        $this->log = new TestHandler();
+        new \ReflectionProperty(Logger::class, 'channels')
+            ->setValue(null, ['Contact' => new MonologLogger('Contact', [$this->log])]);
 
         // Routes register on rest_api_init: a fresh server per test.
         global $wp_rest_server;
@@ -54,7 +67,22 @@ final class ContactRestTest extends WP_UnitTestCase
     {
         global $wp_rest_server;
         $wp_rest_server = null;
+        Logger::reset();
         parent::tear_down();
+    }
+
+    /**
+     * The context of each send logged so far.
+     *
+     * @return list<array<mixed>>
+     */
+    private function sends(): array
+    {
+        $sends = array_filter(
+            $this->log->getRecords(),
+            static fn (LogRecord $record): bool => $record->message === 'Form submission'
+        );
+        return array_values(array_map(static fn (LogRecord $record): array => $record->context, $sends));
     }
 
     /**
@@ -231,6 +259,107 @@ final class ContactRestTest extends WP_UnitTestCase
         $this->assertInstanceOf(WP_Error::class, $response);
         $this->assertSame('no_channel', $response->get_error_code());
         $this->assertCount(0, $disabled->sent);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function blockedEmails(): iterable
+    {
+        yield '.ru' => ['scam@example.ru'];
+        yield 'upper case' => ['scam@EXAMPLE.RU'];
+        yield 'subdomain' => ['scam@mail.example.ru'];
+        yield '.su' => ['scam@example.su'];
+        yield '.by' => ['scam@example.by'];
+        yield '.ir' => ['scam@example.ir'];
+        yield '.рф' => ['scam@xn--e1afmkfd.xn--p1ai'];
+        yield '.бел' => ['scam@xn--e1afmkfd.xn--90ais'];
+    }
+
+    /** @dataProvider blockedEmails */
+    public function test_a_blocked_sender_is_dropped_and_told_it_was_sent(string $email): void
+    {
+        $channel = self::channel(true);
+
+        $blocked = self::send([$channel], ['email' => $email] + self::VALID);
+        $this->assertCount(0, $channel->sent);
+        $this->assertSame([['result' => 'blocked', 'email' => $email, 'ip' => '127.0.0.1']], $this->sends());
+
+        // The same answer as a message that went out.
+        $sent = self::send([$channel]);
+        $this->assertCount(1, $channel->sent);
+        $this->assertInstanceOf(WP_REST_Response::class, $blocked);
+        $this->assertInstanceOf(WP_REST_Response::class, $sent);
+        $this->assertSame($sent->get_status(), $blocked->get_status());
+        $this->assertSame($sent->get_data(), $blocked->get_data());
+    }
+
+    public function test_a_blocked_sender_still_sees_its_mistakes(): void
+    {
+        $response = self::send([self::channel(true)], ['email' => 'a@example.ru', 'message' => ''] + self::VALID);
+
+        $this->assertInstanceOf(WP_Error::class, $response);
+        $this->assertSame('invalid_data', $response->get_error_code());
+        $this->assertSame([], $this->sends());
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function lookalikeEmails(): iterable
+    {
+        yield 'local part' => ['a.ru@example.com'];
+        yield 'second level' => ['a@example.ru.com'];
+        yield 'longer ending' => ['a@example.run'];
+    }
+
+    /** @dataProvider lookalikeEmails */
+    public function test_only_the_ending_of_the_address_blocks(string $email): void
+    {
+        $channel = self::channel(true);
+
+        $this->assertInstanceOf(
+            WP_REST_Response::class,
+            self::send([$channel], ['email' => $email] + self::VALID)
+        );
+        $this->assertCount(1, $channel->sent);
+    }
+
+    public function test_a_phone_from_an_excluded_country_is_refused(): void
+    {
+        if (!class_exists(\libphonenumber\PhoneNumberUtil::class)) {
+            $this->markTestSkipped('Needs libphonenumber (ACF Phone Number plugin).');
+        }
+
+        $channel = self::channel(true);
+        foreach (['+79161234567', '+77011234567'] as $phone) {
+            $response = self::send([$channel], ['phone' => $phone] + self::VALID);
+            $this->assertInstanceOf(WP_Error::class, $response);
+            $this->assertSame('phone_invalid', $response->get_error_code());
+        }
+        $this->assertCount(0, $channel->sent);
+    }
+
+    public function test_every_send_is_logged_with_its_result_email_and_ip(): void
+    {
+        $down = self::channel(new WP_Error('down', 'Down'));
+        $from = ['email' => 'olena@example.com', 'ip' => '127.0.0.1'];
+
+        (void) self::send([$down, self::channel(true)]);
+        (void) self::send([$down]);
+        (void) self::send([]);
+
+        $this->assertSame([
+            ['result' => 'sent'] + $from + ['failures' => ['stand-in']],
+            ['result' => 'failed'] + $from + ['failures' => ['stand-in']],
+            ['result' => 'no_channel'] + $from,
+        ], $this->sends());
+    }
+
+    public function test_spam_is_logged_and_cannot_forge_lines(): void
+    {
+        (void) self::send([], ['honeypot' => 'bot', 'email' => "a@example.com\n[forged]"] + self::VALID);
+        (void) self::send([], ['name' => 'https://spam.example'] + self::VALID);
+
+        $sends = $this->sends();
+        $this->assertSame(['spam', 'spam'], array_column($sends, 'result'));
+        $this->assertStringNotContainsString("\n", (string) $sends[0]['email']);
     }
 
     public function test_the_contact_page_template_loads_the_form(): void

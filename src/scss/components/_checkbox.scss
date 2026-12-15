@@ -1,0 +1,98 @@
+@use "../variables" as *;
+
+/* ======================================
+   CUSTOM CHECKBOX
+   ======================================
+   One look for every theme checkbox: the gateway's "Remember me", the
+   listing filters and the Launchpad forms. It lives in app.css, which
+   every visitor loads: the reset gives inputs `appearance: none`, so a
+   checkbox without these rules has no box at all (0×0). */
+.gateway-checkbox,
+.filter-checkbox,
+.form-field--checkbox,
+.launchpad-form__checkbox {
+    display: inline-flex;
+    position: relative;
+    gap: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    user-select: none;
+
+    input[type="checkbox"] {
+        position: relative;
+        flex: 0 0 20px;
+        appearance: none;
+        transition: all 0.2s ease-in-out;
+        cursor: pointer;
+        margin: 0;
+        border: 1px solid $stroke-default;
+        border-radius: 4px;
+        background-color: $surface-primary;
+        width: 20px;
+        height: 20px;
+
+        &:hover {
+            border-color: $input-color-border-hover;
+        }
+
+        // Checked: the golden yellow box (#fac625).
+        &:checked {
+            border-color: $icon-color-fill;
+            background-color: $icon-color-fill;
+        }
+
+        // The checkmark: an L-shape rotated, drawn with borders.
+        &::after {
+            position: absolute;
+            top: 0;
+            left: 5px;
+            transform: rotate(45deg) scale(0.8);
+            opacity: 0;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: solid $icon-color-primary;
+            border-width: 0 1px 1px 0;
+            width: 7px;
+            height: 13px;
+            content: "";
+        }
+
+        &:checked::after {
+            transform: rotate(45deg) scale(1);
+            opacity: 1;
+        }
+
+        // Indeterminate: a dash (a parent category with some children ticked).
+        &.is-indeterminate,
+        &:indeterminate {
+            border-color: $icon-color-fill;
+            background-color: $icon-color-fill;
+
+            &::after {
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 1;
+                border: none;
+                background-color: $icon-color-primary;
+                width: 10px;
+                height: 2px;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-hover;
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+    }
+
+    // Disabled, e.g. an option past a selection limit (state.is…OptionDisabled).
+    // Inactive controls are exempt from the contrast minimum (WCAG 1.4.3).
+    &:has(input:disabled) {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

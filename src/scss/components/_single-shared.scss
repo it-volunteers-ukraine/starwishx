@@ -1,0 +1,261 @@
+@use "../variables" as *;
+@use "../mixins/media";
+@use "../mixins/shade" as *;
+
+// What the single project, opportunity and news pages share. Placeholders:
+// each page file @extends them, so every rule is output once, here, with
+// the pages' selectors grouped (smaller than mixins, same specificity).
+
+// Main column + aside, side by side from 768px.
+%single-layout {
+    display: flex;
+    flex-flow: column wrap;
+
+    @include media.min-tablet {
+        flex-flow: row nowrap;
+    }
+}
+
+// Figure + article, side by side from 1440px. The gap is per page.
+%single-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-flow: column wrap;
+
+    @include media.min-laptop {
+        flex-flow: row nowrap;
+    }
+}
+
+// The aside with the latest news list.
+%single-aside {
+    @include media.max-tablet {
+        margin-bottom: 80px;
+    }
+
+    @include media.min-tablet {
+        flex: 0 0 325px;
+    }
+
+    @include media.min-laptop {
+        flex: 0 0 425px;
+    }
+
+    .news-container {
+        @include media.min-tablet {
+            margin-left: 12px;
+            border-left: 4px solid $surface-violet;
+            padding-left: 20px;
+        }
+    }
+
+    .lnew-main_title {
+        margin-bottom: 24px;
+    }
+
+    .lnew-item {
+        &:not(:last-child) {
+            margin-bottom: 18px;
+        }
+
+        .lnew-date {
+            margin-bottom: 2px;
+            color: $text-light;
+            font-size: 14px;
+        }
+    }
+}
+
+// The featured image of an opportunity or news post. Below 1440px a post
+// without an image shows no figure at all.
+%single-featured-figure {
+    position: relative;
+    border-radius: $radius-image;
+    background-color: $buttons-color-background-secondary-hover;
+    height: 320px;
+    overflow: hidden;
+
+    &::before {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        background: $shade-edges;
+        content: "";
+    }
+
+    .featured-figure__image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    @include media.min-tabland {
+        flex: 0 0 325px;
+        height: 240px;
+    }
+
+    @include media.min-laptop {
+        flex: 0 0 425px;
+        height: 280px;
+    }
+
+    @include media.max-laptop {
+        &:has(.featured-image__placeholder) {
+            display: none;
+        }
+    }
+
+    .featured-image__placeholder {
+        display: flex;
+        position: absolute;
+        justify-content: center;
+        align-items: center;
+        inset: 0;
+        color: $text-light;
+
+        .card-image__fallback--icon {
+            width: 64px;
+            height: 64px;
+        }
+    }
+}
+
+// The "Share" link with its icon.
+%single-share {
+    display: inline-flex;
+    column-gap: 9px;
+    align-items: center;
+
+    .icon-share {
+        width: 18px;
+        height: 18px;
+        color: $icon-color-accent;
+    }
+}
+
+// An info card's label, e.g. a date with its calendar icon.
+%info-card-title {
+    display: inline-flex;
+    column-gap: 4px;
+    align-items: center;
+    color: $text-light;
+    font-size: 1rem;
+
+    .info-card__icon {
+        width: 18px;
+        height: 18px;
+        color: $icon-color-accent;
+    }
+}
+
+// The post's own content (the editor's blocks).
+%entry-content {
+    a {
+        color: $text-accent;
+    }
+
+    h2 {
+        color: $text-accent;
+        font-weight: 600;
+        font-size: 18px;
+        line-height: 1.2;
+
+        @include media.min-desktop {
+            font-size: 20px;
+        }
+    }
+
+    p {
+        margin-top: 16px;
+    }
+
+    ul,
+    ol {
+        margin-top: 16px;
+        margin-bottom: 12px;
+        margin-left: 1.5rem;
+    }
+
+    // The reset removes list markers; content lists get them back.
+    ul {
+        list-style: disc;
+
+        li {
+            list-style: disc;
+        }
+    }
+
+    ol.wp-block-list {
+        list-style: decimal;
+
+        li {
+            list-style: decimal;
+        }
+    }
+
+    h2,
+    h3 {
+        margin-top: 24px;
+
+        @include media.min-laptop {
+            margin-top: 32px;
+        }
+    }
+
+    .wp-block-embed {
+        margin-top: 16px;
+        overflow: hidden;
+
+        iframe {
+            border-radius: $radius-image;
+            width: 100%;
+            min-height: 400px;
+        }
+
+        // A video keeps its shape and shrinks with the column.
+        &.is-type-video iframe {
+            aspect-ratio: 16 / 9;
+            height: auto;
+            min-height: 0;
+        }
+    }
+
+    .wp-block-gallery {
+        margin-top: 16px;
+
+        figure {
+            border-radius: $radius-image;
+            overflow: hidden;
+        }
+    }
+
+    .wp-block-image {
+        margin-top: 16px;
+        overflow: hidden;
+
+        img {
+            border-radius: $radius-image;
+            max-width: 100%;
+            height: auto;
+        }
+    }
+
+    // Theme blocks inside content lose their page-level padding.
+    .section {
+        padding: 0;
+
+        .container {
+            padding: 0;
+        }
+    }
+
+    .faq-inner {
+        @include media.max-tabland {
+            .accordion {
+                margin-left: 0;
+            }
+        }
+    }
+}
