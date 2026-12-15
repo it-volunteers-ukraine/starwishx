@@ -111,6 +111,7 @@ beforeEach(() => {
       nonce: "nonce-1",
       restUrl: REST_URL,
       charLimit: 500,
+      excludedPhoneCountries: ["ru", "kz"],
       messages: MESSAGES,
     },
     fields: { name: "", phone: "", email: "", message: "" },
@@ -369,7 +370,7 @@ describe("initPhone", () => {
     contactCallbacks.initPhone();
     expect(window.intlTelInput).toHaveBeenCalledWith(
       inputs.phone,
-      expect.objectContaining({ excludeCountries: ["ru"] }),
+      expect.objectContaining({ excludeCountries: ["ru", "kz"] }),
     );
 
     fillIn();

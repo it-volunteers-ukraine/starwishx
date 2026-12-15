@@ -37,6 +37,32 @@ final class PhonePolicy
     }
 
     /**
+     * The country a number belongs to, ISO 3166-1 alpha-2 in lower case.
+     *
+     * Null when it can't be told: not a valid number, or libphonenumber (ACF
+     * Phone Number plugin) isn't active.
+     *
+     * @param string $number  As validate() takes it.
+     * @param string $country Where a number without a + prefix is from.
+     */
+    public static function countryOf(string $number, string $country = 'ua'): ?string
+    {
+        if (!class_exists(\libphonenumber\PhoneNumberUtil::class)) {
+            return null;
+        }
+
+        $util = \libphonenumber\PhoneNumberUtil::getInstance();
+
+        try {
+            $region = $util->getRegionCodeForNumber($util->parse($number, strtoupper($country)));
+        } catch (\libphonenumber\NumberParseException) {
+            return null;
+        }
+
+        return is_string($region) ? strtolower($region) : null;
+    }
+
+    /**
      * Full validation via Google's libphonenumber.
      */
     private static function validateWithLibphone(string $number, string $country): bool|WP_Error

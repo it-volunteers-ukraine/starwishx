@@ -3,8 +3,13 @@
 /**
  * Shared\Log\Logger — static facade over Monolog 3.x.
  *
- * Writes to wp-content/uploads/sw/app-YYYY-MM-DD.log via Monolog's
+ * Writes to wp-content/uploads/sw/app-<secret>-YYYY-MM-DD.log via Monolog's
  * RotatingFileHandler, which auto-prunes files older than RETENTION_DAYS.
+ *
+ * uploads/ is served to the web and the log holds emails and IPs. The
+ * .htaccess only stops Apache, so the file name carries a secret derived from
+ * the site's salts. Changing the salts starts a new name: files under the old
+ * one are no longer pruned, delete them by hand.
  *
  * Monolog 3 is PSR-3 compatible; this facade keeps a simpler static call
  * shape (`Logger::info($module, $message, $context)`) so call sites don't
@@ -20,13 +25,13 @@ namespace Shared\Log;
 
 use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\RotatingFileHandler;
+use Monolog\Handler\WhatFailureGroupHandler;
 use Monolog\Level;
 use Monolog\Logger as MonologLogger;
 
 final class Logger
 {
     private const DIR            = 'sw';
-    private const FILENAME       = 'app.log';
     private const RETENTION_DAYS = 30;
 
     /** @var array<string, MonologLogger> */
@@ -92,7 +97,9 @@ final class Logger
                 true    // ignoreEmptyContextAndExtra
             ));
 
-            $logger->pushHandler($handler);
+            // A log that can't be written (full disk, permissions) must not
+            // fail the request it describes.
+            $logger->pushHandler(new WhatFailureGroupHandler([$handler]));
         }
 
         self::$channels[$name] = $logger;
@@ -121,6 +128,8 @@ final class Logger
             }
         }
 
-        return $dir . DIRECTORY_SEPARATOR . self::FILENAME;
+        $secret = substr(wp_hash('starwishx-log'), 0, 20);
+
+        return $dir . DIRECTORY_SEPARATOR . "app-{$secret}.log";
     }
 }

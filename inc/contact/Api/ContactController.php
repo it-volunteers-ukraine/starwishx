@@ -9,6 +9,10 @@
  * refused (RestArg::string); values are cut at the form's limits, sanitised,
  * then delivered through every enabled channel (ChannelDispatcher).
  *
+ * Senders SenderPolicy blocks get the usual success, but nothing is
+ * delivered. Each send is logged with its result, email and IP; typing
+ * mistakes and rate-limited requests are not, so a flood can't fill the disk.
+ *
  * File: inc/contact/Api/ContactController.php
  */
 
@@ -19,8 +23,10 @@ namespace Contact\Api;
 use Contact\Channels\ChannelDispatcher;
 use Contact\Core\ContactCore;
 use Contact\Dto\ContactMessage;
+use Contact\Support\SenderPolicy;
 use Shared\Core\AbstractApiController;
 use Shared\Http\ClientIp;
+use Shared\Log\Logger;
 use Shared\Policy\EmailPolicy;
 use Shared\Policy\PhonePolicy;
 use Shared\Sanitize\InputSanitizer;
@@ -70,9 +76,11 @@ final class ContactController extends AbstractApiController
      */
     public function send(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
+        $ip = ClientIp::resolve();
+
         $rateLimited = $this->rateLimit(
             'contact',
-            ClientIp::resolve(),
+            $ip,
             self::RATE_LIMIT_MAX,
             self::RATE_LIMIT_WINDOW,
             __('Contact form', 'starwishx')
@@ -81,14 +89,15 @@ final class ContactController extends AbstractApiController
             return $rateLimited;
         }
 
-        /* ---- Honeypot: silent success to avoid tipping off bots ---- */
-        if ($this->capped($request, 'honeypot', 1) !== '') {
-            return $this->sent();
-        }
-
         /* ---- Raw input, capped at field limits (log/memory hardening) ---- */
         $rawName  = $this->capped($request, 'name', ContactCore::NAME_MAX_LENGTH);
         $rawEmail = $this->capped($request, 'email', ContactCore::EMAIL_MAX_LENGTH);
+
+        /* ---- Honeypot: silent success to avoid tipping off bots ---- */
+        if ($this->capped($request, 'honeypot', 1) !== '') {
+            $this->log('spam', $rawEmail, $ip);
+            return $this->sent();
+        }
 
         /* ---- Email: RFC 5321/5322 validation ---- */
         if ($rawEmail === '') {
@@ -102,6 +111,7 @@ final class ContactController extends AbstractApiController
 
         /* ---- Spam: links in name field ---- */
         if (InputSanitizer::containsUrl($rawName)) {
+            $this->log('spam', $rawEmail, $ip);
             return $this->error(
                 __('Links are not allowed in fields', 'starwishx'),
                 422,
@@ -128,6 +138,10 @@ final class ContactController extends AbstractApiController
             if (is_wp_error($validation)) {
                 return $this->mapServiceError($validation);
             }
+            // The widget doesn't offer these countries; a direct request could.
+            if (SenderPolicy::isExcludedPhone($phone)) {
+                return $this->error(__('Invalid phone number', 'starwishx'), 422, 'phone_invalid');
+            }
         }
 
         /* ---- Required fields ---- */
@@ -139,6 +153,12 @@ final class ContactController extends AbstractApiController
             );
         }
 
+        /* ---- Blocked senders: dropped, and told it was sent ---- */
+        if (SenderPolicy::isBlockedEmail($email)) {
+            $this->log('blocked', $email, $ip);
+            return $this->sent();
+        }
+
         /* ---- Dispatch across enabled channels ---- */
         $result = $this->dispatcher->dispatch(new ContactMessage(
             name:    $name,
@@ -148,6 +168,7 @@ final class ContactController extends AbstractApiController
         ));
 
         if ($result['attempted'] === 0) {
+            $this->log('no_channel', $email, $ip);
             return $this->error(
                 __('Server error. Please try again later.', 'starwishx'),
                 500,
@@ -156,12 +177,15 @@ final class ContactController extends AbstractApiController
         }
 
         if ($result['succeeded'] === 0) {
+            $this->log('failed', $email, $ip, $result['failures']);
             return $this->error(
                 __('Server error. Please try again later.', 'starwishx'),
                 500,
                 'delivery_failed'
             );
         }
+
+        $this->log('sent', $email, $ip, $result['failures']);
 
         return $this->sent();
     }
@@ -172,6 +196,26 @@ final class ContactController extends AbstractApiController
         $value = $request->get_param($key);
 
         return is_string($value) ? mb_substr($value, 0, $max, 'UTF-8') : '';
+    }
+
+    /**
+     * One log line per send. The email is sanitised here: Logger keeps line
+     * breaks, so a raw one could forge lines.
+     *
+     * @param 'sent'|'failed'|'no_channel'|'blocked'|'spam' $result
+     * @param list<string> $failures Ids of the channels that failed.
+     */
+    private function log(string $result, string $email, string $ip, array $failures = []): void
+    {
+        $context = ['result' => $result, 'email' => sanitize_email($email), 'ip' => $ip];
+        if ($failures !== []) {
+            $context['failures'] = $failures;
+        }
+
+        match ($result) {
+            'failed', 'no_channel' => Logger::warning('Contact', 'Form submission', $context),
+            default                => Logger::info('Contact', 'Form submission', $context),
+        };
     }
 
     private function sent(): WP_REST_Response

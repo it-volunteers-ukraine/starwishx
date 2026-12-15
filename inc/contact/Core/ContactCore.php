@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Contact\Core;
 
 use Contact\Api\ContactController;
+use Contact\Support\SenderPolicy;
 use Shared\Build\AssetFile;
 use Shared\Build\PhoneInputAssets;
 use Shared\Policy\TelegramConfigPolicy;
@@ -145,6 +146,7 @@ final class ContactCore
                 'nonce'     => wp_create_nonce('wp_rest'),
                 'restUrl'   => rest_url('contact/v1/'),
                 'charLimit' => self::MESSAGE_MAX_LENGTH,
+                'excludedPhoneCountries' => SenderPolicy::EXCLUDED_PHONE_COUNTRIES,
                 'messages'  => [
                     'required'     => __('Please fill in this field', 'starwishx'),
                     'invalidEmail' => __('Invalid email address', 'starwishx'),
