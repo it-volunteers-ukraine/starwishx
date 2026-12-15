@@ -16,41 +16,42 @@ declare(strict_types=1);
 
 namespace Launchpad\Core;
 
+use Launchpad\Api\MainController;
+use Launchpad\Api\MediaController;
+use Launchpad\Api\OpportunitiesController;
+use Launchpad\Api\ProfileController;
+use Launchpad\Api\SecurityController;
+use Launchpad\Panels\FavoritesPanel;
+use Launchpad\Panels\OpportunitiesPanel;
+use Launchpad\Panels\ProfilePanel;
+use Launchpad\Services\MediaService;
 use Launchpad\Services\OpportunitiesService;
 use Launchpad\Services\ProfileService;
-use Launchpad\Services\StatsService;
 use Launchpad\Services\SecurityService;
-use Launchpad\Services\MediaService;
+use Launchpad\Services\StatsService;
+use Shared\Build\AssetFile;
 use Shared\Build\PhoneInputAssets;
 use Shared\Policy\MessengerPolicy;
 use Shared\Policy\PasswordPolicy;
 use Shared\Policy\UsernamePolicy;
-use Shared\Build\AssetFile;
 
 final class LaunchpadCore
 {
-    // We store the services here so they live as long as the Core lives
-    /** @var array<string, object> Shared service instances */
-    private array $services = [];
-
     private static ?self $instance = null;
-    private PanelRegistry $registry;
-    private StateAggregator $stateAggregator;
-    private AccessController $accessController;
+
+    /** @var array<string, object> Shared service instances: they live as long as the Core does */
+    private readonly array $services;
 
     public static function instance(
         ?PanelRegistry $registry = null,
         ?StateAggregator $aggregator = null,
         ?AccessController $access = null
     ): self {
-        if (!self::$instance) {
-            self::$instance = new self(
-                $registry ?? new PanelRegistry(),
-                $aggregator ?? new StateAggregator(),
-                $access ?? new AccessController()
-            );
-        }
-        return self::$instance;
+        return self::$instance ??= new self(
+            $registry ?? new PanelRegistry(),
+            $aggregator ?? new StateAggregator(),
+            $access ?? new AccessController()
+        );
     }
 
     public static function reset(): void
@@ -59,40 +60,27 @@ final class LaunchpadCore
     }
 
     private function __construct(
-        PanelRegistry $registry,
-        StateAggregator $aggregator,
-        AccessController $access
+        private readonly PanelRegistry $registry,
+        private readonly StateAggregator $stateAggregator,
+        private readonly AccessController $accessController,
     ) {
-        $this->registry = $registry;
-        $this->stateAggregator = $aggregator;
-        $this->accessController = $access;
+        // Favorites is an independent module — share its instance
+        $favorites = \favorites()->service();
 
-        // Initialize services immediately
-        $this->initServices();
+        $this->services = [
+            'favorites'     => $favorites,
+            'profile'       => new ProfileService(),
+            'opportunities' => new OpportunitiesService(),
+            'security'      => new SecurityService(),
+            'stats'         => new StatsService($favorites),
+            'media'         => new MediaService(),
+        ];
 
-        // Start WordPress hooks
         $this->bootstrap();
-    }
-
-    /**
-     * Create the shared service instances.
-     */
-    private function initServices(): void
-    {
-        // Favorites is now an independent module — get the shared instance
-        $this->services['favorites']     = \favorites()->service();
-
-        $this->services['profile']       = new ProfileService();
-        $this->services['opportunities'] = new OpportunitiesService();
-        $this->services['security']      = new SecurityService();
-        // Stats depends on Favorites - we pass the shared instance here
-        $this->services['stats']         = new StatsService($this->services['favorites']);
-        $this->services['media']         = new MediaService();
     }
 
     private function bootstrap(): void
     {
-
         // Access control
         add_action('init', [$this->accessController, 'init']);
 
@@ -106,7 +94,9 @@ final class LaunchpadCore
         add_filter('gateway_auth_redirect_url', [$this, 'handleGatewayRedirect'], 10, 2);
 
         // Panel registration hook
-        add_action('init', fn() => do_action('launchpad_register_panels', $this->registry), 20);
+        add_action('init', function (): void {
+            do_action('launchpad_register_panels', $this->registry);
+        }, 20);
 
         // Register default panels
         add_action('launchpad_register_panels', [$this, 'registerDefaultPanels'], 5);
@@ -137,11 +127,10 @@ final class LaunchpadCore
      */
     public function registerDefaultPanels(PanelRegistry $registry): void
     {
-        // Register Panels with injected Services
-        $registry->register('opportunities', new \Launchpad\Panels\OpportunitiesPanel($this->services['opportunities'], $this->services['profile']), 10);
-        $registry->register('profile',       new \Launchpad\Panels\ProfilePanel($this->services['profile']), 30);
-        $registry->register('favorites',     new \Launchpad\Panels\FavoritesPanel($this->services['favorites']), 20);
-        // $registry->register('stats',         new \Launchpad\Panels\StatsPanel($this->services['stats']), 40);
+        $registry->register('opportunities', new OpportunitiesPanel($this->services['opportunities'], $this->services['profile']), 10);
+        $registry->register('favorites',     new FavoritesPanel($this->services['favorites']), 20);
+        $registry->register('profile',       new ProfilePanel($this->services['profile']), 30);
+        // Not shown yet: new StatsPanel($this->services['stats'])
     }
 
     /**
@@ -150,20 +139,17 @@ final class LaunchpadCore
      */
     public function registerRestRoutes(): void
     {
-        // Define all API controllers in the system
+        // Favorites and Comments register their own controllers.
         $controllers = [
-            // Main Controller handles the generic /state endpoint and needs the registry
-            new \Launchpad\Api\MainController($this->registry),
+            // Handles the generic /state endpoint, hence the registry
+            new MainController($this->registry),
             // Domain specific controllers handle their own CRUD logic
-            new \Launchpad\Api\ProfileController($this->services['profile']),
-            // FavoritesController is now registered by the independent Favorites module
-            new \Launchpad\Api\OpportunitiesController($this->services['opportunities'], $this->services['profile']),
-            new \Launchpad\Api\SecurityController($this->services['security']),
-            // CommentsController is now registered by the independent Comments module
-            new \Launchpad\Api\MediaController($this->services['media'], $this->services['profile']),
+            new ProfileController($this->services['profile']),
+            new OpportunitiesController($this->services['opportunities'], $this->services['profile']),
+            new SecurityController($this->services['security']),
+            new MediaController($this->services['media'], $this->services['profile']),
         ];
 
-        // Register routes for each controller
         foreach ($controllers as $controller) {
             $controller->registerRoutes();
         }
@@ -203,14 +189,6 @@ final class LaunchpadCore
 
     public function enqueueAssets(): void
     {
-        $userId = get_current_user_id();
-
-        // Always enqueue Favorites Store if user is logged in
-        // both for frontend and backend as we separate it
-        // if (is_user_logged_in()) {
-        //     $this->enqueueFavoritesStore($userId);
-        // }
-
         // Main Dashboard App
         if (is_page('launchpad') && is_user_logged_in()) {
 
@@ -219,15 +197,12 @@ final class LaunchpadCore
 
             $asset = AssetFile::read('assets/js/launchpad-store.module.js', ['@wordpress/interactivity']);
 
-            if (function_exists('wp_register_script_module')) {
-                wp_register_script_module(
-                    '@starwishx/launchpad',
-                    $asset['url'],
-                    $asset['dependencies'],
-                    $asset['version']
-                );
-                wp_enqueue_script_module('@starwishx/launchpad');
-            }
+            wp_enqueue_script_module(
+                '@starwishx/launchpad',
+                $asset['url'],
+                $asset['dependencies'],
+                $asset['version']
+            );
 
             // Infrastructure config — static per request, no routing knowledge needed.
             // wp_interactivity_state() merges on repeated calls: the template will add
@@ -257,13 +232,10 @@ final class LaunchpadCore
             ]);
         }
 
-        // Single Opportunity/Project post — Frontend Store
-        // Comments assets are now enqueued by the independent Comments module
-        if ((is_singular('opportunity') || is_singular('project')) && is_user_logged_in()) {
-            $this->enqueueFrontendStore($userId);
-        } elseif (is_singular('opportunity') || is_singular('project')) {
-            // Guest: load store without favorites data so the popup guard works
-            $this->enqueueFrontendStore(0);
+        // Single Opportunity/Project post — Frontend Store. For guests too:
+        // it opens the "log in first" popup.
+        if (is_singular(['opportunity', 'project'])) {
+            $this->enqueueFrontendStore(get_current_user_id());
         }
     }
 
@@ -284,23 +256,19 @@ final class LaunchpadCore
         // 1. Register Script
         $asset = AssetFile::read('assets/js/single-opportunity-store.module.js', ['@wordpress/interactivity']);
 
-        if (function_exists('wp_register_script_module')) {
-            wp_register_script_module(
-                '@starwishx/frontend-opportunities',
-                $asset['url'],
-                // The favorites store is a runtime dependency (store("favorites")), not an import.
-                array_merge($asset['dependencies'], ['@starwishx/favorites']),
-                $asset['version']
-            );
-            wp_enqueue_script_module('@starwishx/frontend-opportunities');
-        }
+        wp_enqueue_script_module(
+            '@starwishx/frontend-opportunities',
+            $asset['url'],
+            // The favorites store is a runtime dependency (store("favorites")), not an import.
+            [...$asset['dependencies'], '@starwishx/favorites'],
+            $asset['version']
+        );
 
         // 2. Hydrate (favorites state is now handled by FavoritesCore)
-        $postId = (int) get_the_ID();
         wp_interactivity_state('starwishx/opportunities', [
             'isUserLoggedIn' => $userId > 0,
             'canFavorite'    => get_post_status() === 'publish',
-            'isFavorite'     => $userId > 0 && function_exists('favorites') && \favorites()->isUserFavorite($postId),
+            'isFavorite'     => $userId > 0 && \favorites()->isUserFavorite((int) get_the_ID()),
         ]);
     }
 }

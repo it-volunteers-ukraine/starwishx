@@ -35,11 +35,6 @@
     flex-direction: column;
     background: $surface-primary;
 
-    .launchpad-sidebar-footer {
-        margin-top: auto;
-        padding: 1rem;
-    }
-
     @include max-tablet {
         border-right: none;
         border-bottom: 1px solid $input-color-border-default;
@@ -123,7 +118,7 @@
             }
         }
 
-        @media (prefers-contrast: high) {
+        @media (prefers-contrast: more) {
             border: 2px solid transparent;
 
             &.active {

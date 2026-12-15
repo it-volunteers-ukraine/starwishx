@@ -17,40 +17,30 @@ abstract class AbstractLaunchpadController extends BaseController
     /**
      * Authoritative namespace for this specific module.
      */
+    #[\Override]
     protected $namespace = 'launchpad/v1';
 
     /**
-     * Helper for REST permission callbacks.
-     * 
-     * This must be public. WordPress REST Server calls this 
-     * from the global scope to verify permissions.
+     * The {id} of the route itself, 0 for a route without one.
+     *
+     * Not get_param('id'): that prefers an `id` sent in the body or the
+     * query string to the one in the URL.
      */
-    public function checkPostOwner(WP_REST_Request $request): bool
+    protected function routeId(WP_REST_Request $request): int
     {
-        $id = $request->get_param('id');
-
-        if (!$id) {
-            return false;
-        }
-
-        return $this->checkOwner((int) $id);
+        return (int) ($request->get_url_params()['id'] ?? 0);
     }
 
     /**
-     * Core logic: Check if a user owns a specific post ID.
-     *
-     * This must be public to be accessible as a valid callback.
+     * Is the post in the route ({id}) the current user's own?
      */
-    public function checkOwner(?int $postId): bool
+    protected function checkPostOwner(WP_REST_Request $request): bool
     {
-        if (!$postId || !is_user_logged_in()) {
-            return false;
-        }
+        // get_post(0) would be the current post
+        $postId = $this->routeId($request);
+        $post   = $postId && is_user_logged_in() ? get_post($postId) : null;
 
-        $post = get_post($postId);
-
-        // Ensure post exists and author matches current user
-        return $post && (int) $post->post_author === get_current_user_id();
+        return $post !== null && (int) $post->post_author === get_current_user_id();
     }
 
     /**

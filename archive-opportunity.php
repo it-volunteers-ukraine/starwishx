@@ -172,9 +172,7 @@ ob_start();
                                 <span id="filter-title-s"><?php esc_html_e('Keyword search', 'starwishx'); ?></span>
                                 <span class="filter-count-badge" data-wp-text="state.filterCountLabel"></span>
                             </span>
-                            <svg class="icon-chevron">
-                                <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                            </svg>
+                            <?php sw_svg_e('icon-arrow-down', 14, class: 'icon-chevron'); ?>
                         </summary>
 
                         <div class="listing-filter-group__content">
@@ -183,7 +181,7 @@ ob_start();
                                     type="search"
                                     class="listing-search-input"
                                     aria-labelledby="filter-title-s"
-                                    maxlength="<?php echo (int) \Listing\Services\ListingService::SEARCH_MAX_LENGTH; ?>"
+                                    maxlength="<?php echo \Listing\Services\ListingService::SEARCH_MAX_LENGTH; ?>"
                                     placeholder="<?php esc_attr_e('Search by keyword...', 'starwishx'); ?>"
                                     data-wp-bind--value="state.query.s"
                                     data-wp-on--input="actions.filters.updateSearch">

@@ -6,18 +6,21 @@ namespace Listing\Filters;
 
 use Listing\Enums\Taxonomy;
 
-class BeneficiariesFilter extends AbstractTaxonomyFilter
+final class BeneficiariesFilter extends AbstractTaxonomyFilter
 {
+    #[\Override]
     protected function getTaxonomy(): Taxonomy
     {
         return Taxonomy::BENEFICIARIES;
     }
 
+    #[\Override]
     public function getId(): string
     {
         return 'beneficiaries';
     }
 
+    #[\Override]
     public function getLabel(): string
     {
         return __('Beneficiaries', 'starwishx');

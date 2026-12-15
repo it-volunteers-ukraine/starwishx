@@ -70,11 +70,11 @@ class ChatPanel extends AbstractPanel
                 </div>
             </div>
 
-            <div class="launchpad-alert launchpad-alert--error"
+            <div class="launchpad-alert launchpad-alert--error" role="alert"
                 data-wp-bind--hidden="!<?= $this->statePath('error') ?>"
                 data-wp-text="<?= $this->statePath('error') ?>"></div>
 
-            <div class="launchpad-loading"
+            <div class="launchpad-loading" role="status"
                 data-wp-bind--hidden="!<?= $this->statePath('isLoading') ?>">
                 <span class="spinner is-active"></span>
                 <?php esc_html_e('Loading...', 'starwishx'); ?>
@@ -90,14 +90,14 @@ class ChatPanel extends AbstractPanel
             <!-- Activity list -->
             <div class="chat-activity-list" data-wp-interactive="chat"
                 data-wp-bind--hidden="!state.hasItems">
-                <template data-wp-each--item="state.panelItems">
+                <template data-wp-each--item="state.panelItems" data-wp-each-key="context.item.id">
                     <div class="activity-item"
                         data-wp-class--activity-item--unread="!context.item.isRead"
                         data-wp-on--click="actions.markItemRead">
 
                         <div class="activity-item__avatar">
-                            <img data-wp-bind--src="context.item.actorAvatar"
-                                data-wp-bind--alt="context.item.actorName"
+                            <?php // The name is right next to it. ?>
+                            <img data-wp-bind--src="context.item.actorAvatar" alt=""
                                 width="40" height="40" loading="lazy" />
                         </div>
 

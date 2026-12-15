@@ -202,9 +202,7 @@ if (! function_exists('yourtheme_search_trigger')) {
   {
 ?>
     <button type="button" class="menu-item menu-item-search" aria-haspopup="dialog" aria-controls="searchModal" aria-label="<?php esc_attr_e('Search', 'starwishx'); ?>">
-      <svg class="search-icon" width="16" height="16" aria-hidden="true">
-        <use xlink:href="<?php echo esc_url(get_template_directory_uri() . '/assets/img/sprites.svg#icon-find'); ?>"></use>
-      </svg>
+      <?php sw_svg_e('icon-find', 16, class: 'search-icon'); ?>
     </button>
   <?php
   }
@@ -231,9 +229,7 @@ if (! function_exists('yourtheme_mobile_search_lang')) {
   ?>
     <div class="search-language-container">
       <button type="button" class="search-icon" aria-haspopup="dialog" aria-controls="searchModal" aria-label="<?php esc_attr_e('Search', 'starwishx'); ?>">
-        <svg width="16" height="16" aria-hidden="true">
-          <use xlink:href="<?php echo esc_url(get_template_directory_uri() . '/assets/img/sprites.svg#icon-find'); ?>"></use>
-        </svg>
+        <?php sw_svg_e('icon-find', 16); ?>
       </button>
       <!-- <div class="language-switch">
         <button class="lang-btn">УКР</button>

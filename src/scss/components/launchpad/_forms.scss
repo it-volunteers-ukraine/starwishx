@@ -31,9 +31,10 @@
             color: $input-color-text-default;
         }
 
+        // An outline, not a shadow: high-contrast mode drops shadows.
         &:focus {
-            outline: none;
-            box-shadow: 0 0 0 1px $input-color-border-filled;
+            outline: 2px solid $input-color-border-filled;
+            outline-offset: -1px;
             border-color: $input-color-border-filled;
         }
 
@@ -73,7 +74,10 @@
         width: 100%;
 
         label,
-        > legend {
+        > legend,
+        .form-field__note,
+        .label-info,
+        .exclamation-circle__error {
             margin-left: 2px;
             color: $text-basic;
             font-size: 0.85rem;
@@ -135,20 +139,6 @@
         border: 1px dashed $input-color-border-filled;
         border-radius: $radius-input;
         padding: 4px;
-    }
-
-    .form-row {
-        display: flex;
-        gap: 1rem;
-
-        @include max-tablet {
-            flex-direction: column;
-            gap: 0;
-        }
-
-        > .form-field {
-            flex: 1;
-        }
     }
 
     .form-actions {

@@ -57,13 +57,10 @@ final class RegisterForm extends AbstractForm
                         placeholder="<?php echo esc_attr_x('Latin letters, digits, . - _', 'gateway', 'starwishx'); ?>"
                         data-wp-bind--value="state.forms.<?php echo $jsId; ?>.username"
                         data-wp-bind--disabled="state.forms.<?php echo $jsId; ?>.isSubmitting"
-                        data-wp-on--input="actions.<?php echo $jsId; ?>.updateField">
-                    <span class="label-info exclamation-circle"><?php echo esc_html_x('f.ex.: Oleg12, kat33, grew.panda', 'gateway', 'starwishx'); ?></span>
-                    <span
-                        class="exclamation-circle__error"
-                        data-wp-bind--hidden="!state.forms.<?php echo $jsId; ?>.fieldErrors.username"
-                        data-wp-text="state.forms.<?php echo $jsId; ?>.fieldErrors.username">
-                    </span>
+                        data-wp-on--input="actions.<?php echo $jsId; ?>.updateField"
+                        <?= $this->invalidAttributes('gw-reg-username', 'username', 'gw-reg-username-hint') ?>>
+                    <span id="gw-reg-username-hint" class="label-info exclamation-circle"><?php echo esc_html_x('f.ex.: Oleg12, kat33, grew.panda', 'gateway', 'starwishx'); ?></span>
+                    <?= $this->fieldError('gw-reg-username', 'username') ?>
                 </div>
 
                 <div class="form-field" data-wp-class--has-error="state.forms.<?php echo $jsId; ?>.fieldErrors.email">
@@ -71,12 +68,9 @@ final class RegisterForm extends AbstractForm
                     <input type="email" id="gw-reg-email" name="email" autocomplete="email" required data-field="email"
                         data-wp-bind--value="state.forms.<?php echo $jsId; ?>.email"
                         data-wp-bind--disabled="state.forms.<?php echo $jsId; ?>.isSubmitting"
-                        data-wp-on--input="actions.<?php echo $jsId; ?>.updateField">
-                    <span
-                        class="exclamation-circle__error"
-                        data-wp-bind--hidden="!state.forms.<?php echo $jsId; ?>.fieldErrors.email"
-                        data-wp-text="state.forms.<?php echo $jsId; ?>.fieldErrors.email">
-                    </span>
+                        data-wp-on--input="actions.<?php echo $jsId; ?>.updateField"
+                        <?= $this->invalidAttributes('gw-reg-email', 'email') ?>>
+                    <?= $this->fieldError('gw-reg-email', 'email') ?>
                 </div>
 
                 <button type="submit" class="btn btn-submit" data-wp-bind--disabled="state.forms.<?php echo $jsId; ?>.isSubmitting">
@@ -89,11 +83,11 @@ final class RegisterForm extends AbstractForm
                 </button>
             </div>
 
-            <div class="gateway-alert gateway-alert--success" data-wp-bind--hidden="!state.forms.<?php echo $jsId; ?>.success">
+            <div class="gateway-alert gateway-alert--success" role="status" data-wp-bind--hidden="!state.forms.<?php echo $jsId; ?>.success">
                 <?php esc_html_e('Registration successful! Please check your email for the activation link.', 'starwishx'); ?>
             </div>
 
-            <div class="gateway-alert gateway-alert--error" data-wp-bind--hidden="!state.forms.<?php echo $jsId; ?>.error" data-wp-text="state.forms.<?php echo $jsId; ?>.error"></div>
+            <?= $this->errorAlert() ?>
 
             <div class="gateway-links">
                 <a href="?view=login" data-wp-on--click="actions.switchView"><?php esc_html_e('Back to Login', 'starwishx'); ?></a>

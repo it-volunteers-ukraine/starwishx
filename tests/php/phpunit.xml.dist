@@ -33,6 +33,12 @@
         <testsuite name="tour">
             <directory suffix="Test.php">Tour</directory>
         </testsuite>
+        <testsuite name="listing">
+            <directory suffix="Test.php">Listing</directory>
+        </testsuite>
+        <testsuite name="launchpad">
+            <directory suffix="Test.php">Launchpad</directory>
+        </testsuite>
         <testsuite name="news">
             <directory suffix="Test.php">News</directory>
         </testsuite>

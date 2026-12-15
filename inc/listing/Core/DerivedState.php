@@ -21,9 +21,9 @@ namespace Listing\Core;
 final class DerivedState
 {
     /** Longest chip label before it is cut with "…" (activeFilterChips). */
-    private const CHIP_LABEL_MAX = 33;
+    private const int CHIP_LABEL_MAX = 33;
 
-    private const CATEGORY_FACET = 'category-oportunities';
+    private const string CATEGORY_FACET = 'category-oportunities';
 
     /**
      * For wp_interactivity_state('listing', …), next to the hydrated data.
@@ -33,7 +33,7 @@ final class DerivedState
     public static function closures(): array
     {
         return [
-            // grid/getters.js
+            // grid/getters.ts
             'hasResults'                  => static fn(): bool => !empty(self::state()['results']),
             'hasMore'                     => static fn(): bool => (int) (self::state()['query']['page'] ?? 1) < (int) (self::state()['totalPages'] ?? 0),
             'resultsFoundLabel'           => static fn(): int => (int) (self::state()['totalFound'] ?? 0),
@@ -48,7 +48,7 @@ final class DerivedState
             'selectedCategoryDescription' => static fn(): string => (string) (self::selectedParent()['description'] ?? ''),
             'activeFilterChips'           => static fn(): array => self::activeFilterChips(),
             'chipRemoveLabel'             => static fn(): string => self::chipRemoveLabel(),
-            // filters/getters.js
+            // filters/getters.ts
             'filterCountLabel'            => static fn(): string => self::filterCountLabel(),
             'filterHasSelection'          => static fn(): bool => self::filterHasSelection(),
             'isPartiallySelected'         => static fn(): bool => self::isPartiallySelected(),
@@ -100,7 +100,7 @@ final class DerivedState
         return $count;
     }
 
-    /** grid/getters.js activeFiltersCount: every filter but s and page. */
+    /** grid/getters.ts activeFiltersCount: every filter but s and page. */
     private static function activeFiltersCount(): int
     {
         $count = 0;
@@ -151,12 +151,12 @@ final class DerivedState
             return null;
         }
 
-        $parents = array_values(array_filter(
+        $parents = array_filter(
             self::state()['facets'][self::CATEGORY_FACET] ?? [],
             static fn(array $node): bool => in_array($node['id'], $selected, true)
-        ));
+        );
 
-        return count($parents) === 1 ? $parents[0] : null;
+        return count($parents) === 1 ? array_first($parents) : null;
     }
 
     /**
@@ -188,16 +188,18 @@ final class DerivedState
 
         foreach (['country' => 'country', 'beneficiaries' => 'category-beneficiaries'] as $field => $facetKey) {
             foreach ($query[$field] ?? [] as $id) {
-                foreach ($state['facets'][$facetKey] ?? [] as $option) {
-                    if ($option['id'] == $id) {
-                        $chips[] = [
-                            'key'   => "{$field}-{$id}",
-                            'field' => $field,
-                            'value' => $id,
-                            'label' => self::chipLabel((string) $option['label']),
-                        ];
-                        break;
-                    }
+                // Loose, as the JS compares with ==.
+                $option = array_find(
+                    $state['facets'][$facetKey] ?? [],
+                    static fn(array $option): bool => $option['id'] == $id
+                );
+                if ($option !== null) {
+                    $chips[] = [
+                        'key'   => "{$field}-{$id}",
+                        'field' => $field,
+                        'value' => $id,
+                        'label' => self::chipLabel((string) $option['label']),
+                    ];
                 }
             }
         }
@@ -310,16 +312,11 @@ final class DerivedState
         }
 
         $selected = (array) (self::state()['query'][$ctx['filterField'] ?? 'category'] ?? []);
-        if (in_array($item['id'], $selected, true)) {
-            return true;
-        }
-        foreach ($item['children'] ?? [] as $child) {
-            if (in_array($child['id'], $selected, true)) {
-                return true;
-            }
-        }
 
-        return false;
+        return array_any(
+            [$item, ...$item['children'] ?? []],
+            static fn(array $node): bool => in_array($node['id'], $selected, true)
+        );
     }
 
     private static function parentCount(): int
@@ -336,12 +333,11 @@ final class DerivedState
             return $count;
         }
 
-        foreach ($children as $child) {
-            if (in_array($child['id'], $selected, true)) {
-                return !empty($item['selectedCount']) ? (int) $item['selectedCount'] : $count;
-            }
-        }
+        $partly = array_any(
+            $children,
+            static fn(array $child): bool => in_array($child['id'], $selected, true)
+        );
 
-        return $count;
+        return $partly && !empty($item['selectedCount']) ? (int) $item['selectedCount'] : $count;
     }
 }

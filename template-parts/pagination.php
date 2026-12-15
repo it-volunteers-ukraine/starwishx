@@ -50,13 +50,7 @@ if (is_search() && !$GLOBALS['wp_rewrite']->using_permalinks()) {
     $add_args['s'] = get_search_query();
 }
 
-$sprite = get_template_directory_uri() . '/assets/img/sprites.svg';
-
-$arrow = static fn(string $extra): string => sprintf(
-    '<svg class="sw-pagination__icon %s" aria-hidden="true" focusable="false"><use href="%s#icon-arrow"></use></svg>',
-    esc_attr($extra),
-    esc_url($sprite)
-);
+$arrow = static fn(string $extra): string => sw_svg('icon-arrow', class: trim('sw-pagination__icon ' . $extra));
 
 $links = paginate_links([
     'current'   => $current,

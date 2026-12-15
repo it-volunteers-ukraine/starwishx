@@ -16,6 +16,7 @@ abstract class AbstractListingController extends AbstractApiController
     /**
      * The versioned namespace for the Listing API.
      */
+    #[\Override]
     protected $namespace = 'listing/v1';
 
     /**

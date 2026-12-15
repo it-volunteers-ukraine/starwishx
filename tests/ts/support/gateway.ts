@@ -99,6 +99,11 @@ export function serverState(): GatewayServerState {
 export function installGateway(): GatewayState {
   const state: GatewayState = {
     ...serverState(),
+    invalid: {
+      login: { username: false, password: false },
+      register: { username: false, email: false },
+      lostPassword: { userLogin: false },
+    },
     resetPasswordInputType: "text",
     loginPasswordInputType: "password",
   };

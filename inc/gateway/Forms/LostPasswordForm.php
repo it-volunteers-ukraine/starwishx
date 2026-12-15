@@ -52,15 +52,12 @@ final class LostPasswordForm extends AbstractForm
                 <p class="gateway-form__intro"><?php esc_html_e('Enter your login or email to receive a reset link.', 'starwishx'); ?></p>
                 <div class="form-field">
                     <label for="gw-lost-user"><?php echo esc_html_x('Login name or Email', 'gateway', 'starwishx'); ?></label>
-                    <input type="text" id="gw-lost-user" name="user_login" required
+                    <input type="text" id="gw-lost-user" name="user_login" autocomplete="username" required
                         placeholder="<?php echo esc_attr_x('Latin letters, digits, . - _ @', 'gateway', 'starwishx'); ?>"
                         data-wp-bind--value="state.forms.<?php echo esc_attr($this->getJsId()); ?>.userLogin"
-                        data-wp-on--input="actions.<?php echo esc_attr($this->getJsId()); ?>.updateField" data-field="userLogin">
-                    <span
-                        class="exclamation-circle__error"
-                        data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.userLogin"
-                        data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.userLogin">
-                    </span>
+                        data-wp-on--input="actions.<?php echo esc_attr($this->getJsId()); ?>.updateField" data-field="userLogin"
+                        <?= $this->invalidAttributes('gw-lost-user', 'userLogin') ?>>
+                    <?= $this->fieldError('gw-lost-user', 'userLogin') ?>
                 </div>
 
                 <button type="submit" class="btn btn-submit"
@@ -74,8 +71,8 @@ final class LostPasswordForm extends AbstractForm
                 </button>
             </div>
 
-            <div class="gateway-alert gateway-alert--error" data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.error" data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.error"></div>
-            <div class="gateway-alert gateway-alert--success" data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.success">
+            <?= $this->errorAlert() ?>
+            <div class="gateway-alert gateway-alert--success" role="status" data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.success">
                 <?php echo esc_html_x('Check your email for the confirmation link.', 'gateway', 'starwishx'); ?>
             </div>
 

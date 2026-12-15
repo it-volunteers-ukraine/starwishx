@@ -13,33 +13,33 @@
  * require_once get_template_directory() . '/inc/launchpad/setup.php';
  */
 
+declare(strict_types=1);
+
 namespace Launchpad;
+
+use Launchpad\Cli\MigrateOpportunityDatesCommand;
+use Launchpad\Data\Migrations\MigrationManager;
 
 // Load helper functions first
 require_once __DIR__ . '/helpers.php';
 
-// Autoloader
-spl_autoload_register(function ($class) {
-    $prefix = 'Launchpad\\';
-    $base_dir = __DIR__ . '/';
-
-    $len = strlen($prefix);
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for Launchpad\*: Launchpad\Api\MainController is Api/MainController.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
+    if (is_file($file)) {
         require $file;
     }
 });
 
 // Primary trigger: Theme Activation
 // Runs ONCE when admin activates the theme
-add_action('after_switch_theme', function () {
-    \Launchpad\Data\Migrations\MigrationManager::maybeRunMigrations();
+add_action('after_switch_theme', static function (): void {
+    MigrationManager::maybeRunMigrations();
 });
 
 // The Launchpad page: created on activation, protected from deletion.
@@ -54,25 +54,17 @@ add_action('after_switch_theme', function () {
 
 // Self healing trigger: Admin Pages Only
 // Catches deployments via FTP/Git where theme wasn't switched
-add_action('admin_init', function () {
-    // Only run on admin pages (not frontend)
-    \Launchpad\Data\Migrations\MigrationManager::maybeRunMigrations();
+add_action('admin_init', static function (): void {
+    MigrationManager::maybeRunMigrations();
 });
 
-// Old: Run database migrations 
-// add_action('init', function () {
-//     if (\Launchpad\Data\Migrations\CreateLaunchpadTables::needsUpgrade()) {
-//         \Launchpad\Data\Migrations\CreateLaunchpadTables::run();
-//     }
-// });
-
 // Initialize Launchpad
-add_action('after_setup_theme', function () {
+add_action('after_setup_theme', static function (): void {
     \launchpad();
 }, 20);
 
 // Register WP-CLI commands only when CLI is loaded.
 if (defined('WP_CLI') && WP_CLI) {
-    \Launchpad\Cli\MigrateOpportunityDatesCommand::register();
+    MigrateOpportunityDatesCommand::register();
     update_option('starwish_run_opportunity_dates_migration', 1);
 }

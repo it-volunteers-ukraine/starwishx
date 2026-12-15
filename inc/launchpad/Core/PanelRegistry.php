@@ -8,36 +8,29 @@ namespace Launchpad\Core;
 use Shared\Core\AbstractRegistry;
 use Launchpad\Contracts\PanelInterface;
 
-class PanelRegistry extends AbstractRegistry
+final class PanelRegistry extends AbstractRegistry
 {
-    public function register(string $id, object $panel, int $priority = 10): void
+    #[\Override]
+    public function register(string $id, object $instance, int $priority = 10): void
     {
-        if (!$panel instanceof PanelInterface) {
-            throw new \InvalidArgumentException('Panel must implement PanelInterface');
+        if (!$instance instanceof PanelInterface) {
+            throw new \InvalidArgumentException(
+                sprintf('Panel must implement PanelInterface, got %s', $instance::class)
+            );
         }
-        parent::register($id, $panel, $priority);
+        parent::register($id, $instance, $priority);
     }
 
-    /**
-     * @return array<string, PanelInterface>
-     */
+    /** @return array<string, PanelInterface> */
+    #[\Override]
     public function getAll(): array
     {
         return parent::getAll();
     }
 
+    #[\Override]
     public function get(string $id): ?PanelInterface
     {
         return parent::get($id);
-    }
-
-    public function has(string $id): bool
-    {
-        return parent::has($id);
-    }
-
-    public function getIds(): array
-    {
-        return parent::getIds();
     }
 }

@@ -7,18 +7,9 @@ namespace Launchpad\Services;
 
 use Favorites\Services\FavoritesService;
 
-class StatsService
+final readonly class StatsService
 {
-    private FavoritesService $favoritesService;
-
-    /**
-     * Dependency Injection: StatsService doesn't care HOW FavoritesService 
-     * is created, it just knows it needs one to function.
-     */
-    public function __construct(FavoritesService $favoritesService)
-    {
-        $this->favoritesService = $favoritesService;
-    }
+    public function __construct(private FavoritesService $favoritesService) {}
 
     public function getTotalViews(int $userId): int
     {

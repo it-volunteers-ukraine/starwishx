@@ -10,7 +10,7 @@ use Listing\Core\QueryBuilder;
 use Listing\Enums\Taxonomy;
 use WP_Query;
 
-class ListingService
+final readonly class ListingService
 {
     /**
      * Longest keyword (`s`) and location query the listing accepts. The
@@ -18,22 +18,14 @@ class ListingService
      * inputs carry them as maxlength, so typing can't produce a request the
      * API rejects.
      */
-    public const SEARCH_MAX_LENGTH   = 200;
-    public const LOCATION_MAX_LENGTH = 100;
-
-    private QueryBuilder $queryBuilder;
-    private TermCountingService $termCounter;
-    private FavoritesService $favoritesService;
+    public const int SEARCH_MAX_LENGTH   = 200;
+    public const int LOCATION_MAX_LENGTH = 100;
 
     public function __construct(
-        QueryBuilder $queryBuilder,
-        TermCountingService $termCounter,
-        FavoritesService $favoritesService
-    ) {
-        $this->queryBuilder     = $queryBuilder;
-        $this->termCounter      = $termCounter;
-        $this->favoritesService = $favoritesService;
-    }
+        private QueryBuilder $queryBuilder,
+        private TermCountingService $termCounter,
+        private FavoritesService $favoritesService,
+    ) {}
 
     /**
      * Executes the main search and formats results for iAPI cards.
@@ -58,7 +50,10 @@ class ListingService
 
         $preloaded = $this->preloadPostData();
 
-        $items = array_map(fn($post) => $this->formatOpportunityCard($post, $preloaded), $query->posts);
+        $items = array_map(
+            fn(\WP_Post $post): array => $this->formatOpportunityCard($post, $preloaded),
+            $query->posts
+        );
 
         return [
             'items'       => $items,
@@ -134,8 +129,7 @@ class ListingService
      */
     private function resolveTopLevelCategories(array $terms, array $termMap): array
     {
-        $categories = [];
-        $seenSlugs  = [];
+        $categories = []; // by slug
 
         foreach ($terms as $term) {
             // Climb to the root ancestor using the pre-loaded map (no DB calls)
@@ -145,16 +139,10 @@ class ListingService
                 $current = $termMap[$current->parent];
             }
 
-            if (! in_array($current->slug, $seenSlugs, true)) {
-                $seenSlugs[]  = $current->slug;
-                $categories[] = [
-                    'name' => $current->name,
-                    'slug' => $current->slug,
-                ];
-            }
+            $categories[$current->slug] ??= ['name' => $current->name, 'slug' => $current->slug];
         }
 
-        return $categories;
+        return array_values($categories);
     }
 
     /**
@@ -195,9 +183,9 @@ class ListingService
                 continue;
             }
 
-            $activeTerms = array_filter($terms, fn($t) => ($counts[$t->term_id] ?? 0) > 0);
+            $activeTerms = array_filter($terms, static fn(\WP_Term $t): bool => ($counts[$t->term_id] ?? 0) > 0);
 
-            $facets[$taxonomy->value] = array_values(array_map(fn($t) => [
+            $facets[$taxonomy->value] = array_values(array_map(static fn(\WP_Term $t): array => [
                 'id'    => $t->term_id,
                 'label' => $t->name,
                 'count' => $counts[$t->term_id] ?? 0,
@@ -342,8 +330,8 @@ class ListingService
             'title'         => html_entity_decode(get_the_title($post)),
             'excerpt'       => wp_trim_words($post->post_content, 38, ' …'),
             'categories'    => $categories,
-            'date_starts'   => $this->formatDateForUI(get_post_meta($postId, 'opportunity_date_starts', true)),
-            'date_ends'     => $this->formatDateForUI(get_post_meta($postId, 'opportunity_date_ends', true)),
+            'date_starts'   => sw_parse_date(get_post_meta($postId, 'opportunity_date_starts', true))?->format('d.m.y') ?? '',
+            'date_ends'     => sw_parse_date(get_post_meta($postId, 'opportunity_date_ends', true))?->format('d.m.y') ?? '',
             'url'           => get_permalink($post),
             'isFavorite'    => $isFavorite,
             'ratingAvg'     => $ratingCount > 0 ? $ratingAvg : 0,
@@ -352,33 +340,5 @@ class ListingService
             'commentCount'  => $commentCount,
             'commentsUrl'   => get_permalink($post) . '#comments',
         ];
-    }
-
-    /**
-     * Helper: Convert various date strings to a UI-friendly format (d.m.y).
-     *
-     * @param string|null $dateStr Raw date from DB (ACF Ymd or d/m/Y)
-     * @param string      $format  Target format, defaults to d.m.y
-     */
-    private function formatDateForUI(?string $dateStr, string $format = 'd.m.y'): string
-    {
-        if (empty($dateStr)) {
-            return '';
-        }
-
-        // 1. Try ACF's raw DB format (Ymd — e.g. 20210903)
-        $date = \DateTime::createFromFormat('Ymd', $dateStr);
-
-        // 2. Fallback: Try d/m/Y (if ACF formatting was already applied)
-        if (! $date) {
-            $date = \DateTime::createFromFormat('d/m/Y', $dateStr);
-        }
-
-        // 3. Fallback: Try standard Y-m-d
-        if (! $date) {
-            $date = \DateTime::createFromFormat('Y-m-d', $dateStr);
-        }
-
-        return $date ? $date->format($format) : $dateStr;
     }
 }

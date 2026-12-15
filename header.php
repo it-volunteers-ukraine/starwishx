@@ -30,17 +30,13 @@
                 <!-- Menu button (burger) -->
                 <label for="mobile-menu-toggle" class="burger-menu-button">
                     <span>Меню</span>
-                    <svg class="burger-icon" width="16" height="16" aria-hidden="true">
-                        <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-burger"></use>
-                    </svg>
+                    <?php sw_svg_e('icon-burger', 16, class: 'burger-icon'); ?>
                 </label>
                 <!-- Mobile buttons (search, arrow, cross) -->
                 <div class="mobile-header-buttons">
                     <?php yourtheme_mobile_search_lang(); ?>
                     <label for="mobile-menu-toggle" class="close-menu-button">
-                        <svg class="close-icon" width="16" height="16" aria-hidden="true">
-                            <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-x"></use>
-                        </svg>
+                        <?php sw_svg_e('icon-x', 16, class: 'close-icon'); ?>
                     </label>
                 </div>
                 <!-- Center: menu + add. elements (search, language) -->

@@ -1,6 +1,5 @@
 @use "../../variables" as *;
 @use "../../mixins/media";
-@use "../../mixins/shade" as *;
 
 // The results grid and its cards.
 
@@ -10,10 +9,6 @@
 
     @include media.min-tabland {
         grid-template-columns: 1fr 1fr;
-    }
-
-    .locations-chips--listing {
-        margin: 0;
     }
 
     .listing-card {
@@ -156,11 +151,6 @@
             }
         }
 
-        .listing-card__footer {
-            align-self: flex-start;
-            width: 100%;
-        }
-
         .listing-card__engage {
             display: flex;
             justify-content: space-between;
@@ -209,80 +199,6 @@
             .listing-card__comments--count {
                 color: $text-accent;
                 font-weight: 500;
-            }
-        }
-
-        // Hidden below 1024px.
-        .listing-card__figure {
-            position: relative;
-            border-radius: $radius-image;
-            background-color: $dropdown-surface-color-hover;
-            width: 100%;
-            overflow: hidden;
-
-            @include media.max-tabland {
-                display: none;
-            }
-
-            .listing-card__figure--link {
-                position: absolute;
-                width: 100%;
-                height: 100%;
-            }
-
-            // Shade at the top and bottom of a real image, so the heart and
-            // any overlay stay readable.
-            .listing-card__figure--link:not(.placeholder) {
-                &::before {
-                    position: absolute;
-                    inset: 0;
-                    border-radius: $radius-image;
-                    background: $shade-edges;
-                    pointer-events: none;
-                    content: "";
-                }
-            }
-
-            .listing-card__image {
-                border-radius: $radius-image;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-
-            // The heart in the image's corner, with a 40px hit area.
-            .control-favorites-wrapper--icon-only {
-                position: absolute;
-                right: 0;
-                bottom: 0;
-                z-index: 2;
-                width: 40px;
-                height: 40px;
-
-                .heart-label {
-                    display: block;
-                    position: absolute;
-                    z-index: 3;
-                    cursor: pointer;
-                    inset: 0;
-                    background: transparent;
-                    width: 40px;
-                    height: 40px;
-                }
-            }
-
-            .listing-card__placeholder {
-                display: flex;
-                position: absolute;
-                justify-content: center;
-                align-items: center;
-                inset: 0;
-                color: $text-light;
-
-                .card-image__fallback--icon {
-                    width: 42px;
-                    height: 42px;
-                }
             }
         }
     }

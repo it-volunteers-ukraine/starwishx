@@ -17,9 +17,6 @@ $post_id = get_the_ID();
 // Used inc/theme-helpers.php function
 $data = sw_get_opportunity_view_data($post_id);
 
-$referer  = wp_get_referer();
-$back_url = $referer ?: home_url('home');
-
 // CSS category-oportunities injection using inc/theme-helpers.php function
 $css = sw_get_taxonomy_top_level_colors_styles('category-oportunities');
 if (!empty($css)) {
@@ -32,26 +29,16 @@ get_header();
 ?>
 <?php
 sw_breadcrumbs(false);
-/* <nav class="opportunity-breadcrumbs container" aria-label="< ?php esc_attr_e('Breadcrumb', 'starwishx'); ?>">
-<a href="< ?php echo esc_url($back_url); ?>" class="btn-back">
-<svg width="13" height="16" class="icon-arrow-left">
-<use xlink:href="< ?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-long-arrow-left"></use>
-</svg>
-<span>< ?php esc_html_e('Opportunities', 'starwishx'); ?></span>
-</a>
-</nav> */
 ?>
 <div class="single-opportunity__layout container">
-    <main id="main" class="opportunity-main" role="main">
+    <main id="main" class="opportunity-main">
 
         <figure class="featured-figure">
             <!-- 1. Categories -->
             <?php if (!empty($data['root_categories'])) : ?>
                 <div class="info-card info-card__categories">
-                    <dt class="info-card__title d-none" aria-hidden="true">
-                        <?php esc_html_e('Category', 'starwishx'); ?>
-                    </dt>
-                    <dd class="tag-cloud tag-cloud__category">
+                    <span class="screen-reader-text"><?php esc_html_e('Category', 'starwishx'); ?>:</span>
+                    <div class="tag-cloud tag-cloud__category">
                         <?php
                         echo sw_render_collapsible_tag_list(
                             $data['root_categories'],
@@ -61,15 +48,14 @@ sw_breadcrumbs(false);
                             true
                         );
                         ?>
-                    </dd>
+                    </div>
                 </div>
             <?php endif; ?>
             <?php if (has_post_thumbnail()) : ?>
                 <?php the_post_thumbnail('large', ['itemprop' => 'image', 'class' => 'featured-figure__image']); ?>
             <?php else : ?>
                 <div class="featured-image__placeholder">
-                    <!-- < ?php sw_svg_e('icon-opportunities', 50, 50); ?> -->
-                    <img class="card-image__fallback--icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="fallback image">
+                    <img class="card-image__fallback--icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="">
                 </div>
             <?php endif; ?>
             <figcaption class="d-none"><?php the_title(); ?></figcaption>
@@ -97,12 +83,10 @@ sw_breadcrumbs(false);
                         ) : ?>
                             <div class="info-card info-card--dates">
                                 <dt class="info-card__title">
-                                    <svg width="18" height="18" class="info-card__icon">
-                                        <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-calendar"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-calendar', 18, class: 'info-card__icon'); ?>
                                     <?php esc_html_e('Dates', 'starwishx'); ?>
                                 </dt>
-                                <div class="date-row">
+                                <dd class="date-row">
                                     <span><?= esc_html__('Lasts', 'starwishx') ?> </span>
                                     <?php if (($data['date_start']['iso'] ?? '') !== '') : ?>
                                         <span><?= esc_html__('from', 'starwishx') ?> </span>
@@ -116,28 +100,20 @@ sw_breadcrumbs(false);
                                             <?php echo esc_html($data['date_end']['display']); ?>
                                         </time>
                                     <?php endif; ?>
-                                </div>
+                                </dd>
                             </div>
                         <?php endif; ?>
 
                         <!-- 3. Location -->
                         <div class="info-card">
                             <dt class="info-card__title">
-                                <svg width="16" height="21" class="info-card__icon">
-                                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-location-bold"></use>
-                                </svg>
+                                <?php sw_svg_e('icon-location-bold', 16, 21, class: 'info-card__icon'); ?>
                                 <?php esc_html_e('Location', 'starwishx'); ?>
                             </dt>
                             <?php if (!empty($data['locations'])) : ?>
                                 <dd class="tag-cloud tag-cloud__locations">
-                                    <!-- <ul class="tag-list">
-                                        < ?php foreach ($data['locations'] as $loc) : ?>
-                                            <li class="tag-locations">< ?php echo esc_html(trim($loc->name)); ?></li>
-                                        < ?php endforeach; ?>
-                                    </ul> -->
                                     <?= CollapsibleList::render($data['locations'], 'tag-locations', 5) ?>
                                 </dd>
-                                <!-- < ?php $loc_names = array_column($data['locations'], 'name'); echo esc_html(implode(', ', $loc_names)); ? > -->
                             <?php elseif (!empty($data['country_name'])) : ?>
                                 <dd class="tag-cloud tag-cloud__locations">
                                     <ul class="tag-list">
@@ -151,18 +127,9 @@ sw_breadcrumbs(false);
                         <?php if (!empty($data['beneficiary_terms'])) : ?>
                             <div class="info-card">
                                 <dt class="info-card__title">
-                                    <svg width="24" height="24" class="info-card__icon">
-                                        <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-person"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-person', 24, class: 'info-card__icon'); ?>
                                     <?php esc_html_e('Beneficiaries', 'starwishx'); ?>
                                 </dt>
-                                <!-- <dd class="tag-cloud tag-cloud__beneficiaries">
-                                    <ul class="tag-list">
-                                        < ?php foreach ($data['beneficiary_ids'] as $s_id) : ?>
-                                            <li class="tag-beneficiaries">< ?php echo esc_html(get_term($s_id)->name); ?></li>
-                                        < ?php endforeach; ?>
-                                    </ul>
-                                </dd> -->
                                 <dd class="tag-cloud tag-cloud__beneficiaries">
                                     <?= CollapsibleList::render($data['beneficiary_terms'], 'tag-beneficiaries', 5) ?>
                                 </dd>
@@ -232,9 +199,7 @@ sw_breadcrumbs(false);
                     <div class="info-card info-card--file">
                         <h2 class="opportunity-content__title"><?php esc_html_e('Document', 'starwishx'); ?></h2>
                         <a href="<?php echo esc_url($data['document']['url']); ?>" class="file-download" download>
-                            <svg width="28" height="28" aria-hidden="true" class="icon-file">
-                                <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-doc"></use>
-                            </svg>
+                            <?php sw_svg_e('icon-doc', 28, class: 'icon-file'); ?>
                             <div class="file-download__meta">
                                 <span class="file-name"><?php echo esc_html($data['document']['title']); ?></span>
                                 <span class="file-size">(<?php echo size_format($data['document']['filesize']); ?>)</span>

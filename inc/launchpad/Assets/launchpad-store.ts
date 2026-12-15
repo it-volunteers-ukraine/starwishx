@@ -14,6 +14,7 @@
 import { store } from "@wordpress/interactivity";
 import { extendState } from "../../shared/Assets/store-utils.ts";
 import { coreActions } from "./core/actions.ts";
+import { coreGetters } from "./core/getters.ts";
 import { favoritesActions } from "./favorites/actions.ts";
 import { favoritesPanelGetters } from "./favorites/getters.ts";
 import { opportunitiesActions } from "./opportunities/actions.ts";
@@ -29,6 +30,7 @@ import type { LaunchpadActions, LaunchpadStore } from "./types.ts";
  */
 const getters = extendState(
   {},
+  coreGetters,
   opportunitiesGetters,
   profileGetters,
   favoritesPanelGetters,

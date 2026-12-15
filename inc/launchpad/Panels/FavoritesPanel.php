@@ -71,6 +71,7 @@ final class FavoritesPanel extends AbstractPanel
                 data-wp-text="<?= $this->statePath('error') ?>"></div>
             <div
                 class="launchpad-loading"
+                role="status"
                 data-wp-bind--hidden="!<?= $this->statePath('isLoading') ?>">
                 <span class="spinner is-active"></span>
                 <?php esc_html_e('Loading...', 'starwishx'); ?>
@@ -89,7 +90,7 @@ final class FavoritesPanel extends AbstractPanel
             // Remove moves focus to a neighbour before its card hides.
             ?>
             <ul class="favorites-grid" data-wp-bind--aria-busy="<?= $this->statePath('isLoading') ?>">
-                <template data-wp-each--item="<?= $this->statePath('items') ?>">
+                <template data-wp-each--item="<?= $this->statePath('items') ?>" data-wp-each-key="context.item.id">
                     <?php // Shown while favorited: Remove takes the ID out of myFavoriteIds, hiding the card.
                     ?>
                     <li data-wp-bind--hidden="!state.isCurrentItemFavorite">

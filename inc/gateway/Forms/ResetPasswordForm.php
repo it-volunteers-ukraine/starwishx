@@ -72,29 +72,12 @@ final class ResetPasswordForm extends AbstractForm
                             data-field="newPassword"
                             autocomplete="new-password">
 
-                        <button type="button" class="btn-hide-pw"
-                            data-wp-on--click="actions.<?php echo esc_attr($this->getJsId()); ?>.toggleVisibility">
-                            <span data-wp-bind--hidden="state.forms.<?php echo esc_attr($this->getJsId()); ?>.isPasswordVisible">
-                                <!-- < ?php esc_html_e('Show', 'starwishx'); ?> -->
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?php echo esc_url($this->sprite('icon-eye-opened')); ?>"></use>
-                                </svg>
-                            </span>
-                            <span data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.isPasswordVisible">
-                                <!-- < ?php esc_html_e('Hide', 'starwishx'); ?> -->
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?php echo esc_url($this->sprite('icon-eye-closed')); ?>"></use>
-                                </svg>
-                            </span>
-                        </button>
+                        <?= $this->passwordToggle() ?>
                     </div>
                 </div>
 
                 <!-- Error message display -->
-                <div class="gateway-alert gateway-alert--error"
-                    data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.error"
-                    data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.error">
-                </div>
+                <?= $this->errorAlert() ?>
 
                 <div class="buttons-group">
 
@@ -123,7 +106,7 @@ final class ResetPasswordForm extends AbstractForm
             </div>
 
             <!-- Success message display -->
-            <div class="gateway-alert gateway-alert--success"
+            <div class="gateway-alert gateway-alert--success" role="status"
                 data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.success">
                 <strong><?php esc_html_e('Password Reset Successful!', 'starwishx'); ?></strong>
                 <p data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.successMessage"></p>

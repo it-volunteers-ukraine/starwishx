@@ -10,7 +10,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class MainController extends AbstractLaunchpadController
+final class MainController extends AbstractLaunchpadController
 {
     public function __construct(private readonly PanelRegistry $registry) {}
 
@@ -28,7 +28,7 @@ class MainController extends AbstractLaunchpadController
                     // Reject unknown panel IDs at the route boundary with a
                     // localized 404 — same code/message as the in-handler
                     // safety net so the client sees one consistent error shape.
-                    'validate_callback' => fn($id) => $this->registry->has($id)
+                    'validate_callback' => fn(mixed $id): true|WP_Error => is_string($id) && $this->registry->has($id)
                         ? true
                         : new WP_Error(
                             'panel_missing',
@@ -40,15 +40,12 @@ class MainController extends AbstractLaunchpadController
         ]);
     }
 
-    public function getPanelState(WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    public function getPanelState(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $panelId = $request->get_param('id');
-        $panel = $this->registry->get($panelId);
+        $panel = $this->registry->get($request->get_param('id'));
 
         // This should technically be caught by validate_callback, but safety first
-        if (!$panel) {
-            // Here we use the standard helper. 
-            // JS will find the message in 'data.message'
+        if ($panel === null) {
             return $this->error(__('Panel not found.', 'starwishx'), 404, 'panel_missing');
         }
 

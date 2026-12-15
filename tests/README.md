@@ -157,7 +157,12 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
   - Tests of shared code (`inc/shared`) go in `tests/php/Shared/`, of the
     comments module in `tests/php/Comments/`, of the favorites module in
     `tests/php/Favorites/`, of the contact module in `tests/php/Contact/`,
-    of the tour module in `tests/php/Tour/` (each folder is a testsuite).
+    of the listing in `tests/php/Listing/`, of the Launchpad in
+    `tests/php/Launchpad/`, of the tour module in `tests/php/Tour/` (each
+    folder is a testsuite).
+  - `ChecksMarkup` (`tests/php/Support/`) reads rendered markup: every
+    control has a name, every id that is pointed at exists (and only once),
+    every `data-wp-each` list has a `data-wp-each-key`.
   - Comments tests extend `CommentsTestCase`:
     - It registers the allowed post types when they're missing. On the site
       they come from SCF's acf-json, which the test run doesn't load.
@@ -192,6 +197,23 @@ routes PHP's built-in server. The job also adds Secure Custom Fields, because
     - It covers the nonce, non-string fields, a name of "0", the honeypot,
       the per-IP rate limit (the 4th attempt in an hour gets a 429), what the
       channels receive, and that the contact page's template loads the form.
+  - Launchpad tests extend `LaunchpadTestCase`:
+    - It registers the opportunity post type and its taxonomies, and creates
+      the module's tables once for the class.
+    - `acf-stand-ins.php` gives the Launchpad `get_field()` and
+      `update_field()` on plain meta. They are declared in its own
+      namespaces, so no other module sees them.
+    - Saving an opportunity opens a transaction, which would commit the
+      test's own. A `query` filter makes it a savepoint instead.
+    - `OpportunitiesRestTest` covers fields that aren't strings, text kept as
+      typed (backslashes), whose post may be touched, the code and status of
+      each refusal, the document a save replaces, and the list's total.
+    - `MediaRestTest` covers what an upload that fails is told,
+      `ProfileRestTest` the email's type and text kept as typed.
+    - `PanelsTest` checks the panels' markup, and that each field's error is
+      tied to its control.
+  - `ListingTest` covers `listing/v1/search` (pages, the total, facets with
+    the first page only) and the markup of the grid and the filters.
   - Tour tests:
     - `TourRestTest` calls `tour/v1` with the nonce. It covers the record of
       finished tours (`TourProgress`: once only, the newest 100, corrupted

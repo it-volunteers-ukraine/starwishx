@@ -23,7 +23,6 @@ $state = \comments()->service()->getInitialState($post_id);
 wp_interactivity_state('comments', $state);
 
 $aggregates = $state['aggregates'];
-$sprite_star = get_template_directory_uri() . '/assets/img/sprites.svg#icon-star';
 // The REST validator's limit, so the browser stops typing where it would refuse.
 $max_length = \Comments\Services\CommentsService::CONTENT_MAX_LENGTH;
 ?>
@@ -45,9 +44,7 @@ $max_length = \Comments\Services\CommentsService::CONTENT_MAX_LENGTH;
                     data-rating="<?php echo (int) $state['roundedAvg']; ?>"
                     aria-hidden="true">
                     <?php for ($s = 1; $s <= 5; $s++): ?>
-                        <svg class="icon-star star-<?php echo $s; ?>" width="16" height="16" aria-hidden="true">
-                            <use href="<?php echo esc_url($sprite_star); ?>"></use>
-                        </svg>
+                        <?php sw_svg_e('icon-star', 16, class: 'icon-star star-' . $s); ?>
                     <?php endfor; ?>
                 </span>
                 <span data-wp-text="state.aggregates.avg">
@@ -173,9 +170,7 @@ $max_length = \Comments\Services\CommentsService::CONTENT_MAX_LENGTH;
                             <div class="stars-display" data-wp-bind--data-rating="context.item.rating"
                                 role="img" data-wp-bind--aria-label="context.item.ratingLabel">
                                 <?php for ($s = 1; $s <= 5; $s++): ?>
-                                    <svg class="icon-star star-<?php echo $s; ?>" aria-hidden="true">
-                                        <use href="<?php echo esc_url($sprite_star); ?>"></use>
-                                    </svg>
+                                    <?php sw_svg_e('icon-star', 16, class: 'icon-star star-' . $s); ?>
                                 <?php endfor; ?>
                             </div>
                         </div>

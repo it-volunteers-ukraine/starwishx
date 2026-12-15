@@ -9,6 +9,7 @@ use Launchpad\Services\ProfileService;
 use Shared\Policy\MessengerPolicy;
 use Shared\Policy\PasswordPolicy;
 use Shared\Policy\UsernamePolicy;
+use Shared\View\PasswordToggle;
 
 final class ProfilePanel extends AbstractPanel
 {
@@ -35,9 +36,7 @@ final class ProfilePanel extends AbstractPanel
     #[\Override]
     public function getInitialState(?int $userId = null): array
     {
-
-        // Safety check: Launchpad panels should always have a user, 
-        // but we must handle the nullable parameter to satisfy PHP.
+        // The Launchpad always has a user; the interface allows none.
         if (!$userId) {
             return [];
         }
@@ -112,7 +111,7 @@ final class ProfilePanel extends AbstractPanel
 
         $this->startBuffer();
 
-        $statePath = "state.panels.profile";
+        $statePath = 'state.panels.profile';
 ?>
         <div class="launchpad-panel launchpad-panel--profile">
             <hgroup>
@@ -121,6 +120,7 @@ final class ProfilePanel extends AbstractPanel
             </hgroup>
             <div id="panel-alert"
                 class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error"
+                role="alert"
                 data-wp-bind--hidden="!<?= $this->statePath('error') ?>"
                 data-wp-text="<?= $this->statePath('error') ?>"></div>
             <!-- View Mode: Visible by default, so no 'hidden' attribute needed here -->
@@ -131,11 +131,9 @@ final class ProfilePanel extends AbstractPanel
                 <img
                     class="profile-avatar"
                     data-wp-bind--src="<?= $this->statePath('avatarUrl') ?>"
-                    alt="Your avatar" />
+                    alt="" />
                 <div class="profile-info">
                     <h2 class="profile-name">
-                        <!-- <span data-wp-text="< ?= $this->statePath('firstName') ?>"></span>
-                        <span data-wp-text="< ?= $this->statePath('firstName') ?>"></span> -->
                         <span data-wp-text="<?= $this->statePath('displayName') ?>"></span>
                     </h2>
 
@@ -143,27 +141,11 @@ final class ProfilePanel extends AbstractPanel
                     <div class="profile-auth">
                         <div class="profile-email">
                             <strong><?= esc_html__('Email', 'starwishx'); ?>:</strong>
-                            <span class="profile-email__info"
-                                data-wp-context='{"field":"email"}'
-                                data-wp-class--blurred="state.isFieldBlurred"
-                                data-wp-on--click="actions.profile.toggleReveal"
-                                data-wp-on--keydown="actions.profile.revealKeydown"
-                                data-field="email"
-                                role="button"
-                                tabindex="0"
-                                data-wp-text="<?= $this->statePath('email') ?>"></span>
+                            <?= $this->revealable('email') ?>
                         </div>
                         <div class="profile-login">
                             <strong><?= esc_html__('Login name', 'starwishx'); ?>:</strong>
-                            <span class="profile-login__info"
-                                data-wp-context='{"field":"userLogin"}'
-                                data-wp-class--blurred="state.isFieldBlurred"
-                                data-wp-on--click="actions.profile.toggleReveal"
-                                data-wp-on--keydown="actions.profile.revealKeydown"
-                                data-field="userLogin"
-                                role="button"
-                                tabindex="0"
-                                data-wp-text="<?= $this->statePath('userLogin') ?>"></span>
+                            <?= $this->revealable('userLogin') ?>
                         </div>
                     </div>
                     <!-- Profile Meta -->
@@ -175,27 +157,11 @@ final class ProfilePanel extends AbstractPanel
                         </div>
                         <div data-wp-bind--hidden="!<?= $this->statePath('phone') ?>">
                             <strong><?= esc_html__('Phone', 'starwishx'); ?>:</strong>
-                            <span class="profile-phone__info"
-                                data-wp-context='{"field":"phone"}'
-                                data-wp-class--blurred="state.isFieldBlurred"
-                                data-wp-on--click="actions.profile.toggleReveal"
-                                data-wp-on--keydown="actions.profile.revealKeydown"
-                                data-field="phone"
-                                role="button"
-                                tabindex="0"
-                                data-wp-text="<?= $this->statePath('phone') ?>"></span>
+                            <?= $this->revealable('phone') ?>
                         </div>
                         <div data-wp-bind--hidden="!<?= $this->statePath('telegram') ?>">
                             <strong><?= esc_html__('Telegram', 'starwishx'); ?>:</strong>
-                            <span class="profile-messenger__info"
-                                data-wp-context='{"field":"telegram"}'
-                                data-wp-class--blurred="state.isFieldBlurred"
-                                data-wp-on--click="actions.profile.toggleReveal"
-                                data-wp-on--keydown="actions.profile.revealKeydown"
-                                data-field="telegram"
-                                role="button"
-                                tabindex="0"
-                                data-wp-text="<?= $this->statePath('telegram') ?>"></span>
+                            <?= $this->revealable('telegram') ?>
                         </div>
                         <div data-wp-bind--hidden="!<?= $this->statePath('organization') ?>">
                             <strong><?= esc_html__('Organization', 'starwishx'); ?>:</strong> <span data-wp-text="<?= $this->statePath('organization') ?>"></span>
@@ -235,22 +201,21 @@ final class ProfilePanel extends AbstractPanel
                         <input type="text" id="lp-first-name" data-field="firstName"
                             placeholder="<?= esc_attr__('e.g. Jane', 'starwishx'); ?>"
                             maxlength="<?= ProfileService::NAME_MAX_LENGTH ?>"
+                            autocomplete="given-name"
                             data-wp-bind--value="<?= $this->statePath('firstName') ?>"
-                            data-wp-on--input="actions.profile.updateField" />
-                        <label class="exclamation-circle__error" hidden
-                            data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.firstName"
-                            data-wp-text="<?= $this->statePath('fieldErrors') ?>.firstName"></label>
+                            data-wp-on--input="actions.profile.updateField"
+                            <?= $this->invalidAttributes('lp-first-name', 'firstName') ?> />
+                        <?= $this->fieldError('lp-first-name', 'firstName') ?>
                     </div>
                     <!-- Phone field: intlTelInput widget owns this input -->
                     <div class="form-field form-field--phone">
                         <label for="lp-phone" class="label-required">
                             <?= esc_html__('Phone', 'starwishx'); ?>
                         </label>
-                        <input type="tel" id="lp-phone"
-                            data-wp-on--input="actions.profile.updatePhoneField" />
-                        <label class="exclamation-circle__error" hidden
-                            data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.phone"
-                            data-wp-text="<?= $this->statePath('fieldErrors') ?>.phone"></label>
+                        <input type="tel" id="lp-phone" autocomplete="tel"
+                            data-wp-on--input="actions.profile.updatePhoneField"
+                            <?= $this->invalidAttributes('lp-phone', 'phone') ?> />
+                        <?= $this->fieldError('lp-phone', 'phone') ?>
                     </div>
                     <div class="form-field form-field--with-action">
                         <label for="lp-email"><?= esc_html__('Email', 'starwishx'); ?></label>
@@ -261,7 +226,7 @@ final class ProfilePanel extends AbstractPanel
                                 title="<?= esc_attr__('Change Email', 'starwishx') ?>"
                                 data-wp-on--click="actions.profile.openEmailChange">
                                 <?= sw_svg('icon-write', 14); ?>
-                                <!-- < ?= esc_html__('Change', 'starwishx'); ? > -->
+                                <span class="screen-reader-text"><?= esc_html__('Change Email', 'starwishx') ?></span>
                             </button>
                         </div>
                     </div>
@@ -270,7 +235,7 @@ final class ProfilePanel extends AbstractPanel
                     <div class="label-info">
                         <span class="exclamation-circle">
                             <?= esc_html__('If you want to be an active part of the StarwishX community, sharing opportunities with others and receive Contributor status, the First Name and Phone fields in your profile must be filled in. We want real people to post and receive real opportunities.', 'starwishx'); ?>
-                            </br>
+                            <br>
                             <?= esc_html__('Note: The information in your profile is not publicly available.', 'starwishx'); ?>
                         </span>
                     </div>
@@ -290,19 +255,18 @@ final class ProfilePanel extends AbstractPanel
                 <div class="reveal-container"
                     hidden
                     data-wp-bind--hidden="!<?= $this->statePath('isFormExpanded') ?>">
-                    <div class="form-group-card1 launchpad-grid-auto">
+                    <div class="launchpad-grid-auto">
                         <div class="form-field">
                             <label for="lp-last-name"><?= esc_html__('Last Name', 'starwishx'); ?></label>
                             <input type="text" id="lp-last-name" data-field="lastName"
                                 placeholder="<?= esc_attr__('e.g. Dow', 'starwishx'); ?>"
                                 maxlength="<?= ProfileService::NAME_MAX_LENGTH ?>"
+                                autocomplete="family-name"
                                 data-wp-bind--value="<?= $this->statePath('lastName') ?>"
-                                data-wp-on--input="actions.profile.updateField" />
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.lastName"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.lastName"></label>
+                                data-wp-on--input="actions.profile.updateField"
+                                <?= $this->invalidAttributes('lp-last-name', 'lastName') ?> />
+                            <?= $this->fieldError('lp-last-name', 'lastName') ?>
                         </div>
-                        <!-- // could be temporary hidden -->
                         <div class="form-field"
                             data-wp-class--has-error="<?= $this->statePath('fieldErrors') ?>.nickname">
                             <label for="lp-nickname">
@@ -311,48 +275,52 @@ final class ProfilePanel extends AbstractPanel
                             <input type="text" id="lp-nickname" data-field="nickname"
                                 placeholder="<?= esc_attr__('e.g. Janie, kat25', 'starwishx'); ?>"
                                 maxlength="<?= UsernamePolicy::MAX_LENGTH ?>"
+                                autocomplete="nickname"
                                 data-wp-bind--value="<?= $this->statePath('nickname') ?>"
-                                data-wp-on--input="actions.profile.updateField" />
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.nickname"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.nickname"></label>
+                                data-wp-on--input="actions.profile.updateField"
+                                <?= $this->invalidAttributes('lp-nickname', 'nickname') ?> />
+                            <?= $this->fieldError('lp-nickname', 'nickname') ?>
                         </div>
                         <div class="form-field">
                             <label for="lp-organization"><?= esc_html__('Organization', 'starwishx'); ?></label>
                             <input type="text" id="lp-organization" data-field="organization"
                                 placeholder="<?= esc_attr__('If you represent any organization', 'starwishx'); ?>"
+                                autocomplete="organization"
                                 data-wp-bind--value="<?= $this->statePath('organization') ?>"
-                                data-wp-on--input="actions.profile.updateField" />
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.organization"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.organization"></label>
+                                data-wp-on--input="actions.profile.updateField"
+                                <?= $this->invalidAttributes('lp-organization', 'organization') ?> />
+                            <?= $this->fieldError('lp-organization', 'organization') ?>
                         </div>
 
                     </div>
 
                     <div class="launchpad-grid-auto">
                         <div class="form-field">
-                            <label><?= esc_html__('Display name publicly as', 'starwishx'); ?></label>
+                            <label id="lp-display-name-label" for="lp-display-name"><?= esc_html__('Display name publicly as', 'starwishx'); ?></label>
                             <div class="lp-dropdown"
                                 data-wp-class--lp-dropdown--open="<?= $this->statePath('isDisplayNameDropdownOpen') ?>"
                                 data-wp-on--focusout="actions.profile.displayNameFocusout"
                                 data-wp-on--keydown="actions.profile.displayNameKeydown">
-                                <button type="button" class="lp-dropdown__trigger"
+                                <?php // Named by its label and the choice. ?>
+                                <button type="button" id="lp-display-name" class="lp-dropdown__trigger"
                                     data-wp-on--click="actions.profile.toggleDisplayNameDropdown"
+                                    aria-labelledby="lp-display-name-label lp-display-name-value"
+                                    aria-describedby="lp-display-name-error"
                                     aria-haspopup="listbox"
+                                    aria-controls="lp-display-name-list"
                                     data-wp-bind--aria-expanded="<?= $this->statePath('isDisplayNameDropdownOpen') ?>">
-                                    <span data-wp-text="<?= $this->statePath('displayName') ?>"></span>
-                                    <svg class="lp-dropdown__chevron" viewBox="0 0 11 7">
-                                        <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                                    </svg>
+                                    <span id="lp-display-name-value" data-wp-text="<?= $this->statePath('displayName') ?>"></span>
+                                    <?php sw_svg_e('icon-arrow-down', 11, 7, class: 'lp-dropdown__chevron'); ?>
                                 </button>
-                                <ul class="lp-dropdown__list" role="listbox" hidden
+                                <ul id="lp-display-name-list" class="lp-dropdown__list" role="listbox"
+                                    aria-labelledby="lp-display-name-label" hidden
                                     data-wp-bind--hidden="!<?= $this->statePath('isDisplayNameDropdownOpen') ?>">
-                                    <template data-wp-each="<?= $this->statePath('displayNameOptions') ?>">
+                                    <template data-wp-each="<?= $this->statePath('displayNameOptions') ?>" data-wp-each-key="context.item">
                                         <li class="lp-dropdown__item"
                                             data-wp-on--click="actions.profile.selectDisplayName"
                                             data-wp-on--keydown="actions.profile.displayNameItemKeydown"
                                             data-wp-class--lp-dropdown__item--selected="state.isDisplayNameItemSelected"
+                                            data-wp-bind--aria-selected="state.isDisplayNameItemSelected"
                                             tabindex="0"
                                             role="option">
                                             <span data-wp-text="context.item"></span>
@@ -360,9 +328,7 @@ final class ProfilePanel extends AbstractPanel
                                     </template>
                                 </ul>
                             </div>
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.displayName"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.displayName"></label>
+                            <?= $this->fieldError('lp-display-name', 'displayName') ?>
                         </div>
 
                         <div class="form-field"
@@ -372,22 +338,21 @@ final class ProfilePanel extends AbstractPanel
                                 placeholder="<?= esc_attr('@jane_smith'); ?>"
                                 maxlength="<?= MessengerPolicy::MAX_LENGTH + 1 /* allow leading @ */ ?>"
                                 data-wp-bind--value="<?= $this->statePath('telegram') ?>"
-                                data-wp-on--input="actions.profile.updateField" />
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.telegram"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.telegram"></label>
+                                data-wp-on--input="actions.profile.updateField"
+                                <?= $this->invalidAttributes('lp-telegram', 'telegram') ?> />
+                            <?= $this->fieldError('lp-telegram', 'telegram') ?>
                         </div>
 
                         <div class="form-field">
                             <label for="lp-user-url"><?= esc_html__('Website', 'starwishx'); ?></label>
                             <input type="url" id="lp-user-url" data-field="userUrl"
                                 placeholder="<?= esc_attr__('dou.ua, https://me.ua', 'starwishx'); ?>"
+                                autocomplete="url"
                                 data-wp-bind--value="<?= $this->statePath('userUrl') ?>"
                                 data-wp-on--input="actions.profile.updateField"
-                                data-wp-on--blur="actions.profile.normalizeUrlField" />
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.userUrl"
-                                data-wp-text="<?= $this->statePath('fieldErrors') ?>.userUrl"></label>
+                                data-wp-on--blur="actions.profile.normalizeUrlField"
+                                <?= $this->invalidAttributes('lp-user-url', 'userUrl') ?> />
+                            <?= $this->fieldError('lp-user-url', 'userUrl') ?>
                         </div>
 
                     </div>
@@ -396,14 +361,12 @@ final class ProfilePanel extends AbstractPanel
                         <textarea id="lp-description" data-field="description" rows="4"
                             placeholder="<?= esc_attr__('Biographical Info', 'starwishx'); ?>"
                             data-wp-bind--value="<?= $this->statePath('description') ?>"
-                            data-wp-on--input="actions.profile.updateField"></textarea>
-                        <label class="exclamation-circle__error" hidden
-                            data-wp-bind--hidden="!<?= $this->statePath('fieldErrors') ?>.description"
-                            data-wp-text="<?= $this->statePath('fieldErrors') ?>.description"></label>
+                            data-wp-on--input="actions.profile.updateField"
+                            <?= $this->invalidAttributes('lp-description', 'description') ?>></textarea>
+                        <?= $this->fieldError('lp-description', 'description') ?>
                     </div>
                     <div class="form-actions form-actions--delete">
                         <button type="button" class="btn-tertiary btn-profile-delete btn-secondary__small" data-wp-on--click="actions.profile.deleteProfile">
-                            <!-- < ?= sw_svg_e('icon-close') ?> -->
                             <?= esc_html__('Delete profile', 'starwishx'); ?>
                         </button>
                     </div>
@@ -412,12 +375,13 @@ final class ProfilePanel extends AbstractPanel
                 <div class="form-field form-field--checkbox field-notifications">
                     <label for="lp-receive-notifications">
                         <input type="checkbox" id="lp-receive-notifications"
+                            aria-describedby="lp-receive-notifications-hint"
                             data-field="receiveMailNotifications"
                             data-wp-bind--checked="<?= $this->statePath('receiveMailNotifications') ?>"
                             data-wp-on--change="actions.profile.updateField" />
                         <?= esc_html__('Receive email notifications', 'starwishx'); ?>
                     </label>
-                    <p class="form-field__hint">
+                    <p id="lp-receive-notifications-hint" class="form-field__hint">
                         <?= esc_html__('Get notified by email when someone comments on your content.', 'starwishx'); ?>
                     </p>
                 </div>
@@ -438,10 +402,6 @@ final class ProfilePanel extends AbstractPanel
                     </button>
                 </div>
             </form>
-            <!-- 
-                < ?php echo !$isEditingInitial ? 'hidden' : ''; ?>
-                data-wp-bind--hidden="!< ?= $this->statePath('isEditing') ?>"
-                data-wp-on--submit="actions.profile.save"> -->
             <!-- VIEW 3: CHANGE PASSWORD MODE -->
             <form class="password-form placeholder-box"
                 <?= !$isPasswordForm ? 'hidden' : ''; ?>
@@ -451,51 +411,25 @@ final class ProfilePanel extends AbstractPanel
                 <h3><?= esc_html__('Update Security Credentials', 'starwishx'); ?></h3>
 
                 <div class="form-field">
-                    <label><?= esc_html__('Current Password', 'starwishx'); ?></label>
+                    <label for="lp-current-password"><?= esc_html__('Current Password', 'starwishx'); ?></label>
                     <div class="gateway-password-group">
-                        <input type="password" required
+                        <input type="password" id="lp-current-password" required autocomplete="current-password"
                             data-wp-bind--type="state.currentPasswordInputType"
                             data-wp-bind--value="<?= $statePath ?>.passwordData.current"
                             data-wp-on--input="actions.profile.updatePasswordField" data-field="current" />
-                        <button type="button" class="btn-hide-pw"
-                            data-wp-on--click="actions.profile.toggleCurrentPasswordVisibility"
-                            aria-label="<?= esc_attr__('Toggle password visibility', 'starwishx'); ?>">
-                            <span data-wp-bind--hidden="<?= $statePath ?>.isCurrentPasswordVisible">
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-opened"></use>
-                                </svg>
-                            </span>
-                            <span data-wp-bind--hidden="!<?= $statePath ?>.isCurrentPasswordVisible">
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-closed"></use>
-                                </svg>
-                            </span>
-                        </button>
+                        <?= PasswordToggle::render('actions.profile.toggleCurrentPasswordVisibility', $this->statePath('isCurrentPasswordVisible')) ?>
                     </div>
                 </div>
 
                 <div class="form-field">
-                    <label><?= esc_html__('New Password', 'starwishx'); ?></label>
+                    <label for="lp-new-password"><?= esc_html__('New Password', 'starwishx'); ?></label>
                     <div class="gateway-password-group">
-                        <input type="password" required
+                        <input type="password" id="lp-new-password" required autocomplete="new-password"
                             minlength="<?= PasswordPolicy::MIN_LENGTH ?>"
                             data-wp-bind--type="state.newPasswordInputType"
                             data-wp-bind--value="<?= $statePath ?>.passwordData.new"
                             data-wp-on--input="actions.profile.updatePasswordField" data-field="new" />
-                        <button type="button" class="btn-hide-pw"
-                            data-wp-on--click="actions.profile.toggleNewPasswordVisibility"
-                            aria-label="<?= esc_attr__('Toggle password visibility', 'starwishx'); ?>">
-                            <span data-wp-bind--hidden="<?= $statePath ?>.isNewPasswordVisible">
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-opened"></use>
-                                </svg>
-                            </span>
-                            <span data-wp-bind--hidden="!<?= $statePath ?>.isNewPasswordVisible">
-                                <svg width="23" height="23" class="btn-hide-pw__icon">
-                                    <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-closed"></use>
-                                </svg>
-                            </span>
-                        </button>
+                        <?= PasswordToggle::render('actions.profile.toggleNewPasswordVisibility', $this->statePath('isNewPasswordVisible')) ?>
                     </div>
                     <button type="button" class="btn-secondary__small"
                         data-wp-on--click="actions.profile.generatePassword"
@@ -561,7 +495,7 @@ final class ProfilePanel extends AbstractPanel
                             <?= esc_html__('Enter your new email address and current password to confirm the change.', 'starwishx'); ?>
                         </p>
 
-                        <div class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error"
+                        <div class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error" role="alert"
                             data-wp-bind--hidden="!<?= $statePath ?>.emailPopup.error"
                             data-wp-text="<?= $statePath ?>.emailPopup.error"></div>
 
@@ -569,7 +503,7 @@ final class ProfilePanel extends AbstractPanel
                             <label for="lp-email-new">
                                 <?= esc_html__('New Email', 'starwishx'); ?>
                             </label>
-                            <input type="email" id="lp-email-new" required
+                            <input type="email" id="lp-email-new" required autocomplete="email"
                                 data-wp-bind--value="<?= $statePath ?>.emailPopup.newEmail"
                                 data-wp-on--input="actions.profile.updateEmailPopupField"
                                 data-field="newEmail" />
@@ -580,25 +514,12 @@ final class ProfilePanel extends AbstractPanel
                                 <?= esc_html__('Current Password', 'starwishx'); ?>
                             </label>
                             <div class="gateway-password-group">
-                                <input type="password" id="lp-email-password" required
+                                <input type="password" id="lp-email-password" required autocomplete="current-password"
                                     data-wp-bind--type="state.emailPasswordInputType"
                                     data-wp-bind--value="<?= $statePath ?>.emailPopup.password"
                                     data-wp-on--input="actions.profile.updateEmailPopupField"
                                     data-field="password" />
-                                <button type="button" class="btn-hide-pw"
-                                    data-wp-on--click="actions.profile.toggleEmailPasswordVisibility"
-                                    aria-label="<?= esc_attr__('Toggle password visibility', 'starwishx'); ?>">
-                                    <span data-wp-bind--hidden="<?= $statePath ?>.emailPopup.isPasswordVisible">
-                                        <svg width="23" height="23" class="btn-hide-pw__icon">
-                                            <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-opened"></use>
-                                        </svg>
-                                    </span>
-                                    <span data-wp-bind--hidden="!<?= $statePath ?>.emailPopup.isPasswordVisible">
-                                        <svg width="23" height="23" class="btn-hide-pw__icon">
-                                            <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-closed"></use>
-                                        </svg>
-                                    </span>
-                                </button>
+                                <?= PasswordToggle::render('actions.profile.toggleEmailPasswordVisibility', $this->statePath('emailPopup.isPasswordVisible')) ?>
                             </div>
                         </div>
                     </div>
@@ -638,7 +559,7 @@ final class ProfilePanel extends AbstractPanel
                             <?= esc_html__('This action is permanent and cannot be undone. All your personal data will be removed. Your published content will be preserved.', 'starwishx'); ?>
                         </p>
 
-                        <div class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error"
+                        <div class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error" role="alert"
                             data-wp-bind--hidden="!<?= $statePath ?>.deletePopup.error"
                             data-wp-text="<?= $statePath ?>.deletePopup.error"></div>
 
@@ -647,25 +568,12 @@ final class ProfilePanel extends AbstractPanel
                                 <?= esc_html__('Enter your password to confirm', 'starwishx'); ?>
                             </label>
                             <div class="gateway-password-group">
-                                <input type="password" id="lp-delete-password" required
+                                <input type="password" id="lp-delete-password" required autocomplete="current-password"
                                     data-wp-bind--type="state.deletePasswordInputType"
                                     data-wp-bind--value="<?= $statePath ?>.deletePopup.password"
                                     data-wp-on--input="actions.profile.updateDeletePassword"
                                     data-field="password" />
-                                <button type="button" class="btn-hide-pw"
-                                    data-wp-on--click="actions.profile.toggleDeletePasswordVisibility"
-                                    aria-label="<?= esc_attr__('Toggle password visibility', 'starwishx'); ?>">
-                                    <span data-wp-bind--hidden="<?= $statePath ?>.deletePopup.isPasswordVisible">
-                                        <svg width="23" height="23" class="btn-hide-pw__icon">
-                                            <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-opened"></use>
-                                        </svg>
-                                    </span>
-                                    <span data-wp-bind--hidden="!<?= $statePath ?>.deletePopup.isPasswordVisible">
-                                        <svg width="23" height="23" class="btn-hide-pw__icon">
-                                            <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-eye-closed"></use>
-                                        </svg>
-                                    </span>
-                                </button>
+                                <?= PasswordToggle::render('actions.profile.toggleDeletePasswordVisibility', $this->statePath('deletePopup.isPasswordVisible')) ?>
                             </div>
                         </div>
                     </div>
@@ -674,7 +582,7 @@ final class ProfilePanel extends AbstractPanel
                         <button type="button" class="btn-secondary__small btn--danger popup__footer--button"
                             data-wp-on--click="actions.profile.confirmDelete"
                             data-wp-bind--disabled="<?= $statePath ?>.deletePopup.isDeleting">
-                            <span class="exclamation-circle__error1" data-wp-bind--hidden="<?= $statePath ?>.deletePopup.isDeleting">
+                            <span data-wp-bind--hidden="<?= $statePath ?>.deletePopup.isDeleting">
                                 <?= esc_html__('Delete my account', 'starwishx'); ?>
                             </span>
                             <span data-wp-bind--hidden="!<?= $statePath ?>.deletePopup.isDeleting">
@@ -714,9 +622,25 @@ final class ProfilePanel extends AbstractPanel
                     </div>
                 </div>
             </div>
-
         </div>
 <?php
         return $this->endBuffer();
+    }
+
+    /**
+     * A sensitive value on the profile card: blurred until it is pressed,
+     * and again 10 seconds later (actions.profile.toggleReveal).
+     */
+    private function revealable(string $field): string
+    {
+        return sprintf(
+            '<button type="button" class="profile-card__reveal"'
+                . ' data-wp-context=\'{"field":"%1$s"}\''
+                . ' data-wp-class--blurred="state.isFieldBlurred"'
+                . ' data-wp-on--click="actions.profile.toggleReveal"'
+                . ' data-field="%1$s" data-wp-text="%2$s"></button>',
+            esc_attr($field),
+            esc_attr($this->statePath($field))
+        );
     }
 }

@@ -13,16 +13,11 @@ namespace Listing\Core;
  * lifecycle. By the time build() is actually called (REST request or SSR
  * hydration), the registry is fully populated. No setter is needed.
  */
-class QueryBuilder
+final readonly class QueryBuilder
 {
-    public const ITEMS_PER_PAGE = 10;
+    public const int ITEMS_PER_PAGE = 10;
 
-    private FilterRegistry $filterRegistry;
-
-    public function __construct(FilterRegistry $filterRegistry)
-    {
-        $this->filterRegistry = $filterRegistry;
-    }
+    public function __construct(private FilterRegistry $filterRegistry) {}
 
     public function build(array $filters, int $perPage = self::ITEMS_PER_PAGE): array
     {
@@ -50,7 +45,7 @@ class QueryBuilder
         foreach ($this->filterRegistry->getAll() as $filter) {
             $filterId = $filter->getId();
 
-            if (isset($filters[$filterId]) && !empty($filters[$filterId])) {
+            if (!empty($filters[$filterId])) {
                 $args = $filter->applyQuery($args, $filters[$filterId]);
             }
         }

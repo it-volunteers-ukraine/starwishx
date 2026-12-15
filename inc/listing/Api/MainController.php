@@ -8,29 +8,25 @@ use Launchpad\Data\Repositories\CountriesRepository;
 use Listing\Core\ListingQuery;
 use Listing\Services\ListingService;
 use Shared\Http\ClientIp;
-use Shared\Policy\RateLimitPolicy;
 use Shared\Validation\RestArg;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class MainController extends AbstractListingController
+final class MainController extends AbstractListingController
 {
-    private const PAGE_MAX = 1000;
+    private const int PAGE_MAX = 1000;
 
     // Per-IP rate limit — an anonymous endpoint must bucket by IP, not user.
-    private const SEARCH_RATE_LIMIT_MAX    = 60;
-    private const SEARCH_RATE_LIMIT_WINDOW = MINUTE_IN_SECONDS;
+    private const int SEARCH_RATE_LIMIT_MAX    = 60;
+    private const int SEARCH_RATE_LIMIT_WINDOW = MINUTE_IN_SECONDS;
 
-    private ListingService $service;
-    private CountriesRepository $countries;
+    public function __construct(
+        private readonly ListingService $service,
+        private readonly CountriesRepository $countries,
+    ) {}
 
-    public function __construct(ListingService $service, CountriesRepository $countries)
-    {
-        $this->service   = $service;
-        $this->countries = $countries;
-    }
-
+    #[\Override]
     public function registerRoutes(): void
     {
         // GET /wp-json/listing/v1/search
@@ -125,59 +121,20 @@ class MainController extends AbstractListingController
      * A /search call runs a page of results plus, on page 1, one SQL per
      * facet over the shared filtered-ID subquery (TermCountingService), so the
      * ceiling is tuned to 1 req/s sustained.
+     *
+     * Fixed window: the subject carries the window's number, so the count
+     * starts over every minute. RateLimitPolicy::hit() pushes the expiry out
+     * on every hit - right for failure counters, but on the IP alone it would
+     * block a visitor who simply keeps browsing without a minute's pause.
      */
     private function applySearchRateLimit(): ?WP_Error
     {
-        return $this->applyIpRateLimit(
+        return $this->rateLimit(
             'listing_search',
+            ClientIp::resolve() . '|' . intdiv(time(), self::SEARCH_RATE_LIMIT_WINDOW),
             self::SEARCH_RATE_LIMIT_MAX,
             self::SEARCH_RATE_LIMIT_WINDOW,
             __('Search', 'starwishx')
         );
-    }
-
-    /**
-     * Generic per-IP rate-limit guard.
-     *
-     * Uses ClientIp::resolve() so the operator can opt in to trusted-proxy
-     * headers (Cloudflare, ALB, etc.) — on direct-origin deployments it
-     * falls back to REMOTE_ADDR. Wait duration is derived from the window
-     * via human_time_diff() so wording tracks future tuning.
-     *
-     * Fixed window: the key carries the window's number, so the count starts
-     * over every $window seconds. RateLimitPolicy::hit() pushes the expiry
-     * out on every hit - right for failure counters, but on a key of its own
-     * it would block a visitor who simply keeps browsing without a
-     * $window-long pause.
-     *
-     * `mapServiceError()` translates the policy's `rate_limited` code into 429.
-     */
-    private function applyIpRateLimit(
-        string $action,
-        int $max,
-        int $window,
-        string $actionLabel
-    ): ?WP_Error {
-        $key = RateLimitPolicy::key(
-            $action,
-            ClientIp::resolve(),
-            (string) intdiv(time(), $window)
-        );
-
-        $message = sprintf(
-            /* translators: 1: action name, 2: human-readable wait duration */
-            __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
-            $actionLabel,
-            human_time_diff(time(), time() + $window)
-        );
-
-        $check = RateLimitPolicy::check($key, $max, $window, $message);
-        if (is_wp_error($check)) {
-            return $this->mapServiceError($check);
-        }
-
-        RateLimitPolicy::hit($key, $window);
-
-        return null;
     }
 }

@@ -10,17 +10,18 @@ use Shared\Policy\PhonePolicy;
 use Shared\Policy\UrlPolicy;
 use Shared\Policy\UsernamePolicy;
 use WP_Error;
+use WP_User;
 
-class ProfileService
+final readonly class ProfileService
 {
-    public const NAME_MIN_LENGTH = 2;
-    public const NAME_MAX_LENGTH = 80;
+    public const int NAME_MIN_LENGTH = 2;
+    public const int NAME_MAX_LENGTH = 80;
 
     /**
      * Allowed characters in name fields: Unicode letters, spaces, hyphens,
      * apostrophes (straight + curly), and periods.
      */
-    public const NAME_PATTERN = '/^[\p{L}\s\-\x{2019}\'.]+$/u';
+    public const string NAME_PATTERN = '/^[\p{L}\s\-\x{2019}\'.]+$/u';
 
     /**
      * Validate a name field value. Returns null if valid, or error key if invalid.
@@ -56,15 +57,14 @@ class ProfileService
      */
     public static function getRoleLabel(string $slug): string
     {
-        $labels = [
+        return match ($slug) {
             'subscriber'    => __('Subscriber', 'starwishx'),
             'contributor'   => __('Contributor', 'starwishx'),
             'author'        => __('Author', 'starwishx'),
             'editor'        => __('Editor', 'starwishx'),
             'administrator' => __('Administrator', 'starwishx'),
-        ];
-
-        return $labels[$slug] ?? ucfirst($slug);
+            default         => ucfirst($slug),
+        };
     }
 
     /**
@@ -72,23 +72,40 @@ class ProfileService
      *
      * @return string[] Unique, non-empty options.
      */
-    public static function computeDisplayNameOptions(object $user, string $organization = ''): array
+    public static function computeDisplayNameOptions(WP_User $user, string $organization = ''): array
     {
-        $options = [];
+        // Without a first or a last name the full names repeat the other
+        // one, and array_unique() drops them.
+        return [
+            $user->nickname,
+            $user->first_name,
+            $user->last_name,
+            $user->first_name . ' ' . $user->last_name,
+            $user->last_name . ' ' . $user->first_name,
+            $organization,
+        ]
+            |> (static fn(array $names): array => array_map(trim(...), $names))
+            |> array_filter(...)
+            |> array_unique(...)
+            |> array_values(...);
+    }
 
-        if ($user->nickname)   $options[] = $user->nickname;
-        // $options[] = $user->user_login; // not sure it's a good idea
-        if ($user->first_name) $options[] = $user->first_name;
-        if ($user->last_name)  $options[] = $user->last_name;
+    /**
+     * The user's phone in its international format ('' for none, or for a
+     * number that isn't valid).
+     *
+     * The ACF Phone Number field returns an object or an array, by its
+     * settings - and the stored text when its plugin is off.
+     */
+    public static function getPhone(int $userId): string
+    {
+        $phone = get_field('phone', 'user_' . $userId);
 
-        if ($user->first_name && $user->last_name) {
-            $options[] = $user->first_name . ' ' . $user->last_name;
-            $options[] = $user->last_name . ' ' . $user->first_name;
-        }
-
-        if ($organization) $options[] = $organization;
-
-        return array_values(array_unique(array_filter(array_map('trim', $options))));
+        return (string) match (true) {
+            is_array($phone)  => $phone['international'] ?? $phone['e164'] ?? '',
+            is_object($phone) => method_exists($phone, 'international') ? $phone->international() : '',
+            default           => $phone,
+        };
     }
 
     /**
@@ -105,32 +122,7 @@ class ProfileService
         // ACF for Users requires 'user_{id}' format
         $acfId = 'user_' . $userId;
 
-        // Phone field: ACF Phone Number plugin returns object/array, flatten to E.164 string
-        $phoneRaw = get_field('phone', $acfId);
-        $phoneString = '';
-
-        if (is_array($phoneRaw)) {
-            // If ACF returned an array, try the international or e164 keys
-            $phoneString = $phoneRaw['international'] ?? $phoneRaw['e164'] ?? '';
-        } elseif (is_object($phoneRaw)) {
-            // If it's the PhoneNumber object from log1x/acf-phone-number, prefer its methods
-            if (method_exists($phoneRaw, 'international') || method_exists($phoneRaw, 'e164')) {
-                // try methods first
-                $phoneString = (method_exists($phoneRaw, 'international') ? $phoneRaw->international() : '')
-                    ?: (method_exists($phoneRaw, 'e164') ? $phoneRaw->e164() : '');
-            } elseif (method_exists($phoneRaw, 'toArray')) {
-                // fall back to toArray()
-                $arr = $phoneRaw->toArray();
-                $phoneString = $arr['international'] ?? $arr['e164'] ?? '';
-            } else {
-                // last resort: try reading public property
-                $phoneString = $phoneRaw->international ?? $phoneRaw->e164 ?? '';
-            }
-        } else {
-            // fallback if plugin inactive or raw value is a string
-            $phoneString = (string) $phoneRaw;
-        }
-
+        $organization = get_field('organization', $acfId) ?: '';
 
         return [
             'id'          => $user->ID,
@@ -146,15 +138,13 @@ class ProfileService
             'roleLabel'   => self::getRoleLabel($user->roles[0] ?? 'subscriber'),
             'avatarUrl'   => get_avatar_url($userId, ['size' => 150]),
 
-            // Return flattened string for the frontend Input
-            // instead of 'phone'     => get_field('phone', $acfId) ?: '',
-            'phone'        => $phoneString,
+            'phone'        => self::getPhone($userId),
             'telegram'     => get_field('telegram', $acfId) ?: '',
-            'organization' => ($org = get_field('organization', $acfId) ?: ''),
+            'organization' => $organization,
 
             'receiveMailNotifications' => (bool) (get_field('receive_mail_notifications', $acfId) ?? true),
 
-            'displayNameOptions' => self::computeDisplayNameOptions($user, $org),
+            'displayNameOptions' => self::computeDisplayNameOptions($user, $organization),
         ];
     }
 
@@ -165,21 +155,18 @@ class ProfileService
     public function isProfileComplete(int $userId): bool
     {
         $user = get_userdata($userId);
-        if (!$user) return false;
 
-        $acfId = 'user_' . $userId;
-        $phone = get_field('phone', $acfId);
-
-        $hasPhone = is_array($phone)
-            ? !empty($phone['e164'] ?? $phone['international'] ?? '')
-            : !empty((string) $phone);
-
-        return !empty($user->first_name) && $hasPhone;
+        return $user && $user->first_name !== '' && self::getPhone($userId) !== '';
     }
 
     /**
      * Update user profile (Core + ACF).
+     *
+     * $data holds plain text. wp_update_user(), update_user_meta() and
+     * update_field() all strip a level of slashes from what they store, so
+     * text is slashed on its way to them.
      */
+    #[\NoDiscard]
     public function updateProfile(int $userId, array $data): array|WP_Error
     {
         // 0. Validate name fields before persisting
@@ -290,7 +277,7 @@ class ProfileService
         }
 
         if ($hasCoreUpdate) {
-            $result = wp_update_user($coreArgs);
+            $result = wp_update_user(wp_slash($coreArgs));
             if (is_wp_error($result)) {
                 return $result;
             }
@@ -300,7 +287,7 @@ class ProfileService
         // wp_insert_user fallback that otherwise substitutes user_login
         // when the submitted value is empty. Users must be able to clear it.
         if (isset($data['nickname'])) {
-            update_user_meta($userId, 'nickname', sanitize_text_field($data['nickname']));
+            update_user_meta($userId, 'nickname', wp_slash(sanitize_text_field($data['nickname'])));
         }
 
         // 2. Update ACF Fields
@@ -314,11 +301,11 @@ class ProfileService
         }
 
         if (isset($data['telegram'])) {
-            update_field('telegram', sanitize_text_field($data['telegram']), $acfId);
+            update_field('telegram', wp_slash(sanitize_text_field($data['telegram'])), $acfId);
         }
 
         if (isset($data['organization'])) {
-            update_field('organization', sanitize_text_field($data['organization']), $acfId);
+            update_field('organization', wp_slash(sanitize_text_field($data['organization'])), $acfId);
         }
 
         if (isset($data['receiveMailNotifications'])) {
@@ -363,6 +350,7 @@ class ProfileService
      *
      * @return array|WP_Error Fresh profile data on success.
      */
+    #[\NoDiscard]
     public function changeEmail(int $userId, string $newEmail, string $password): array|WP_Error
     {
         $user = get_userdata($userId);
@@ -392,10 +380,10 @@ class ProfileService
             );
         }
 
-        $result = wp_update_user([
+        $result = wp_update_user(wp_slash([
             'ID'         => $userId,
             'user_email' => $newEmail,
-        ]);
+        ]));
 
         if (is_wp_error($result)) {
             return $result;
@@ -412,7 +400,8 @@ class ProfileService
      * Cleanup hooks (favorites, user meta, ACF fields) fire automatically
      * via WordPress's `delete_user` action inside `wp_delete_user()`.
      */
-    public function deleteAccount(int $userId, string $password): bool|WP_Error
+    #[\NoDiscard]
+    public function deleteAccount(int $userId, string $password): true|WP_Error
     {
         $user = get_userdata($userId);
 
@@ -422,7 +411,7 @@ class ProfileService
 
         // Role guard: only launchpad-level roles may self-delete
         $allowed = ['subscriber', 'contributor'];
-        if (empty(array_intersect($user->roles, $allowed))) {
+        if (!array_intersect($user->roles, $allowed)) {
             return new WP_Error(
                 'forbidden',
                 __('Your account role does not permit self-deletion.', 'starwishx')
@@ -460,22 +449,13 @@ class ProfileService
      */
     private function findReassignmentTarget(): ?int
     {
-        $editors = get_users([
-            'role'   => 'editor',
-            'number' => 1,
-            'fields' => 'ID',
-        ]);
-
-        if (!empty($editors)) {
-            return (int) $editors[0];
+        foreach (['editor', 'administrator'] as $role) {
+            $ids = get_users(['role' => $role, 'number' => 1, 'fields' => 'ID']);
+            if ($ids) {
+                return (int) array_first($ids);
+            }
         }
 
-        $admins = get_users([
-            'role'   => 'administrator',
-            'number' => 1,
-            'fields' => 'ID',
-        ]);
-
-        return !empty($admins) ? (int) $admins[0] : null;
+        return null;
     }
 }

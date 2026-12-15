@@ -14,7 +14,7 @@ namespace Listing\Core;
  *
  * Integrates with Rank Math when present; falls back to raw meta in wp_head.
  */
-class ListingSeoProvider
+final class ListingSeoProvider
 {
     private ?\WP_Term $categoryTerm = null;
     private string $cptDescription  = '';
@@ -75,11 +75,7 @@ class ListingSeoProvider
     public function filterTitleParts(array $parts): array
     {
         if ($this->categoryTerm) {
-            $parts['title'] = sprintf(
-                '%s — %s',
-                $this->categoryTerm->name,
-                __('Opportunities', 'starwishx')
-            );
+            $parts['title'] = $this->title();
         }
         return $parts;
     }
@@ -95,11 +91,7 @@ class ListingSeoProvider
             return $title;
         }
 
-        $custom = sprintf(
-            '%s — %s',
-            $this->categoryTerm->name,
-            __('Opportunities', 'starwishx')
-        );
+        $custom = $this->title();
 
         // Preserve Rank Math's "SEP Site Name" suffix
         foreach ([' - ', ' | ', ' — ', ' – '] as $sep) {
@@ -191,7 +183,7 @@ class ListingSeoProvider
         $desc      = $this->getDescription();
         $canonical = $this->getCanonical((string) get_post_type_archive_link('opportunity'));
         $image     = $this->getOgImageUrl();
-        $ogTitle   = $this->getOgTitle();
+        $ogTitle   = $this->title();
 
         if ($desc) {
             printf('<meta name="description" content="%s" />' . "\n", esc_attr($desc));
@@ -224,16 +216,12 @@ class ListingSeoProvider
 
     // ── Internals ────────────────────────────────────────────────────
 
-    private function getOgTitle(): string
+    /** "{Category} — Opportunities", or just "Opportunities" for the whole list. */
+    private function title(): string
     {
-        if ($this->categoryTerm) {
-            return sprintf(
-                '%s — %s',
-                $this->categoryTerm->name,
-                __('Opportunities', 'starwishx')
-            );
-        }
-        return __('Opportunities', 'starwishx');
+        $archive = __('Opportunities', 'starwishx');
+
+        return $this->categoryTerm ? "{$this->categoryTerm->name} — {$archive}" : $archive;
     }
 
     private function buildCategoryUrl(string $slug): string
@@ -250,11 +238,9 @@ class ListingSeoProvider
      */
     private function isOnlyCategoryFilter(): bool
     {
-        foreach (['beneficiaries', 'country', 'location', 's'] as $key) {
-            if (!empty($_GET[$key])) {
-                return false;
-            }
-        }
-        return true;
+        return !array_any(
+            ['beneficiaries', 'country', 'location', 's'],
+            static fn(string $key): bool => !empty($_GET[$key])
+        );
     }
 }

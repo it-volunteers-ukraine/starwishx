@@ -54,8 +54,12 @@
 
             &:hover,
             &:focus-visible {
-                outline: none;
                 background: $dropdown-surface-color-selected;
+            }
+
+            &:focus-visible {
+                outline: 1px solid $input-color-border-active;
+                outline-offset: 1px;
             }
 
             &:active,

@@ -131,7 +131,20 @@ export type GatewayServerState = {
   forms: Forms;
 } & Record<ActiveFlag, boolean>;
 
+/** The forms with inline errors, and their fields. */
+type FormsWithFieldErrors = {
+  [
+    K in FormKey as Forms[K] extends { fieldErrors: unknown } ? K : never
+  ]: Forms[K] extends {
+    fieldErrors: FieldErrors<infer F>;
+  }
+    ? Record<F, boolean>
+    : never;
+};
+
 export interface GatewayGetters {
+  /** Each field's aria-invalid (AbstractForm::invalidAttributes()). */
+  readonly invalid: FormsWithFieldErrors;
   readonly resetPasswordInputType: "text" | "password";
   readonly loginPasswordInputType: "text" | "password";
 }

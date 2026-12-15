@@ -21,7 +21,7 @@ use Launchpad\Data\Migrations\CreateOpportunityDetailsTable;
  *
  * Nulls are allowed for both dates; pass null or empty string to clear.
  */
-class OpportunityDetailsRepository
+final readonly class OpportunityDetailsRepository
 {
     private function getTable(): string
     {
@@ -39,15 +39,11 @@ class OpportunityDetailsRepository
     {
         global $wpdb;
 
-        $dateStart = ($dateStart === '' || $dateStart === null) ? null : $dateStart;
-        $dateEnd   = ($dateEnd   === '' || $dateEnd   === null) ? null : $dateEnd;
-
-        $data   = ['post_id' => $postId, 'date_start' => $dateStart, 'date_end' => $dateEnd];
-        $format = ['%d', '%s', '%s'];
-
-        $result = $wpdb->replace($this->getTable(), $data, $format);
-
-        return $result !== false;
+        return $wpdb->replace(
+            $this->getTable(),
+            ['post_id' => $postId, 'date_start' => $dateStart ?: null, 'date_end' => $dateEnd ?: null],
+            ['%d', '%s', '%s']
+        ) !== false;
     }
 
     /**
@@ -101,7 +97,7 @@ class OpportunityDetailsRepository
 
         global $wpdb;
 
-        $postIds = array_map('intval', $postIds);
+        $postIds = array_map(intval(...), $postIds);
         $placeholders = implode(',', array_fill(0, count($postIds), '%d'));
 
         $rows = $wpdb->get_results(

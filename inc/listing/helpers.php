@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Global helper function to access Launchpad instance
+ * Global helper function to access Listing instance
  *
  * @return \Listing\Core\ListingCore
  */

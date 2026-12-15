@@ -12,7 +12,11 @@ import {
   getServerState,
   withSyncEvent,
 } from "@wordpress/interactivity";
-import { historyState, isRecord } from "../../shared/Assets/store-utils.ts";
+import {
+  historyState,
+  invalidFields,
+  isRecord,
+} from "../../shared/Assets/store-utils.ts";
 import { gatewayStore } from "./stores.ts";
 import type {
   CamelCase,
@@ -74,6 +78,15 @@ export function resetForm<K extends FormKey>(key: K): void {
 }
 
 export const gatewayGetters = {
+  get invalid(): GatewayGetters["invalid"] {
+    const { login, register, lostPassword } = this.forms;
+    return {
+      login: invalidFields(login.fieldErrors),
+      register: invalidFields(register.fieldErrors),
+      lostPassword: invalidFields(lostPassword.fieldErrors),
+    };
+  },
+
   get resetPasswordInputType(): "text" | "password" {
     return this.forms.resetPassword.isPasswordVisible ? "text" : "password";
   },

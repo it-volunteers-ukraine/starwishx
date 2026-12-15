@@ -7,6 +7,8 @@ namespace Gateway\Forms;
 use Shared\Contracts\RenderableInterface;
 use Shared\Contracts\StateProviderInterface;
 use Shared\Core\Traits\BufferedRenderTrait;
+use Shared\View\FieldError;
+use Shared\View\PasswordToggle;
 
 /**
  * Base class for Gateway forms.
@@ -55,12 +57,42 @@ abstract class AbstractForm implements RenderableInterface, StateProviderInterfa
     }
 
     /**
-     * An icon in the theme's sprite, wherever the theme is installed (the
-     * folder name and a WordPress in a subdirectory both vary).
+     * The attributes that tie the control `$id` to its field's inline error.
+     *
+     * @param string $describedBy Ids of other texts about it, e.g. a hint.
      */
-    protected function sprite(string $icon): string
+    protected function invalidAttributes(string $id, string $field, string $describedBy = ''): string
     {
-        return get_template_directory_uri() . '/assets/img/sprites.svg#' . $icon;
+        return FieldError::attributes($id, "state.invalid.{$this->getJsId()}.{$field}", $describedBy);
+    }
+
+    /**
+     * A field's inline error, after the control `$id`.
+     */
+    protected function fieldError(string $id, string $field): string
+    {
+        return FieldError::message($id, "state.forms.{$this->getJsId()}.fieldErrors.{$field}");
+    }
+
+    /**
+     * The form's error banner: a request that failed as a whole.
+     */
+    protected function errorAlert(): string
+    {
+        $path = esc_attr("state.forms.{$this->getJsId()}.error");
+
+        return '<div class="gateway-alert gateway-alert--error" role="alert"'
+            . " data-wp-bind--hidden=\"!{$path}\" data-wp-text=\"{$path}\"></div>";
+    }
+
+    /**
+     * The show/hide button of the form's password field.
+     */
+    protected function passwordToggle(): string
+    {
+        $jsId = $this->getJsId();
+
+        return PasswordToggle::render("actions.{$jsId}.toggleVisibility", "state.forms.{$jsId}.isPasswordVisible");
     }
 
     /** 'lost-password' / 'lost_password' -> 'LostPassword'. */

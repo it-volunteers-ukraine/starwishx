@@ -126,8 +126,8 @@
             }
 
             &:focus {
-                outline: none;
-                box-shadow: 0 0 0 1px $input-color-border-active;
+                outline: 2px solid $input-color-border-active;
+                outline-offset: -1px;
                 border-color: $input-color-border-active;
             }
         }

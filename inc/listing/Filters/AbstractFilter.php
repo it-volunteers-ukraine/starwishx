@@ -25,6 +25,7 @@ abstract class AbstractFilter implements FilterInterface
      * Implementation of RenderableInterface.
      * Wraps the content in a summary/details block with iAPI directives.
      */
+    #[\Override]
     public function render(): string
     {
         $id = $this->getId();
@@ -50,9 +51,7 @@ abstract class AbstractFilter implements FilterInterface
                         class="filter-count-badge"
                         data-wp-text="state.filterCountLabel">
                     </span></span>
-                <svg class="icon-chevron">
-                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
-                </svg>
+                <?php sw_svg_e('icon-arrow-down', 14, class: 'icon-chevron'); ?>
             </summary>
 
             <div class="listing-filter-group__content">
