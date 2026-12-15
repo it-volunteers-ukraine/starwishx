@@ -28,7 +28,7 @@
     background: $surface-primary;
     pointer-events: none;
 
-    // Text and buttons become grey bars with a light sweeping across.
+    // Text, buttons and the custom controls become grey bars with a light sweeping across.
     label,
     legend,
     .label-info,
@@ -36,7 +36,11 @@
     h2,
     h3,
     .btn,
-    .btn-secondary__small {
+    .btn__small,
+    .btn-chip,
+    .btn-secondary__small,
+    .lp-dropdown__trigger,
+    .category-group-container {
         position: relative;
         border-color: transparent !important;
         border-radius: 4px;
@@ -61,6 +65,23 @@
                 animation: none;
             }
         }
+    }
+
+    // What these hold has colours of its own (placeholder, icons, checkboxes),
+    // so it is hidden whole. It keeps its space: nothing jumps on load.
+    .btn-chip,
+    .lp-dropdown__trigger,
+    .category-group-container {
+        border-radius: $radius-input;
+
+        > * {
+            visibility: hidden;
+        }
+    }
+
+    // The calendar icon lies over its date field, which is the grey bar.
+    .input-date-iconed__btn {
+        visibility: hidden;
     }
 
     // Fields go blank. (No shimmer: inputs can't have ::after.)
