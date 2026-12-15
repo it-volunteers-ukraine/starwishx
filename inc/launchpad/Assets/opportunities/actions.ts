@@ -41,7 +41,7 @@ import {
   isPlaceList,
   normalizeUrl,
   opportunities,
-  scrollToFirstError,
+  focusFirstError,
   scrollToPageTop,
   selectionLimit,
   selectionSize,
@@ -152,7 +152,7 @@ const toggleId = (ids: readonly number[], id: number, on: boolean): number[] =>
 /** Show a failed call's message above the panel. */
 function showError(p: Panel, error: unknown): void {
   flashError(p, apiErrorMessage(error));
-  scrollToFirstError();
+  focusFirstError();
 }
 
 /**
@@ -235,7 +235,7 @@ async function saveForm(status?: "pending"): Promise<void> {
   checkForm(p, { required: true });
   if (hasFieldErrors(p)) {
     p.isSaving = false;
-    scrollToFirstError();
+    focusFirstError();
     return;
   }
 
@@ -302,7 +302,7 @@ async function saveForm(status?: "pending"): Promise<void> {
         ? { ...error.fieldErrors }
         : {};
     if (!hasFieldErrors(p)) flashError(p, apiErrorMessage(error));
-    scrollToFirstError();
+    focusFirstError();
   } finally {
     p.isSaving = false;
     p.isUploading = false;
@@ -1037,7 +1037,7 @@ export const opportunitiesActions = {
     // selection limits, date range
     checkForm(p, { required: false });
 
-    if (hasFieldErrors(p)) scrollToFirstError();
+    if (hasFieldErrors(p)) focusFirstError();
   },
 
   /**

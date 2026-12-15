@@ -254,12 +254,6 @@ export const opportunitiesGetters = {
     return len > 0 && len < (p?.titleLimits?.min ?? 30);
   },
 
-  get isCompanyTooShort(): boolean {
-    const p = opportunities(this);
-    const len = p?.formData.company.length ?? 0;
-    return len > 0 && len < (p?.companyLimits?.min ?? 2);
-  },
-
   get isDescriptionTooShort(): boolean {
     const p = opportunities(this);
     const len = p?.formData.description.length ?? 0;

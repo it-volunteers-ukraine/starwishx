@@ -117,9 +117,15 @@
                     width: 1px;
                     height: 1px;
                     overflow: hidden;
-                    clip: rect(0, 0, 0, 0);
+                    clip-path: inset(50%);
                     border: 0;
                     white-space: nowrap;
+
+                    // The radio itself can't be seen, so its label shows the focus.
+                    &:focus-visible + .layout-btn {
+                        outline: 2px solid $primary-hover;
+                        outline-offset: 2px;
+                    }
 
                     &:checked + .layout-btn {
                         box-shadow: 0 2px 4px rgb(0 0 0 / 10%);

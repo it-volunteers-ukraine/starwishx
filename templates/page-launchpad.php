@@ -63,30 +63,13 @@ wp_interactivity_state('launchpad', $state);
  * This ensures panels marked as 'hidden' via PHP are hidden by the browser 
  * BEFORE the JavaScript store initializes.
  */
-add_action('wp_head', function () {
+add_action('wp_head', static function (): void {
 ?>
     <style id="launchpad-fouc-shield">
         /* Authoritative Hiding */
         .launchpad-panel-wrapper[hidden],
         .launchpad-sidebar [hidden] {
             display: none !important;
-        }
-
-        /* Smooth reveal of the workspace */
-        .launchpad-container {
-            animation: launchpad-fade-in 0.2s ease-in;
-        }
-
-        @keyframes launchpad-fade-in {
-            from {
-                opacity: 0.95;
-                transform: translateY(2px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
     </style>
 <?php
@@ -106,23 +89,23 @@ sw_breadcrumbs();
 
         <!-- Sidebar Navigation -->
         <aside class="launchpad-sidebar">
-            <nav class="launchpad-tabs" role="tablist">
+            <?php // Each tab has its own URL (?panel=): a navigation, not an ARIA tablist. ?>
+            <nav class="launchpad-tabs" aria-label="<?php esc_attr_e('Launchpad', 'starwishx'); ?>">
                 <?php foreach ($all_panels as $id => $panel) :
                     /** @var \Launchpad\Contracts\PanelInterface $panel */
                     $stateKey = $panel->getStateKey();
                 ?>
 
                     <button
+                        type="button"
                         class="launchpad-tab"
-                        role="tab"
-                        aria-selected="<?php echo ($id === $current_panel_id) ? 'true' : 'false'; ?>"
+                        aria-current="<?php echo ($id === $current_panel_id) ? 'true' : 'false'; ?>"
+                        data-wp-bind--aria-current="state.<?php echo $stateKey; ?>"
                         data-panel-id="<?php echo esc_attr($id); ?>"
                         data-wp-on--click="actions.switchPanel"
                         data-wp-class--active="state.<?php echo $stateKey; ?>">
                         <span class="launchpad-tab__icon">
-                            <svg width="16" height="16">
-                                <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#<?php echo esc_attr($panel->getIcon()); ?>"></use>
-                            </svg>
+                            <?= sw_svg($panel->getIcon(), 16) ?>
                         </span>
                         <span class="tab-text"><?php echo esc_html($panel->getLabel()); ?></span>
                         <?php if ($id === 'chat') :
@@ -138,22 +121,10 @@ sw_breadcrumbs();
                     </button>
                 <?php endforeach; ?>
             </nav>
-
-            <div class="launchpad-sidebar-footer" data-wp-interactive="tour">
-                <!-- <button class="btn-tertiary sw-tour-trigger"
-                    data-wp-on--click="actions.startFirstAvailable"
-                    data-wp-bind--hidden="!state.showStartButton"
-                    hidden>
-                    <svg width="16" height="16">
-                        <use xlink:href="< ?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-lightning"></use>
-                    </svg>
-                    <span data-wp-text="state.triggerLabel"></span>
-                </button> -->
-            </div>
         </aside>
 
         <!-- Main Workspace Area -->
-        <div class="launchpad-main" role="region" aria-live="polite">
+        <div class="launchpad-main">
             <div class="launchpad-panels panel-content">
 
                 <?php foreach ($all_panels as $id => $panel) :

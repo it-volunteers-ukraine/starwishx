@@ -20,10 +20,11 @@ defined('ABSPATH') || exit;
             <img
                 class="project-card__image"
                 data-wp-bind--src="context.item.thumbnail"
-                data-wp-bind--alt="context.item.title"
+                data-wp-bind--hidden="!context.item.thumbnail"
+                alt=""
                 loading="lazy" />
             <div class="project-card__image-placeholder" data-wp-bind--hidden="context.item.thumbnail">
-                <img class="project-card__fallback-icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="context.item.title">
+                <img class="project-card__fallback-icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="">
             </div>
         </figure>
     </div>

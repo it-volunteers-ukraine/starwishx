@@ -406,27 +406,47 @@ export function validateMessenger(
 
 // --- DOM ----------------------------------------------------------------
 
+/** "smooth", unless the visitor prefers reduced motion. */
+const scrollBehavior = (): ScrollBehavior =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+/** What a field without an aria-invalid control (a checkbox group) can focus. */
+const FOCUSABLE = "input:enabled, textarea:enabled, button:enabled, summary";
+
 /**
- * Scroll the first visible error into view.
+ * Go to the first error on show: focus its field's control, whose error a
+ * screen reader then reads out (aria-describedby), and bring the whole field
+ * into view.
  *
- * Targets any `.exclamation-circle__error` element that is currently not
- * hidden — covers both the panel-header banner (when p.error is set) and
- * inline field errors (when p.fieldErrors is populated). When the match
- * sits inside a `.form-field`, we scroll that container instead so the
- * input and its error are both in frame; otherwise (banner case) we scroll
- * the error element itself. The double-rAF waits for the Interactivity API
- * to commit the pending state update so the target element's `hidden`
- * attribute reflects the new state before we query the DOM.
+ * An `.exclamation-circle__error` is either a field's inline error, inside
+ * its `.form-field`, or the panel's banner. The banner only scrolls: it is
+ * a role="alert", so it is read out by itself.
+ *
+ * The double rAF waits for the Interactivity API to commit the state, so
+ * `hidden` and `aria-invalid` in the DOM are the new ones.
  */
-export function scrollToFirstError(root: ParentNode = document): void {
+export function focusFirstError(root: ParentNode = document): void {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      const err = root.querySelector(
-        ".exclamation-circle__error:not([hidden])",
-      );
-      if (!err) return;
-      const target = err.closest(".form-field") ?? err;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      const isVisible = (el: Element): boolean => el.checkVisibility();
+      const error = [
+        ...root.querySelectorAll(".exclamation-circle__error"),
+      ].find(isVisible);
+      if (!error) return;
+
+      const field = error.closest(".form-field");
+      if (field) {
+        const control =
+          field.querySelector('[aria-invalid="true"]') ??
+          [...field.querySelectorAll(FOCUSABLE)].find(isVisible);
+        if (control instanceof HTMLElement) {
+          control.focus({ preventScroll: true });
+        }
+      }
+      (field ?? error).scrollIntoView({
+        behavior: scrollBehavior(),
+        block: "center",
+      });
     });
   });
 }
@@ -440,8 +460,7 @@ export function scrollToFirstError(root: ParentNode = document): void {
  * the footer where the submit button was. Honors prefers-reduced-motion.
  */
 export function scrollToPageTop(): void {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 /** The element an event handler is bound to, when it is an HTMLElement. */

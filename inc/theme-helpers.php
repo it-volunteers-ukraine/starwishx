@@ -150,8 +150,9 @@ function sw_parse_date(?string $raw, array $tryFormats = ['Ymd', 'd/m/Y', 'Y-m-d
 /**
  * Format a raw date string for UI display.
  *
- * Uses wp_date() for the display string so the WP Settings → General timezone
- * is honoured for any format that includes a time component.
+ * Uses wp_date() for translated month names, in the parsed date's own timezone:
+ * a stored date has no time, sw_parse_date() gives it the current one (UTC), and
+ * in the site's timezone that is already tomorrow from midnight to 02:00-03:00.
  *
  * @param  string|null $raw           Raw date string.
  * @param  string      $displayFormat PHP date format, e.g. 'd.m.Y'.
@@ -166,7 +167,7 @@ function sw_format_date_for_ui(?string $raw, string $displayFormat = 'd.m.Y', bo
         return $returnBoth ? ['display' => '', 'iso' => ''] : '';
     }
 
-    $display = wp_date($displayFormat, $dt->getTimestamp());
+    $display = wp_date($displayFormat, $dt->getTimestamp(), $dt->getTimezone());
     $iso     = $dt->format('Y-m-d');
 
     return $returnBoth ? ['display' => $display, 'iso' => $iso] : $display;

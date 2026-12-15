@@ -22,20 +22,15 @@ use Shared\Core\ManagedPage;
 // Load helper functions first
 require_once __DIR__ . '/helpers.php';
 
-// PSR-4 style autoloader for Listing namespace
-spl_autoload_register(function (string $class): void {
-    $prefix = 'Listing\\';
-    $base_dir = __DIR__ . '/';
-
-    $len = strlen($prefix);
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for Listing\*: Listing\Core\ListingCore is Core/ListingCore.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
+    if (is_file($file)) {
         require $file;
     }
 });

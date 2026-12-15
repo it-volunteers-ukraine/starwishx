@@ -13,7 +13,7 @@ namespace Listing\Filters;
  * from ListingService::buildCountryFacets which scopes the join
  * to the current filter context.
  */
-class CountryFilter extends AbstractFilter
+final class CountryFilter extends AbstractFilter
 {
     /**
      * Facet key in iAPI state (state.facets.country) and the registered
@@ -21,13 +21,15 @@ class CountryFilter extends AbstractFilter
      * renamed after the wp_opportunity_countries migration since the
      * filter no longer maps to anything in WP's taxonomy system.
      */
-    private const FACET_KEY = 'country';
+    private const string FACET_KEY = 'country';
 
+    #[\Override]
     public function getId(): string
     {
         return 'country';
     }
 
+    #[\Override]
     public function getLabel(): string
     {
         return __('Country', 'starwishx');
@@ -45,14 +47,15 @@ class CountryFilter extends AbstractFilter
      * intersecting; an empty intersect or zero matches collapses to
      * [0], a sentinel that forces zero rows without raising an error.
      */
-    public function applyQuery(array $args, $value): array
+    #[\Override]
+    public function applyQuery(array $args, mixed $value): array
     {
         if (empty($value)) {
             return $args;
         }
 
         $countryIds = array_filter(
-            array_map('intval', (array) $value),
+            array_map(intval(...), (array) $value),
             static fn(int $id): bool => $id > 0
         );
         if (empty($countryIds)) {
@@ -69,7 +72,7 @@ class CountryFilter extends AbstractFilter
             ...$countryIds
         ));
 
-        $postIds = array_map('intval', $postIds ?: []);
+        $postIds = array_map(intval(...), $postIds);
 
         if (empty($postIds)) {
             $args['post__in'] = [0];
@@ -77,9 +80,9 @@ class CountryFilter extends AbstractFilter
         }
 
         if (!empty($args['post__in'])) {
-            $existing    = array_map('intval', $args['post__in']);
+            $existing    = array_map(intval(...), $args['post__in']);
             $intersected = array_values(array_intersect($existing, $postIds));
-            $args['post__in'] = !empty($intersected) ? $intersected : [0];
+            $args['post__in'] = $intersected ?: [0];
         } else {
             $args['post__in'] = $postIds;
         }
@@ -95,6 +98,7 @@ class CountryFilter extends AbstractFilter
      * does not call here. Kept for FilterInterface conformance and for any
      * future caller that wants the unfiltered list.
      */
+    #[\Override]
     public function getFacetData(array $current_query_results): array
     {
         global $wpdb;
@@ -118,15 +122,13 @@ class CountryFilter extends AbstractFilter
     /**
      * Renders the checkbox list for countries.
      */
+    #[\Override]
     protected function renderContent(): string
     {
         $this->startBuffer();
-        $storePath = $this->getStorePath(); // state.query.country
-?>
-        <?php
         // Context on the wrapper, not the <template> - see
         // AbstractTaxonomyFilter::renderContent().
-        ?>
+?>
         <div
             class="filter-list"
             role="group"
@@ -134,7 +136,7 @@ class CountryFilter extends AbstractFilter
             data-wp-context='{"filterField": "country"}'>
             <template
                 data-wp-each--item="state.facets.<?php echo self::FACET_KEY; ?>"
-                data-wp-key="context.item.id">
+                data-wp-each-key="context.item.id">
                 <label class="filter-checkbox">
                     <input
                         type="checkbox"

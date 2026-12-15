@@ -23,9 +23,6 @@ final class ProjectsCore
 {
     private static ?self $instance = null;
 
-    private ProjectsService $service;
-    private StateAggregator $stateAggregator;
-
     /**
      * Reset singleton (for testing only).
      */
@@ -41,25 +38,20 @@ final class ProjectsCore
         ?ProjectsService $service = null,
         ?StateAggregator $stateAggregator = null
     ): self {
-        if (!self::$instance) {
+        if (self::$instance === null) {
             // Reuse repository from the shared Favorites module
-            $favoritesRepo   = \favorites()->repository();
-            $service         = $service         ?? new ProjectsService($favoritesRepo);
-            $stateAggregator = $stateAggregator ?? new StateAggregator($service);
+            $service ??= new ProjectsService(\favorites()->repository());
 
-            self::$instance = new self($service, $stateAggregator);
+            self::$instance = new self($service, $stateAggregator ?? new StateAggregator($service));
         }
 
         return self::$instance;
     }
 
     private function __construct(
-        ProjectsService $service,
-        StateAggregator $stateAggregator
+        private readonly ProjectsService $service,
+        private readonly StateAggregator $stateAggregator,
     ) {
-        $this->service         = $service;
-        $this->stateAggregator = $stateAggregator;
-
         $this->bootstrap();
     }
 
@@ -101,14 +93,10 @@ final class ProjectsCore
 
     /**
      * Get aggregated state for SSR hydration.
-     *
-     * @param int $postId
-     * @return array
      */
     public function getState(int $postId): array
     {
-        $userId = get_current_user_id();
-        return $this->stateAggregator->aggregate($postId, $userId);
+        return $this->stateAggregator->aggregate($postId, get_current_user_id());
     }
 
     /**

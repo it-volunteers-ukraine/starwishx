@@ -14,7 +14,7 @@ interface FilterInterface extends RenderableInterface
     /**
      * Modifies the WP_Query args based on user selection.
      */
-    public function applyQuery(array $args, $value): array;
+    public function applyQuery(array $args, mixed $value): array;
 
     /**
      * Provides the options and facet counts for the UI.

@@ -36,7 +36,7 @@ import {
   loadedPanel,
   unloadPanel,
   normalizeUrl,
-  scrollToFirstError,
+  focusFirstError,
   scrollToPageTop,
   targetElement,
   validateMessenger,
@@ -112,6 +112,16 @@ function computeDisplayNameOptions(p: Panel): string[] {
     p.organization.trim(),
   ];
   return [...new Set(options)].filter(Boolean);
+}
+
+/**
+ * Go to the edit form's first error. All but the first name and the phone
+ * are behind "Show More", which opens when the error is there.
+ */
+function showErrors(p: Panel): void {
+  const { firstName: _shown, phone: _shownToo, ...more } = p.fieldErrors;
+  if (Object.values(more).some(Boolean)) p.isFormExpanded = true;
+  focusFirstError();
 }
 
 /** Leave the edit / password view: drop ?view as a new Back step (or not). */
@@ -254,14 +264,6 @@ export const profileActions = {
       );
     }
   },
-
-  /** Enter / Space on a sensitive value. withSyncEvent: cancels the key. */
-  revealKeydown: withSyncEvent((event: KeyboardEvent): void => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      launchpadStore().actions.profile.toggleReveal();
-    }
-  }),
 
   // ── Display Name custom dropdown ───────────────────────────────────
 
@@ -428,7 +430,7 @@ export const profileActions = {
     }
 
     if (Object.values(p.fieldErrors).some(Boolean)) {
-      scrollToFirstError();
+      showErrors(p);
       return;
     }
 
@@ -492,7 +494,7 @@ export const profileActions = {
       if (!Object.values(p.fieldErrors).some(Boolean)) {
         flashError(p, apiErrorMessage(error));
       }
-      scrollToFirstError();
+      showErrors(p);
     } finally {
       p.isSaving = false;
     }
@@ -586,7 +588,7 @@ export const profileActions = {
     );
     if (problem !== null) {
       flashError(p, problem);
-      scrollToFirstError();
+      focusFirstError();
       return;
     }
     // ──────────────────────────────────────────────────────────────────────
@@ -607,7 +609,7 @@ export const profileActions = {
       p.passwordSuccessPopup = { isOpen: true };
     } catch (error) {
       flashError(p, apiErrorMessage(error));
-      scrollToFirstError();
+      focusFirstError();
     } finally {
       p.isSaving = false;
     }

@@ -29,7 +29,7 @@ sw_breadcrumbs();
 <div class="single-project__layout container"
     data-wp-interactive="starwishx/projects">
 
-    <main id="main" class="project-main" role="main">
+    <main id="main" class="project-main">
 
         <!-- Sidebar: Featured Image + Tab Navigation -->
         <div class="project-sidebar">
@@ -55,11 +55,18 @@ sw_breadcrumbs();
                 } ?>
             </figure>
 
+            <?php
+            // aria-current names the open section; its first value (the About
+            // section), like the panels' hidden, is for the page before the
+            // store runs.
+            ?>
             <nav class="project-tabs" aria-label="<?php esc_attr_e('Project sections', 'starwishx'); ?>">
                 <button type="button"
-                    class="project-tabs__btn"
+                    class="project-tabs__btn is-active"
                     data-tab="about"
+                    aria-current="true"
                     data-wp-on--click="actions.switchTab"
+                    data-wp-bind--aria-current="state.isAboutActive"
                     data-wp-class--is-active="state.isAboutActive">
                     <?php esc_html_e('About project', 'starwishx'); ?>
                 </button>
@@ -68,11 +75,13 @@ sw_breadcrumbs();
                     <button type="button"
                         class="project-tabs__btn"
                         data-tab="opportunities"
+                        aria-current="false"
                         data-wp-on--click="actions.switchTab"
+                        data-wp-bind--aria-current="state.isOpportunitiesActive"
                         data-wp-class--is-active="state.isOpportunitiesActive">
                         <?php esc_html_e('Opportunities', 'starwishx'); ?>
                         <span class="project-tabs__count"
-                            data-wp-text="state.opportunitiesCount"></span>
+                            data-wp-text="state.opportunitiesCount"><?= (int) $state['counts']['opportunities'] ?></span>
                     </button>
                 <?php endif; ?>
 
@@ -80,11 +89,13 @@ sw_breadcrumbs();
                     <button type="button"
                         class="project-tabs__btn"
                         data-tab="ngos"
+                        aria-current="false"
                         data-wp-on--click="actions.switchTab"
+                        data-wp-bind--aria-current="state.isNgosActive"
                         data-wp-class--is-active="state.isNgosActive">
                         <?php esc_html_e('NGOs', 'starwishx'); ?>
                         <span class="project-tabs__count"
-                            data-wp-text="state.ngosCount"></span>
+                            data-wp-text="state.ngosCount"><?= (int) $state['counts']['ngos'] ?></span>
                     </button>
                 <?php endif; ?>
             </nav>
@@ -108,7 +119,6 @@ sw_breadcrumbs();
             <section class="project-panel project-panel--about"
                 data-wp-bind--hidden="!state.isAboutActive">
                 <div class="project-content" itemprop="articleBody">
-                    <!-- < ?php echo wp_kses_post($data['description']); ? > -->
                     <?php echo $data['description']; ?>
                 </div>
             </section>
@@ -116,12 +126,13 @@ sw_breadcrumbs();
             <!-- Tab: Opportunities -->
             <?php if ($state['counts']['opportunities'] > 0) : ?>
                 <section class="project-panel project-panel--opportunities"
+                    hidden
                     data-wp-bind--hidden="!state.isOpportunitiesActive">
                     <?php if (!empty($data['opportunities_info'])) : ?>
                         <p class="opportunities-info"><?php echo wp_kses_post($data['opportunities_info']); ?></p>
                     <?php endif; ?>
                     <div class="project-cards-grid--opportunities">
-                        <template data-wp-each--item="state.opportunities">
+                        <template data-wp-each--item="state.opportunities" data-wp-each-key="context.item.id">
                             <?php get_template_part('template-parts/project-card-opportunity'); ?>
                         </template>
                     </div>
@@ -131,12 +142,13 @@ sw_breadcrumbs();
             <!-- Tab: NGOs -->
             <?php if ($state['counts']['ngos'] > 0) : ?>
                 <section class="project-panel project-panel--ngos"
+                    hidden
                     data-wp-bind--hidden="!state.isNgosActive">
                     <?php if (!empty($data['ngo_info'])) : ?>
                         <p class="ngo-info"> <?php echo wp_kses_post($data['ngo_info']); ?></p>
                     <?php endif; ?>
                     <div class="project-cards-grid--ngo">
-                        <template data-wp-each--item="state.ngos">
+                        <template data-wp-each--item="state.ngos" data-wp-each-key="context.item.id">
                             <?php get_template_part('template-parts/project-card-ngo'); ?>
                         </template>
                     </div>

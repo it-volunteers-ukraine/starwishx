@@ -19,7 +19,7 @@ use Launchpad\Data\Migrations\CreateOpportunityCountriesTable;
  * No FKs (dbDelta limitation), so cleanup is hooked in the service
  * layer — see OpportunitiesService::cleanupCountries on delete_post.
  */
-class OpportunityCountriesRepository
+final readonly class OpportunityCountriesRepository
 {
     private function getTable(): string
     {
@@ -120,7 +120,7 @@ class OpportunityCountriesRepository
 
         global $wpdb;
 
-        $postIds = array_map('intval', $postIds);
+        $postIds = array_map(intval(...), $postIds);
         $placeholders = implode(',', array_fill(0, count($postIds), '%d'));
 
         $rows = $wpdb->get_results(

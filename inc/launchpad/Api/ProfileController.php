@@ -13,27 +13,27 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class ProfileController extends AbstractLaunchpadController
+final class ProfileController extends AbstractLaunchpadController
 {
-    private const WRITE_RATE_LIMIT_MAX     = 30;
-    private const WRITE_RATE_LIMIT_WINDOW  = HOUR_IN_SECONDS;
-    private const EMAIL_RATE_LIMIT_MAX     = 5;
-    private const EMAIL_RATE_LIMIT_WINDOW  = HOUR_IN_SECONDS;
-    private const DELETE_RATE_LIMIT_MAX    = 3;
-    private const DELETE_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    private const int WRITE_RATE_LIMIT_MAX     = 30;
+    private const int WRITE_RATE_LIMIT_WINDOW  = HOUR_IN_SECONDS;
+    private const int EMAIL_RATE_LIMIT_MAX     = 5;
+    private const int EMAIL_RATE_LIMIT_WINDOW  = HOUR_IN_SECONDS;
+    private const int DELETE_RATE_LIMIT_MAX    = 3;
+    private const int DELETE_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
     // First/last-name caps are owned by ProfileService::NAME_MAX_LENGTH
     // (business rule — used by validateNameField). Referenced directly in
     // the RestArg calls below so the two layers cannot drift.
-    private const NICKNAME_MAX      = 50;
-    private const DISPLAY_NAME_MAX  = 128;
-    private const USER_URL_MAX      = 500;
-    private const DESCRIPTION_MAX   = 1000;
-    private const PHONE_MAX         = 32;
-    private const PHONE_COUNTRY_MAX = 8;
-    private const TELEGRAM_MAX      = 32;
-    private const ORGANIZATION_MAX  = 128;
-    private const PASSWORD_MAX      = 256;
+    private const int NICKNAME_MAX      = 50;
+    private const int DISPLAY_NAME_MAX  = 128;
+    private const int USER_URL_MAX      = 500;
+    private const int DESCRIPTION_MAX   = 1000;
+    private const int PHONE_MAX         = 32;
+    private const int PHONE_COUNTRY_MAX = 8;
+    private const int TELEGRAM_MAX      = 32;
+    private const int ORGANIZATION_MAX  = 128;
+    private const int PASSWORD_MAX      = 256;
 
     /**
      * Allowlist of fields the /profile endpoint forwards to the service.
@@ -41,7 +41,7 @@ class ProfileController extends AbstractLaunchpadController
      * service still uses isset() per field, but the explicit list makes the
      * contract obvious and defends against future service-side mass-assignment.
      */
-    private const PROFILE_FIELDS = [
+    private const array PROFILE_FIELDS = [
         'firstName',
         'lastName',
         'nickname',
@@ -55,13 +55,9 @@ class ProfileController extends AbstractLaunchpadController
         'receiveMailNotifications',
     ];
 
-    private ProfileService $service;
+    public function __construct(private readonly ProfileService $service) {}
 
-    public function __construct(ProfileService $service)
-    {
-        $this->service = $service;
-    }
-
+    #[\Override]
     public function registerRoutes(): void
     {
         register_rest_route($this->namespace, '/profile', [
@@ -166,19 +162,19 @@ class ProfileController extends AbstractLaunchpadController
                 'email' => [
                     'required'          => true,
                     'sanitize_callback' => 'sanitize_email',
-                    'validate_callback' => function ($value) {
+                    'validate_callback' => RestArg::string(
+                        __('Email', 'starwishx'),
                         // EmailPolicy treats '' as valid (its callers handle
                         // optionality), so guard explicitly here — the email
                         // change endpoint requires a real address.
-                        if ($value === '' || $value === null) {
-                            return new WP_Error(
+                        static fn(string $email): bool|WP_Error => $email === ''
+                            ? new WP_Error(
                                 'email_required',
                                 __('Please enter a valid email address.', 'starwishx'),
                                 ['status' => 422]
-                            );
-                        }
-                        return EmailPolicy::validate((string) $value);
-                    },
+                            )
+                            : EmailPolicy::validate($email)
+                    ),
                 ],
                 'password' => [
                     'required'          => true,

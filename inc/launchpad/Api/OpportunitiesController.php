@@ -18,10 +18,10 @@ use WP_Error;
  * REST controller for Opportunity entities.
  *
  * Architecture:
- * - Inherits from AbstractLaunchpadController for standard Namespace/Auth.
+ * - Inherits from AbstractPostingController for standard Namespace/Auth.
  * - Uses OpportunitiesService for business logic (Persistence/Queries).
  */
-class OpportunitiesController extends AbstractLaunchpadController
+final class OpportunitiesController extends AbstractPostingController
 {
     private const int WRITE_RATE_LIMIT_MAX     = 30;
     private const int WRITE_RATE_LIMIT_WINDOW  = HOUR_IN_SECONDS;
@@ -39,14 +39,20 @@ class OpportunitiesController extends AbstractLaunchpadController
     private const int STATUSES_MAX_ITEMS       = 3;
     private const int LEVELS_MAX_ITEMS         = 4;
 
-    /**
-     * Constructor with Dependency Injection.
-     * Ensure this is injected in LaunchpadCore.php
-     */
+    /** HTTP status by the service's error code (the rest: mapServiceError()). */
+    private const array ERROR_STATUS = [
+        'forbidden'              => 403,
+        'invalid_transition'     => 409,
+        'incomplete_opportunity' => 422,
+        'db_transaction_failed'  => 500,
+    ];
+
     public function __construct(
         private readonly OpportunitiesService $service,
-        private readonly ProfileService $profileService,
-    ) {}
+        ProfileService $profileService,
+    ) {
+        parent::__construct($profileService);
+    }
 
     /**
      * Register REST API routes.
@@ -60,16 +66,21 @@ class OpportunitiesController extends AbstractLaunchpadController
             'title'  => [
                 'required'          => true,
                 'sanitize_callback' => 'sanitize_text_field',
-                'validate_callback' => function ($param) {
-                    return mb_strlen(trim($param)) <= OpportunitiesService::TITLE_MAX_LENGTH;
-                },
+                'validate_callback' => RestArg::stringLength(
+                    0,
+                    OpportunitiesService::TITLE_MAX_LENGTH,
+                    __('Opportunity Title', 'starwishx')
+                ),
             ],
             'status' => [
                 'required' => false,
                 'sanitize_callback' => 'sanitize_key',
                 'validate_callback' => OpportunityStatus::isSettable(...),
             ],
-            'company'         => ['sanitize_callback' => 'sanitize_text_field'],
+            'company'         => [
+                'sanitize_callback' => 'sanitize_text_field',
+                'validate_callback' => RestArg::string(__('Company', 'starwishx')),
+            ],
             // Dates are stored typed (DATE column in wp_opportunity_details).
             // Accept only the HTML5 date-input wire format (Y-m-d) and reject
             // at the boundary — historical rows may carry Ymd/d-m-Y shapes,
@@ -98,7 +109,11 @@ class OpportunitiesController extends AbstractLaunchpadController
                     __('Subcategories', 'starwishx')
                 ),
             ],
-            'country'         => ['sanitize_callback' => 'absint'],
+            'country'         => [
+                'sanitize_callback' => 'absint',
+                // '' is the form's "none"
+                'validate_callback' => static fn(mixed $value): bool => $value === '' || is_numeric($value),
+            ],
             'locations' => [
                 'type' => 'array',
                 'items' => [
@@ -107,7 +122,7 @@ class OpportunitiesController extends AbstractLaunchpadController
                         'code' => [
                             'type' => 'string',
                             'required' => true,
-                            'sanitize_callback' => 'sanitize_text_field'
+                            'sanitize_callback' => 'sanitize_text_field',
                         ],
                         // We allow name/level to pass through for UI convenience,
                         // but Service ignores them for DB insert.
@@ -120,8 +135,11 @@ class OpportunitiesController extends AbstractLaunchpadController
                 ),
             ],
             'city'            => ['sanitize_callback' => 'sanitize_text_field'],
-            'sourcelink'      => ['sanitize_callback' => [InputSanitizer::class, 'sanitizeUrl']],
-            'beneficiaries'         => [
+            'sourcelink'      => [
+                'sanitize_callback' => [InputSanitizer::class, 'sanitizeUrl'],
+                'validate_callback' => RestArg::string(__('Link', 'starwishx')),
+            ],
+            'beneficiaries'   => [
                 'type'              => 'array',
                 'items'             => ['type' => 'integer'],
                 'validate_callback' => RestArg::arrayMaxItems(
@@ -132,33 +150,37 @@ class OpportunitiesController extends AbstractLaunchpadController
             'description'     => [
                 'required'          => true,
                 'sanitize_callback' => 'sanitize_textarea_field',
-                'validate_callback' => function ($param) {
-                    return is_string($param) && trim($param) !== ''
-                        && mb_strlen($param) <= OpportunitiesService::DESCRIPTION_MAX_LENGTH;
-                },
+                'validate_callback' => RestArg::stringLength(
+                    1,
+                    OpportunitiesService::DESCRIPTION_MAX_LENGTH,
+                    __('Description', 'starwishx')
+                ),
             ],
             'requirements'    => [
                 'sanitize_callback' => 'sanitize_textarea_field',
-                'validate_callback' => function ($param) {
-                    return !is_string($param) || mb_strlen($param) <= OpportunitiesService::REQUIREMENTS_MAX_LENGTH;
-                },
+                'validate_callback' => RestArg::stringLength(
+                    0,
+                    OpportunitiesService::REQUIREMENTS_MAX_LENGTH,
+                    __('Requirements', 'starwishx')
+                ),
             ],
             'details'         => [
                 'sanitize_callback' => 'sanitize_textarea_field',
-                'validate_callback' => function ($param) {
-                    return !is_string($param) || mb_strlen($param) <= OpportunitiesService::DETAILS_MAX_LENGTH;
-                },
+                'validate_callback' => RestArg::stringLength(
+                    0,
+                    OpportunitiesService::DETAILS_MAX_LENGTH,
+                    __('Details', 'starwishx')
+                ),
             ],
             'document_id'    => [
                 'required'          => false,
                 'sanitize_callback' => 'absint',
-                'validate_callback' => function ($param) {
-                    return is_numeric($param) || is_null($param);
-                }
+                'validate_callback' => static fn(mixed $value): bool => is_numeric($value),
             ],
             'application_form' => [
                 'required'          => false,
                 'sanitize_callback' => [InputSanitizer::class, 'sanitizeUrl'],
+                'validate_callback' => RestArg::string(__('Application Form URL', 'starwishx')),
             ],
         ];
 
@@ -185,13 +207,11 @@ class OpportunitiesController extends AbstractLaunchpadController
                 'statuses' => [
                     'type'              => 'array',
                     'items'             => ['type' => 'string'],
-                    'sanitize_callback' => function ($val) {
-                        return array_map('sanitize_key', (array)$val);
-                    },
+                    'sanitize_callback' => static fn(mixed $value): array => array_map(sanitize_key(...), (array) $value),
                     // Absent means every status. Present, each must be one:
                     // an unknown value used to turn into WordPress's
                     // publish-only default.
-                    'validate_callback' => static function ($value): true|WP_Error {
+                    'validate_callback' => static function (mixed $value): true|WP_Error {
                         $label = __('Statuses filter', 'starwishx');
                         $check = RestArg::arrayMaxItems(self::STATUSES_MAX_ITEMS, $label)($value);
                         if ($check !== true) {
@@ -269,15 +289,15 @@ class OpportunitiesController extends AbstractLaunchpadController
                     'type' => 'array',
                     'items' => [
                         'type' => 'integer',
-                        'sanitize_callback' => 'absint'
+                        'sanitize_callback' => 'absint',
                     ],
                     'default' => [],
                     'validate_callback' => RestArg::arrayMaxItems(
                         self::LEVELS_MAX_ITEMS,
                         __('Levels filter', 'starwishx')
                     ),
-                ]
-            ]
+                ],
+            ],
         ]);
     }
 
@@ -288,12 +308,10 @@ class OpportunitiesController extends AbstractLaunchpadController
             return $rateLimited;
         }
 
-        $query  = $request->get_param('search');
-        $levels = $request->get_param('levels') ?: [];
-
-        $results = $this->service->searchKatottg($query, $levels);
-
-        return $this->success($results);
+        return $this->success($this->service->searchKatottg(
+            $request->get_param('search'),
+            $request->get_param('levels') ?: []
+        ));
     }
 
     /**
@@ -306,18 +324,19 @@ class OpportunitiesController extends AbstractLaunchpadController
             return $rateLimited;
         }
 
-        $id     = (int) $request->get_param('id');
-        $status = $request->get_param('status');
-
-        $result = $this->service->updateStatus(get_current_user_id(), $id, $status);
+        $result = $this->service->updateStatus(
+            get_current_user_id(),
+            $this->routeId($request),
+            $request->get_param('status')
+        );
 
         if (is_wp_error($result)) {
-            return $result;
+            return $this->mapServiceError($result, self::ERROR_STATUS);
         }
 
         return $this->success([
             'success' => true,
-            'message' => __('Status updated.', 'starwishx')
+            'message' => __('Status updated.', 'starwishx'),
         ]);
     }
 
@@ -326,27 +345,20 @@ class OpportunitiesController extends AbstractLaunchpadController
      */
     public function getOpportunities(WP_REST_Request $request): WP_REST_Response
     {
-        $page    = (int) $request->get_param('page');
+        $page    = max(1, (int) $request->get_param('page'));
         $perPage = (int) $request->get_param('per_page');
-        $userId  = get_current_user_id();
-        $filters = [
-            'statuses' => $request->get_param('statuses') ?: [],
-        ];
 
-        $items = $this->service->getUserOpportunities(
-            $userId,
-            $filters,
+        $list = $this->service->getUserOpportunities(
+            get_current_user_id(),
+            ['statuses' => $request->get_param('statuses') ?: []],
             $perPage,
             ($page - 1) * $perPage
         );
 
-        $total = $this->service->countUserOpportunities($userId, $filters);
-
         return $this->success([
-            'items'       => $items,
-            'total'       => $total,
+            ...$list,
             'page'        => $page,
-            'total_pages' => (int) ceil($total / $perPage),
+            'total_pages' => (int) ceil($list['total'] / $perPage),
         ]);
     }
 
@@ -356,10 +368,9 @@ class OpportunitiesController extends AbstractLaunchpadController
      */
     public function getSingle(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $id   = (int) $request->get_param('id');
-        $data = $this->service->getSingleOpportunity(get_current_user_id(), $id);
+        $data = $this->service->getSingleOpportunity(get_current_user_id(), $this->routeId($request));
 
-        if (!$data) {
+        if ($data === null) {
             return $this->error(__('Opportunity not found.', 'starwishx'), 404);
         }
 
@@ -377,35 +388,9 @@ class OpportunitiesController extends AbstractLaunchpadController
             return $rateLimited;
         }
 
-        $method = $request->get_method(); // POST or PUT
-        /**
-         * SECURITY: Determine the ID.
-         *
-         * If PUT: We ONLY take the ID from the URL route (?P<id>\d+).
-         * If POST: We hard-force the ID to null, ignoring the body entirely.
-         */
-        $id = null;
-        if ($method === 'PUT' || $method === 'PATCH') {
-            // fetch directly from the URL attributes to avoid Body injection
-            $id = (int) $request->get_url_params()['id'];
-            // Now, even if the user sends {"id": 500} in a POST,
-            // our $id variable remains NULL.
-        }
-
-        $current_user_id = get_current_user_id();
-
-        // Defense-in-depth: route layer already verified ownership for PUT.
-        if ($id) {
-            $existing_post = get_post($id);
-            if (
-                !$existing_post
-                || $existing_post->post_type !== 'opportunity'
-                || (int) $existing_post->post_author !== $current_user_id
-            ) {
-                return new WP_Error('forbidden', 'You do not have permission to edit this item.');
-            }
-        }
-
+        // SECURITY: the id comes from the URL only, so a create (POST, no id
+        // in its route) stays one, whatever `id` its body carries.
+        $id = $this->routeId($request) ?: null;
 
         $params = [
             'title'           => $request->get_param('title'),
@@ -421,65 +406,32 @@ class OpportunitiesController extends AbstractLaunchpadController
             'sourcelink'      => $request->get_param('sourcelink'),
             'application_form' => $request->get_param('application_form'),
             'subcategory'     => (array) $request->get_param('subcategory'),
-            'beneficiaries'         => (array) $request->get_param('beneficiaries'),
+            'beneficiaries'   => (array) $request->get_param('beneficiaries'),
             'description'     => $request->get_param('description'),
             'requirements'    => $request->get_param('requirements'),
             'details'         => $request->get_param('details'),
             'document_id'     => $request->get_param('document_id'),
         ];
 
-        // Pass the strictly controlled $id to the service
         $result = $this->service->saveOpportunity($params, $id);
 
         if (is_wp_error($result)) {
-            return $result;
+            return $this->mapServiceError($result, self::ERROR_STATUS);
         }
 
         return $this->success([
             'id'      => $result,
-            'message' => $id ? __('Updated successfully', 'starwishx') : __('Created successfully', 'starwishx')
+            'message' => $id ? __('Updated successfully', 'starwishx') : __('Created successfully', 'starwishx'),
         ]);
     }
 
-    public function checkCanPost(): bool|WP_Error
-    {
-        if (!is_user_logged_in()) return false;
-
-        if (!$this->profileService->isProfileComplete(get_current_user_id())) {
-            return new WP_Error(
-                'profile_incomplete',
-                __('Please complete your profile (name and phone) before posting opportunities.', 'starwishx'),
-                ['status' => 403]
-            );
-        }
-
-        return true;
-    }
-
     /**
-     * Composite: checkCanPost + wp_rest nonce.
-     *
-     * Applied to the create endpoint. See AbstractApiController::checkLoggedInWithNonce —
-     * the nonce closes the non-cookie auth bypass that would otherwise let a
-     * leaked Application Password flood this controller from a headless script.
-     */
-    public function checkCanPostWithNonce(WP_REST_Request $request): bool|WP_Error
-    {
-        $result = $this->checkCanPost();
-        if ($result !== true) {
-            return $result;
-        }
-
-        return $this->checkRestNonce($request);
-    }
-
-    /**
-     * Composite: ownership of {id} + checkCanPost + wp_rest nonce.
+     * Composite: ownership of {id} + checkCanPostWithNonce.
      *
      * Applied to PUT and /status endpoints — both target a specific
-     * opportunity. Closes the route-layer ownership gap that was previously
-     * only enforced inside the service: the request now fails at the routing
-     * layer for non-owners, before any service code or audit/log hooks run.
+     * opportunity. A non-owner's request fails here, at the routing layer,
+     * before any service code or audit/log hooks run; the service checks the
+     * owner again.
      */
     public function checkOwnsAndCanPostWithNonce(WP_REST_Request $request): bool|WP_Error
     {
@@ -487,12 +439,7 @@ class OpportunitiesController extends AbstractLaunchpadController
             return false;
         }
 
-        $canPost = $this->checkCanPost();
-        if ($canPost !== true) {
-            return $canPost;
-        }
-
-        return $this->checkRestNonce($request);
+        return $this->checkCanPostWithNonce($request);
     }
 
     /**

@@ -7,14 +7,9 @@ namespace Launchpad\Core;
 
 use Shared\Policy\BackOfficePolicy;
 
-class AccessController
+final readonly class AccessController
 {
-
-    private const LAUNCHPAD_ROLES = [
-        'subscriber',
-        'contributor',
-        // 'author',
-    ];
+    private const array LAUNCHPAD_ROLES = ['subscriber', 'contributor'];
 
     public function init(): void
     {
@@ -39,7 +34,7 @@ class AccessController
             return false;
         }
 
-        return !empty(array_intersect($user->roles, self::LAUNCHPAD_ROLES));
+        return (bool) array_intersect($user->roles, self::LAUNCHPAD_ROLES);
     }
 
     public function blockAdminAccess(): void
@@ -61,17 +56,11 @@ class AccessController
         }
     }
 
-    public function redirectAfterLogin(string $redirect_to, string $requested, $user): string
+    public function redirectAfterLogin(string $redirect_to, string $requested, mixed $user): string
     {
-        if (is_wp_error($user) || !$user) {
-            return $redirect_to;
-        }
-
-        if ($this->shouldUseLaunchpad($user->ID)) {
-            return home_url('/launchpad/');
-        }
-
-        return $redirect_to;
+        return $user instanceof \WP_User && $this->shouldUseLaunchpad($user->ID)
+            ? home_url('/launchpad/')
+            : $redirect_to;
     }
 
     public function redirectProfileToLaunchpad(): void

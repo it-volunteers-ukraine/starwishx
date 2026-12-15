@@ -12,23 +12,18 @@ use WP_Query;
  * Handles dynamic term counting based on current search context.
  * Used for facet filtering to show only terms with matching posts.
  */
-class TermCountingService
+final class TermCountingService
 {
     /**
      * Query var that makes a WP_Query build its SQL without running it
      * (skipSqlOnly(), hooked on posts_pre_query by ListingCore).
      */
-    public const SQL_ONLY = 'listing_sql_only';
-
-    private QueryBuilder $queryBuilder;
+    public const string SQL_ONLY = 'listing_sql_only';
 
     /** @var array<string, string> filteredIdsSql() per context, for this request. */
     private array $contextSql = [];
 
-    public function __construct(QueryBuilder $queryBuilder)
-    {
-        $this->queryBuilder = $queryBuilder;
-    }
+    public function __construct(private readonly QueryBuilder $queryBuilder) {}
 
     /**
      * posts_pre_query: a query built only for its SQL never reaches the
@@ -49,18 +44,12 @@ class TermCountingService
      */
     public function filteredIdsSql(array $contextFilters): string
     {
-        $key = md5(serialize($contextFilters));
-
-        if (!isset($this->contextSql[$key])) {
-            $args                  = $this->queryBuilder->build($contextFilters, -1);
-            $args['fields']        = 'ids';
-            $args['no_found_rows'] = true;
-            $args[self::SQL_ONLY]  = true;
-
-            $this->contextSql[$key] = (string) (new WP_Query($args))->request;
-        }
-
-        return $this->contextSql[$key];
+        return $this->contextSql[md5(serialize($contextFilters))] ??= (string) new WP_Query([
+            ...$this->queryBuilder->build($contextFilters, -1),
+            'fields'        => 'ids',
+            'no_found_rows' => true,
+            self::SQL_ONLY  => true,
+        ])->request;
     }
 
     /**
@@ -134,7 +123,7 @@ class TermCountingService
         //    selected children, which it shows while only some of them are
         //    ticked (state.parentCount). The sets themselves stay here, so
         //    the payload doesn't grow with the catalog.
-        $selected = array_flip(array_map('intval', $selectedIds));
+        $selected = array_flip(array_map(intval(...), $selectedIds));
         foreach ($tree as &$node) {
             $union = [];
             foreach ($node['children'] as &$child) {

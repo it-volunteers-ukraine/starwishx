@@ -48,15 +48,7 @@ final class OpportunitiesPanel extends AbstractPanel
         // Check profile completeness regardless of role
         $isLocked = !$userId || !$this->profileService->isProfileComplete($userId);
 
-        // Fetch Taxonomy Options for Dropdowns
-        // $options = $this->service->getFormOptions();
-
-        // 1. Determine if the user is locked (Subscriber role)
-        // $user = get_userdata($userId);
-        // $roles = $user ? $user->roles : [];
-        // $isLocked = in_array('subscriber', $roles) && !in_array('contributor', $roles) && !in_array('administrator', $roles);
-
-        // 2. Define Empty Form Structure (Prevents "undefined" errors in JS)
+        // The empty form: every key the client reads is there from the start.
         // Note: applicant_name, applicant_mail, applicant_phone are auto-filled from user profile
         $emptyForm = [
             'id' => null,
@@ -97,7 +89,7 @@ final class OpportunitiesPanel extends AbstractPanel
 
         $options = $this->service->getFormOptions();
 
-        // 3. Routing Logic (List vs Edit vs Add)
+        // The view: list, add or edit
         $view = OpportunityView::fromRequest();
         $editId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -115,19 +107,15 @@ final class OpportunitiesPanel extends AbstractPanel
         }
         $this->view = $view;
 
-        // 4. Fetch List Items
-        $opportunities = $this->service->getUserOpportunities($userId);
-        $total = $this->service->countUserOpportunities($userId);
-        /** @var string $currentLayout */
-        $currentLayout = 'compact';
+        ['items' => $items, 'total' => $total] = $this->service->getUserOpportunities($userId);
 
         return [
-            'isLocked'    => $isLocked, // Check user capabilities
+            'isLocked'    => false,
             'currentView' => $view->value,
             'options'     => $options,     // Dropdown lists
             'formData'    => $currentFormData, // Actual form values
             'emptyForm'   => $emptyForm,
-            'items'       => $opportunities,
+            'items'       => $items,
             'total'       => $total,
             'page'        => 1,
             // The list's page size and the upload cap, so the client asks
@@ -211,45 +199,60 @@ final class OpportunitiesPanel extends AbstractPanel
             // Badge in a collapsed category group's summary (state.categoryGroupCountLabel)
             /* translators: %d: number of selected categories in one category group */
             'categoryCountLabel' => __('%d selected', 'starwishx'),
-            'layout'      => $currentLayout,
-            'isLayoutCompact'  => ($currentLayout === 'compact'),
-            'isLayoutCard'     => ($currentLayout === 'card'),
-            'isLayoutGrid'     => ($currentLayout === 'grid'),
+            'layout'          => 'compact',
+            'isLayoutCompact' => true,
+            'isLayoutCard'    => false,
+            'isLayoutGrid'    => false,
         ];
     }
 
     #[\Override]
     public function render(): string
     {
-        // 1. Calculate lock state for initial server-side render
-        // $current_user = wp_get_current_user();
-        // $roles = $current_user->roles;
-        // $isLocked = in_array('subscriber', $roles) && !in_array('contributor', $roles) && !in_array('administrator', $roles);
-
         // The view the state holds, for the 'hidden' attributes (the request's
         // own ?view when this panel isn't the active one)
         $view = $this->view ?? OpportunityView::fromRequest();
         $isListView = !$view->isForm();
         $isFormView = $view->isForm();
-        // 2. Adjust visibility logic so list and form are hidden immediately if locked
-        // $isListView = !$isLocked && ($view === 'list');
-        // $isFormView = !$isLocked && ($view === 'add' || $view === 'edit');
-        $opportunity_fields = acf_get_fields('group_69373c79e9c9a');
 
-        // a lookup map for labels to ensure SSOT (Single Source of Truth)
-        // Maps 'opportunity_company' => 'Company' (or whatever is set in ACF)
+        // The fields' labels, placeholders and "required" come from the ACF
+        // group, as in wp-admin: 'opportunity_company' => 'Company'.
         $labels = [];
         $placeholders = [];
         $instructions = [];
         $required = [];
-        if ($opportunity_fields) {
-            foreach ($opportunity_fields as $field) {
-                $labels[$field['name']] = $field['label'];
-                $placeholders[$field['name']] = $field['placeholder'] ?? '';
-                $instructions[$field['name']] = $field['instructions'] ?? '';
-                $required[$field['name']] = (bool) ($field['required'] ?? 0);
-            }
+        foreach (acf_get_fields('group_69373c79e9c9a') ?: [] as $field) {
+            $labels[$field['name']] = $field['label'];
+            $placeholders[$field['name']] = $field['placeholder'] ?? '';
+            $instructions[$field['name']] = $field['instructions'] ?? '';
+            $required[$field['name']] = (bool) ($field['required'] ?? false);
         }
+        $isRequired = static fn(string $name): bool => $required[$name] ?? false;
+
+        // The three searches for a place, by administrative level. The key is
+        // in the names of the action (searchKatottgOblast), the state keys
+        // (searchOblast, resultsOblast) and the getter (hasOblastResults).
+        $placeSearches = [
+            'Oblast' => [
+                __('if opportynity for Oblast', 'starwishx'),
+                __('Kyivska, Lvivska...', 'starwishx'),
+            ],
+            'Raion' => [
+                __('if for Raion, District, Hromada', 'starwishx'),
+                __('Buchanskyi r-n, Dolynska tg..', 'starwishx'),
+            ],
+            'City' => [
+                __('if for City, Settlement, City district', 'starwishx'),
+                __('Bucha c., Vesele v., Obolon...', 'starwishx'),
+            ],
+        ];
+
+        // The list's layouts: icon and name.
+        $layouts = [
+            'compact' => ['icon-view-rows', __('Compact list', 'starwishx')],
+            'card'    => ['icon-view-blocks', __('Cards', 'starwishx')],
+            'grid'    => ['icon-view-columns', __('Grid', 'starwishx')],
+        ];
 
         // "(max. N)" after the multi-select legends — inside the <legend>, so
         // it is part of the group's accessible name.
@@ -262,24 +265,12 @@ final class OpportunitiesPanel extends AbstractPanel
 
         $this->startBuffer();
 
-        // Simplify paths for cleaner template
-        $formPath = "state.panels.opportunities.formData";
-        $optPath  = "state.panels.opportunities.options";
-        $errPath  = "state.panels.opportunities.fieldErrors";
+        $formPath      = $this->statePath('formData');
+        $optPath       = $this->statePath('options');
         $isLoadingPath = $this->statePath('isLoading');
 ?>
         <div class="launchpad-panel launchpad-panel--opportunities">
-            <!-- NEW VIEW: ONBOARDING (Locked State) -->
-            <!-- <div class="launchpad-onboarding placeholder-box"
-                data-wp-bind--hidden="!state.isOppOnboardingVisible">
-                <h2 class="panel-title">< ?php esc_html_e('Welcome to Opportunities!', 'starwishx'); ?></h2>
-                <p>< ?php esc_html_e('To start publishing opportunities, we need a little more information about you to verify your account.', 'starwishx'); ?></p>
-
-                <button class="btn button-primary"
-                    data-wp-on--click="actions.opportunities.goToProfile">
-                    < ?php esc_html_e('Complete Profile', 'starwishx'); ?>
-                </button>
-            </div> -->
+            <!-- VIEW: ONBOARDING (the profile is incomplete) -->
             <div class="launchpad-panel--onboarding"
                 <?php echo !$isLocked ? 'hidden' : ''; ?>
                 data-wp-bind--hidden="!state.isOppOnboardingVisible">
@@ -302,9 +293,7 @@ final class OpportunitiesPanel extends AbstractPanel
                         data-wp-on--click="actions.startTour"
                         data-wp-bind--hidden="!state.showStartButton"
                         hidden>
-                        <svg width="16" height="16" aria-hidden="true">
-                            <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-lightning"></use>
-                        </svg>
+                        <?= sw_svg('icon-lightning', 16); ?>
                         <span data-wp-text="state.triggerLabel"></span>
                     </button>
                 </div>
@@ -324,9 +313,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                 data-wp-on--click="actions.startTour"
                                 data-wp-bind--hidden="!state.showStartButton"
                                 hidden>
-                                <svg width="16" height="16">
-                                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-lightning"></use>
-                                </svg>
+                                <?= sw_svg('icon-lightning', 16); ?>
                                 <span data-wp-text="state.triggerLabel"></span>
                             </button>
                         </div>
@@ -334,8 +321,9 @@ final class OpportunitiesPanel extends AbstractPanel
 
                     <div class="launchpad-controls">
                         <!-- Filter Group -->
-                        <div class="launchpad-filters" data-wp-init="actions.opportunities.initFilters">
-                            <span class="filter-label"><?php esc_html_e('Filter by status:', 'starwishx'); ?></span>
+                        <div class="launchpad-filters" role="group" aria-labelledby="opportunities-filter-label"
+                            data-wp-init="actions.opportunities.initFilters">
+                            <span id="opportunities-filter-label" class="filter-label"><?php esc_html_e('Filter by status:', 'starwishx'); ?></span>
                             <div class="filter-checkboxes">
                                 <?php foreach (OpportunityStatus::cases() as $status) : ?>
                                     <label class="filter-checkbox">
@@ -350,33 +338,24 @@ final class OpportunitiesPanel extends AbstractPanel
                         </div>
                         <!-- Layout Switcher Radio Group -->
                         <div class="layout-switcher">
-                            <div class="btn-group-toggle" role="group">
-                                <?php
-                                $layouts = [
-                                    'compact' => 'icon-view-rows',
-                                    'card'    => 'icon-view-blocks',
-                                    'grid'    => 'icon-view-columns',
-                                ];
-
-                                foreach ($layouts as $slug => $icon) :
-                                    $camelSlug = ucfirst($slug);
-                                    $stateKey = "isLayout{$camelSlug}"; // e.g. isLayoutCompact
+                            <div class="btn-group-toggle" role="group" aria-label="<?php esc_attr_e('Layout', 'starwishx'); ?>">
+                                <?php foreach ($layouts as $slug => [$icon, $layoutName]) :
+                                    $layoutPath = $this->statePath('isLayout' . ucfirst($slug)); // …isLayoutCompact
                                 ?>
                                     <input type="radio"
                                         class="layout-check"
                                         name="grid_layout"
-                                        id="layout-<?php echo $slug; ?>"
-                                        value="<?php echo $slug; ?>"
+                                        id="layout-<?= $slug ?>"
+                                        value="<?= $slug ?>"
                                         data-wp-on--change="actions.opportunities.setLayout"
-                                        data-wp-bind--checked="state.panels.opportunities.<?php echo $stateKey; ?>">
+                                        data-wp-bind--checked="<?= $layoutPath ?>">
                                     <label
                                         class="layout-btn"
-                                        for="layout-<?php echo $slug; ?>"
-                                        data-wp-class--active="state.panels.opportunities.<?php echo $stateKey; ?>">
-
-                                        <svg width="18" height="18" aria-hidden="true" class="layout-btn__icon">
-                                            <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#<?php echo $icon; ?>"></use>
-                                        </svg>
+                                        for="layout-<?= $slug ?>"
+                                        title="<?= esc_attr($layoutName) ?>"
+                                        data-wp-class--active="<?= $layoutPath ?>">
+                                        <?= sw_svg($icon, 18, class: 'layout-btn__icon') ?>
+                                        <span class="screen-reader-text"><?= esc_html($layoutName) ?></span>
                                     </label>
                                 <?php endforeach; ?>
                             </div>
@@ -384,18 +363,16 @@ final class OpportunitiesPanel extends AbstractPanel
                     </div>
 
                     <button class="btn-secondary btn-opportunity__add" data-wp-on--click="actions.opportunities.openAdd">
-                        <svg class="btn-secondary__icon cross">
-                            <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-plus"></use>
-                        </svg>
+                        <?= sw_svg('icon-plus', class: 'btn-secondary__icon cross') ?>
                         <span><?php esc_html_e('Add New', 'starwishx'); ?></span>
                     </button>
                 </div>
 
-                <div id="launchpad-alert" class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error"
+                <div id="launchpad-alert" class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error" role="alert"
                     data-wp-bind--hidden="!<?= $this->statePath('error') ?>"
                     data-wp-text="<?= $this->statePath('error') ?>"></div>
 
-                <div class="launchpad-loading" data-wp-bind--hidden="!<?= $isLoadingPath ?>">
+                <div class="launchpad-loading" role="status" data-wp-bind--hidden="!<?= $isLoadingPath ?>">
                     <span class="spinner is-active"></span>
                     <?php esc_html_e('Loading...', 'starwishx'); ?>
                 </div>
@@ -412,7 +389,7 @@ final class OpportunitiesPanel extends AbstractPanel
 
                 <!-- Grid -->
                 <div class="opportunities-grid placeholder-box" data-wp-bind--hidden="!state.showOppGrid" data-wp-bind--data-layout="state.panels.opportunities.layout">
-                    <template data-wp-each="<?= $this->statePath('items') ?>">
+                    <template data-wp-each="<?= $this->statePath('items') ?>" data-wp-each-key="context.item.id">
                         <article class="opportunity-card"
                             data-wp-bind--data-status="context.item.status"
                             data-wp-bind--data-expired="context.item.isExpired"
@@ -420,18 +397,16 @@ final class OpportunitiesPanel extends AbstractPanel
                             <div class="opportunity-card--inner">
                                 <div class="opportunity-card__content-wrapper">
                                     <figure class="opportunity-card__figure">
-                                        <a class="opportunity-card__figure--link" data-wp-bind--href="context.item.viewUrl" target="_blank">
+                                        <?php // Repeats the title's link, so Tab and screen readers skip it. ?>
+                                        <a class="opportunity-card__figure--link" data-wp-bind--href="context.item.viewUrl" target="_blank" tabindex="-1" aria-hidden="true">
                                             <img
                                                 class="opportunity-card__image"
                                                 data-wp-bind--src="context.item.thumbnailUrl"
-                                                data-wp-bind--alt="context.item.title"
+                                                alt=""
                                                 data-wp-bind--hidden="!context.item.thumbnailUrl" />
                                             <!-- Fallback Placeholder -->
                                             <div class="opportunity-card__placeholder" data-wp-bind--hidden="context.item.thumbnailUrl">
-                                                <!-- <svg width="20" height="20" class="icon-opportunity">
-                                                    <use xlink:href="< ?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-opportunities"></use>
-                                                </svg> -->
-                                                <img class="card-image__fallback--icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="fallback image">
+                                                <img class="card-image__fallback--icon" src="<?php echo get_template_directory_uri(); ?>/assets/img/icon-opportunities-gradient.svg" alt="">
                                             </div>
                                         </a>
                                     </figure>
@@ -484,34 +459,15 @@ final class OpportunitiesPanel extends AbstractPanel
                                                         data-wp-bind--hidden="!context.item.commentsCount"
                                                         data-wp-bind--href="context.item.commentsUrl">
                                                         <?= sw_svg('icon-write', 14); ?>
-                                                        <?= __("Comments", 'starwishx') ?>:
+                                                        <?= esc_html__('Comments', 'starwishx') ?>:
                                                         <span data-wp-text="context.item.commentsCount"></span>
                                                     </a>
                                                 </div>
                                             </div>
                                         </div>
-                                        <!-- <div class="opportunity-taxonomy"
-                                    data-wp-text="context.item.categoryName"
-                                    data-wp-bind--hidden="!context.item.categoryName">
-                                </div> -->
-                                        <!-- <div class="opportunity-info">
-                                            <div class="opportunity-range">
-                                                <span class="opportunity-range__title">Lasts</span>
-                                                <span data-wp-text="context.item.dateStarts"></span>
-                                                <span class="opportunity-range__icon dashicons dashicons-calendar-alt"></span>
-                                                <span class="range-sep">—</span>
-                                                <span data-wp-text="context.item.dateEnds"></span>
-                                            </div>
-                                        </div> -->
-                                        <!-- <p class="opportunity-excerpt"
-                                    data-wp-text="context.item.excerpt"
-                                    data-wp-bind--hidden="!context.item.excerpt"></p> -->
                                     </div>
                                 </div>
                                 <div class="opportunity-actions">
-                                    <!-- <a class="btn-secondary__small btn-opportunity__view" data-wp-bind--href="context.item.viewUrl" target="_blank">
-                                    < ?php esc_html_e('View', 'starwishx'); ? >
-                                </a> -->
                                     <!-- Submit -->
                                     <button class="btn-secondary__small btn-opportunity__review"
                                         data-wp-on--click="actions.opportunities.quickSubmit"
@@ -549,7 +505,7 @@ final class OpportunitiesPanel extends AbstractPanel
                 data-wp-bind--hidden="!state.isOppFormVisible"
                 data-wp-bind--data-is-loading="<?= $isLoadingPath ?>">
                 <!-- Bind loading state ☝🏻 to a data attribute for CSS targeting -->
-                <div id="launchpad-form-alert" class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error"
+                <div id="launchpad-form-alert" class="launchpad-alert launchpad-alert--error label-info exclamation-circle__error" role="alert"
                     data-wp-bind--hidden="!<?= $this->statePath('error') ?>"
                     data-wp-text="<?= $this->statePath('error') ?>"></div>
                 <div class="launchpad-form-header" data-wp-bind--data-status="state.panels.opportunities.formData.status">
@@ -571,43 +527,38 @@ final class OpportunitiesPanel extends AbstractPanel
                             data-wp-bind--value="<?= $formPath ?>.title"
                             data-wp-on--input="actions.opportunities.updateForm"
                             data-wp-bind--disabled="<?= $isLoadingPath ?>"
-                            data-field="title">
+                            data-field="title"
+                            <?= $this->invalidAttributes('opportunity-title', 'title') ?>>
                         <div class="form-field__footer">
-                            <label class="exclamation-circle__error" hidden
-                                data-wp-bind--hidden="!<?= $errPath ?>.title"
-                                data-wp-text="<?= $errPath ?>.title"></label>
+                            <?= $this->fieldError('opportunity-title', 'title') ?>
                             <span class="char-counter"
                                 data-wp-class--char-counter--warn="state.isTitleTooShort"
                                 data-wp-text="state.titleCounterText"></span>
                         </div>
                     </div>
 
-                    <!-- 3 Column Layout -->
-                    <div class="">
+                    <div>
 
                         <!-- GROUP 1: Info -->
                         <div class="form-group-card placeholder-box">
                             <h3 class="group-card-title"><?php esc_html_e('Opportunity Info', 'starwishx'); ?></h3>
-                            <div class="form-card-data ">
+                            <div class="form-card-data">
                                 <div class="launchpad-grid-auto">
                                     <div class="form-field">
-                                        <label for="opportunity-company" class="<?php echo $required['opportunity_company'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_company'] ?? __('Company', 'starwishx')); ?></label>
+                                        <label for="opportunity-company" class="<?php echo $isRequired('opportunity_company') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_company'] ?? __('Company', 'starwishx')); ?></label>
                                         <input id="opportunity-company" type="text"
-                                            <?php echo $required['opportunity_company'] ? 'required' : ''; ?>
+                                            <?php echo $isRequired('opportunity_company') ? 'required' : ''; ?>
                                             placeholder="<?php echo esc_attr($placeholders['opportunity_company'] ?? ''); ?>"
-                                            data-wp-bind--value="<?= $formPath ?>.company" data-wp-on--input="actions.opportunities.updateForm" data-field="company">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.company"
-                                            data-wp-class--char-counter--warn="state.isCompanyTooShort"
-                                            data-wp-text="<?= $errPath ?>.company"></label>
+                                            data-wp-bind--value="<?= $formPath ?>.company" data-wp-on--input="actions.opportunities.updateForm" data-field="company"
+                                            <?= $this->invalidAttributes('opportunity-company', 'company') ?>>
+                                        <?= $this->fieldError('opportunity-company', 'company') ?>
                                     </div>
 
-                                    <!-- <div class="form-row"> -->
                                     <div class="form-field">
-                                        <label class="<?php echo $required['opportunity_date_starts'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_date_starts'] ?? __('Start Date', 'starwishx')); ?></label>
+                                        <label for="opportunity-date-starts" class="<?php echo $isRequired('opportunity_date_starts') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_date_starts'] ?? __('Start Date', 'starwishx')); ?></label>
                                         <div class="input-date-iconed">
-                                            <input type="date"
-                                                <?php echo $required['opportunity_date_starts'] ? 'required' : ''; ?>
+                                            <input id="opportunity-date-starts" type="date"
+                                                <?php echo $isRequired('opportunity_date_starts') ? 'required' : ''; ?>
                                                 data-wp-bind--value="<?= $formPath ?>.date_starts" data-wp-on--input="actions.opportunities.updateForm" data-field="date_starts">
                                             <button type="button" class="input-date-iconed__btn" data-wp-on--click="actions.opportunities.openDatePicker" aria-label="<?php esc_attr_e('Open calendar', 'starwishx'); ?>">
                                                 <svg width="18" height="18" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
@@ -617,66 +568,68 @@ final class OpportunitiesPanel extends AbstractPanel
                                         </div>
                                     </div>
                                     <div class="form-field">
-                                        <label class="<?php echo $required['opportunity_date_ends'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_date_ends'] ?? __('End Date', 'starwishx')); ?></label>
+                                        <label for="opportunity-date-ends" class="<?php echo $isRequired('opportunity_date_ends') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_date_ends'] ?? __('End Date', 'starwishx')); ?></label>
                                         <div class="input-date-iconed">
-                                            <input type="date"
-                                                <?php echo $required['opportunity_date_ends'] ? 'required' : ''; ?>
-                                                data-wp-bind--value="<?= $formPath ?>.date_ends" data-wp-on--input="actions.opportunities.updateForm" data-field="date_ends">
+                                            <input id="opportunity-date-ends" type="date"
+                                                <?php echo $isRequired('opportunity_date_ends') ? 'required' : ''; ?>
+                                                data-wp-bind--value="<?= $formPath ?>.date_ends" data-wp-on--input="actions.opportunities.updateForm" data-field="date_ends"
+                                                <?= $this->invalidAttributes('opportunity-date-ends', 'date_ends') ?>>
                                             <button type="button" class="input-date-iconed__btn" data-wp-on--click="actions.opportunities.openDatePicker" aria-label="<?php esc_attr_e('Open calendar', 'starwishx'); ?>">
                                                 <svg width="18" height="18" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                                                     <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-calendar"></use>
                                                 </svg>
                                             </button>
                                         </div>
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.date_ends"
-                                            data-wp-text="<?= $errPath ?>.date_ends"></label>
+                                        <?= $this->fieldError('opportunity-date-ends', 'date_ends') ?>
                                     </div>
                                 </div>
 
                                 <div class="launchpad-grid-auto">
                                     <div class="form-field">
-                                        <label for="opportunity-sourcelink" class="<?php echo $required['opportunity_sourcelink'] ? 'label-required' : ''; ?>"><?= esc_html($labels['opportunity_sourcelink'] ?? __('Link', 'starwishx')); ?></label>
+                                        <label for="opportunity-sourcelink" class="<?php echo $isRequired('opportunity_sourcelink') ? 'label-required' : ''; ?>"><?= esc_html($labels['opportunity_sourcelink'] ?? __('Link', 'starwishx')); ?></label>
                                         <input id="opportunity-sourcelink" type="url"
-                                            <?= $required['opportunity_sourcelink'] ? 'required' : ''; ?>
+                                            <?= $isRequired('opportunity_sourcelink') ? 'required' : ''; ?>
                                             placeholder="<?= esc_attr($placeholders['opportunity_sourcelink'] ?? ''); ?>"
-                                            data-wp-bind--value="<?= $formPath ?>.sourcelink" data-wp-on--input="actions.opportunities.updateForm" data-wp-on--blur="actions.opportunities.normalizeUrlField" data-field="sourcelink">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.sourcelink"
-                                            data-wp-text="<?= $errPath ?>.sourcelink"></label>
+                                            data-wp-bind--value="<?= $formPath ?>.sourcelink" data-wp-on--input="actions.opportunities.updateForm" data-wp-on--blur="actions.opportunities.normalizeUrlField" data-field="sourcelink"
+                                            <?= $this->invalidAttributes('opportunity-sourcelink', 'sourcelink') ?>>
+                                        <?= $this->fieldError('opportunity-sourcelink', 'sourcelink') ?>
                                     </div>
                                     <div class="form-field">
-                                        <label class="<?php echo $required['opportunity_application_form'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_application_form'] ?? __('Application Form URL', 'starwishx')); ?></label>
-                                        <input type="url"
-                                            <?php echo $required['opportunity_application_form'] ? 'required' : ''; ?>
+                                        <label for="opportunity-application-form" class="<?php echo $isRequired('opportunity_application_form') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_application_form'] ?? __('Application Form URL', 'starwishx')); ?></label>
+                                        <input id="opportunity-application-form" type="url"
+                                            <?php echo $isRequired('opportunity_application_form') ? 'required' : ''; ?>
                                             placeholder="<?php echo esc_attr($placeholders['opportunity_application_form'] ?? ''); ?>"
-                                            data-wp-bind--value="<?= $formPath ?>.application_form" data-wp-on--input="actions.opportunities.updateForm" data-wp-on--blur="actions.opportunities.normalizeUrlField" data-field="application_form">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.application_form"
-                                            data-wp-text="<?= $errPath ?>.application_form"></label>
+                                            data-wp-bind--value="<?= $formPath ?>.application_form" data-wp-on--input="actions.opportunities.updateForm" data-wp-on--blur="actions.opportunities.normalizeUrlField" data-field="application_form"
+                                            <?= $this->invalidAttributes('opportunity-application-form', 'application_form') ?>>
+                                        <?= $this->fieldError('opportunity-application-form', 'application_form') ?>
                                     </div>
                                     <!-- Country Dropdown -->
                                     <div class="form-field">
-                                        <label><?= esc_html__('Country', 'starwishx'); ?></label>
+                                        <label id="opportunity-country-label" for="opportunity-country"><?= esc_html__('Country', 'starwishx'); ?></label>
                                         <div class="lp-dropdown lp-dropdown--toggleable"
                                             data-wp-class--lp-dropdown--open="state.isCountryDropdownOpen"
                                             data-wp-on--focusout="actions.opportunities.countryFocusout"
                                             data-wp-on--keydown="actions.opportunities.countryKeydown">
-                                            <button type="button" class="lp-dropdown__trigger"
+                                            <?php // Named by its label and the choice: "Country Ukraine". ?>
+                                            <button type="button" id="opportunity-country" class="lp-dropdown__trigger"
                                                 data-wp-on--click="actions.opportunities.toggleCountryDropdown"
                                                 data-field="country"
+                                                aria-labelledby="opportunity-country-label opportunity-country-value"
                                                 aria-haspopup="listbox"
+                                                aria-controls="opportunity-country-list"
                                                 data-wp-bind--aria-expanded="state.isCountryDropdownOpen">
-                                                <span data-wp-bind--hidden="state.selectedCountryLabel">
-                                                    <span class="lp-dropdown__placeholder"><?php esc_html_e('Select Country', 'starwishx'); ?></span>
+                                                <span id="opportunity-country-value">
+                                                    <span class="lp-dropdown__placeholder"
+                                                        data-wp-bind--hidden="state.selectedCountryLabel"><?php esc_html_e('Select Country', 'starwishx'); ?></span>
+                                                    <span data-wp-bind--hidden="!state.selectedCountryLabel"
+                                                        data-wp-text="state.selectedCountryLabel"></span>
                                                 </span>
-                                                <span data-wp-bind--hidden="!state.selectedCountryLabel"
-                                                    data-wp-text="state.selectedCountryLabel"></span>
-                                                <svg class="lp-dropdown__chevron" viewBox="0 0 11 7">
+                                                <svg class="lp-dropdown__chevron" viewBox="0 0 11 7" aria-hidden="true">
                                                     <use href="<?= get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-arrow-down"></use>
                                                 </svg>
                                             </button>
-                                            <ul class="lp-dropdown__list" role="listbox" hidden
+                                            <ul id="opportunity-country-list" class="lp-dropdown__list" role="listbox"
+                                                aria-labelledby="opportunity-country-label" hidden
                                                 data-wp-bind--hidden="!state.isCountryDropdownOpen">
                                                 <li class="lp-dropdown__search" role="presentation">
                                                     <input type="text"
@@ -706,6 +659,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                         data-wp-on--click="actions.opportunities.selectCountry"
                                                         data-wp-on--keydown="actions.opportunities.dropdownItemKeydown"
                                                         data-wp-class--lp-dropdown__item--selected="state.isCountryItemSelected"
+                                                        data-wp-bind--aria-selected="state.isCountryItemSelected"
                                                         tabindex="0"
                                                         role="option">
                                                         <span data-wp-text="context.item.name"></span>
@@ -717,28 +671,26 @@ final class OpportunitiesPanel extends AbstractPanel
                                 </div>
 
                                 <div class="form-field form-field-locations" data-wp-bind--hidden="!state.isUkraineSelected">
-                                    <label class="label-info">
-                                        <!-- < ?php esc_html_e('Locations (not necessary)', 'starwishx'); ? ><br> -->
-                                        <!-- < ?php sw_svg_e() ?> -->
-
+                                    <span class="label-info">
                                         <span class="exclamation-circle">
                                             <?php esc_html_e('Not necessary. Only if you want to point that your opportunity is available for particular locations: City, District, Hromada, etc.', 'starwishx'); ?>
                                         </span>
-                                    </label>
+                                    </span>
 
                                     <!-- 1. The Selected Chips (Shared for all 3 inputs) -->
                                     <!-- Showing this AT THE TOP is better UX so user sees what they added immediately -->
                                     <div class="locations-chips"
-                                        data-wp-bind--hidden="!state.panels.opportunities.formData.locations.length">
-                                        <template data-wp-each="state.panels.opportunities.formData.locations">
+                                        data-wp-bind--hidden="!<?= $formPath ?>.locations.length">
+                                        <template data-wp-each="<?= $formPath ?>.locations" data-wp-each-key="context.item.code">
                                             <span class="location-chip btn-chip">
                                                 <!-- Using the name from the View (name_category_oblast) -->
                                                 <span data-wp-text="context.item.name"></span>
-                                                <!-- &times; Button-->
-                                                <button class="location-remove btn-chip__icon" data-wp-on--click="actions.opportunities.removeLocation">
-                                                    <svg class="">
-                                                        <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-plus-small"></use>
-                                                    </svg>
+                                                <button type="button" class="location-remove btn-chip__icon" data-wp-on--click="actions.opportunities.removeLocation">
+                                                    <?= sw_svg('icon-plus-small') ?>
+                                                    <span class="screen-reader-text">
+                                                        <?php esc_html_e('Remove', 'starwishx'); ?>
+                                                        <span data-wp-text="context.item.name"></span>
+                                                    </span>
                                                 </button>
                                             </span>
                                         </template>
@@ -747,109 +699,49 @@ final class OpportunitiesPanel extends AbstractPanel
                                     <!-- 2. The 3-Column Search Grid -->
                                     <div class="launchpad-grid-3-col">
 
-                                        <!-- BOX 1: OBLAST -->
-                                        <div class="location-input-wrapper location-search-wrapper"
-                                            data-wp-on--focusout="actions.opportunities.locationFocusout"
-                                            data-wp-on--keydown="actions.opportunities.locationKeydown">
-                                            <label><?php esc_html_e('if opportynity for Oblast', 'starwishx'); ?></label>
-                                            <div class="input-iconed">
-                                                <input type="text"
-                                                    placeholder="<?php esc_attr_e('Kyivska, Lvivska...', 'starwishx'); ?>"
-                                                    data-wp-bind--value="state.panels.opportunities.formData.searchOblast"
-                                                    data-wp-on--input="actions.opportunities.searchKatottgOblast"
-                                                    role="combobox"
-                                                    aria-autocomplete="list"
-                                                    data-wp-bind--aria-expanded="state.hasOblastResults"
-                                                    autocomplete="off">
-                                                <svg class="">
-                                                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-search-small"></use>
-                                                </svg>
-                                            </div>
+                                        <?php // locationFocusout() finds a box by its input's action name. ?>
+                                        <?php foreach ($placeSearches as $box => [$boxLabel, $boxPlaceholder]) :
+                                            $boxId = 'opportunity-' . strtolower($box); // opportunity-oblast
+                                        ?>
+                                            <div class="location-input-wrapper location-search-wrapper"
+                                                data-wp-on--focusout="actions.opportunities.locationFocusout"
+                                                data-wp-on--keydown="actions.opportunities.locationKeydown">
+                                                <label id="<?= $boxId ?>-label" for="<?= $boxId ?>"><?= esc_html($boxLabel) ?></label>
+                                                <div class="input-iconed">
+                                                    <input id="<?= $boxId ?>" type="text"
+                                                        placeholder="<?= esc_attr($boxPlaceholder) ?>"
+                                                        data-wp-bind--value="<?= "{$formPath}.search{$box}" ?>"
+                                                        data-wp-on--input="actions.opportunities.searchKatottg<?= $box ?>"
+                                                        role="combobox"
+                                                        aria-autocomplete="list"
+                                                        aria-controls="<?= $boxId ?>-results"
+                                                        data-wp-bind--aria-expanded="state.has<?= $box ?>Results"
+                                                        autocomplete="off">
+                                                    <?= sw_svg('icon-search-small', 16) ?>
+                                                </div>
 
-                                            <ul class="location-results location-dropdown" role="listbox"
-                                                data-wp-bind--hidden="!state.hasOblastResults">
-                                                <template data-wp-each="state.panels.opportunities.formData.resultsOblast">
-                                                    <li class="location-result-item"
-                                                        data-wp-on--click="actions.opportunities.addLocation"
-                                                        data-wp-on--keydown="actions.opportunities.locationItemKeydown"
-                                                        tabindex="0"
-                                                        role="option">
-                                                        <span data-wp-text="context.item.name"></span>
-                                                    </li>
-                                                </template>
-                                            </ul>
-                                        </div>
-
-                                        <!-- BOX 2: RAION -->
-                                        <div class="location-input-wrapper location-search-wrapper"
-                                            data-wp-on--focusout="actions.opportunities.locationFocusout"
-                                            data-wp-on--keydown="actions.opportunities.locationKeydown">
-                                            <label><?php esc_html_e('if for Raion, District, Hromada', 'starwishx'); ?></label>
-                                            <div class="input-iconed">
-                                                <input type="text"
-                                                    placeholder="<?php esc_attr_e('Buchanskyi r-n, Dolynska tg..', 'starwishx'); ?>"
-                                                    data-wp-bind--value="state.panels.opportunities.formData.searchRaion"
-                                                    data-wp-on--input="actions.opportunities.searchKatottgRaion"
-                                                    role="combobox"
-                                                    aria-autocomplete="list"
-                                                    data-wp-bind--aria-expanded="state.hasRaionResults"
-                                                    autocomplete="off">
-                                                <svg class="">
-                                                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-search-small"></use>
-                                                </svg>
+                                                <ul id="<?= $boxId ?>-results" class="location-results location-dropdown" role="listbox"
+                                                    aria-labelledby="<?= $boxId ?>-label"
+                                                    data-wp-bind--hidden="!state.has<?= $box ?>Results">
+                                                    <template data-wp-each="<?= "{$formPath}.results{$box}" ?>" data-wp-each-key="context.item.code">
+                                                        <li class="location-result-item"
+                                                            data-wp-on--click="actions.opportunities.addLocation"
+                                                            data-wp-on--keydown="actions.opportunities.locationItemKeydown"
+                                                            tabindex="0"
+                                                            role="option">
+                                                            <span data-wp-text="context.item.name"></span>
+                                                        </li>
+                                                    </template>
+                                                </ul>
                                             </div>
-                                            <ul class="location-results location-dropdown" role="listbox"
-                                                data-wp-bind--hidden="!state.hasRaionResults">
-                                                <template data-wp-each="state.panels.opportunities.formData.resultsRaion">
-                                                    <li class="location-result-item"
-                                                        data-wp-on--click="actions.opportunities.addLocation"
-                                                        data-wp-on--keydown="actions.opportunities.locationItemKeydown"
-                                                        tabindex="0"
-                                                        role="option">
-                                                        <span data-wp-text="context.item.name"></span>
-                                                    </li>
-                                                </template>
-                                            </ul>
-                                        </div>
-
-                                        <!-- BOX 3: CITY/HROMADA -->
-                                        <div class="location-input-wrapper location-search-wrapper"
-                                            data-wp-on--focusout="actions.opportunities.locationFocusout"
-                                            data-wp-on--keydown="actions.opportunities.locationKeydown">
-                                            <label><?php esc_html_e('if for City, Settlement, City district', 'starwishx'); ?></label>
-                                            <div class="input-iconed">
-                                                <input type="text"
-                                                    placeholder="<?php esc_attr_e('Bucha c., Vesele v., Obolon...', 'starwishx'); ?>"
-                                                    data-wp-bind--value="state.panels.opportunities.formData.searchCity"
-                                                    data-wp-on--input="actions.opportunities.searchKatottgCity"
-                                                    role="combobox"
-                                                    aria-autocomplete="list"
-                                                    data-wp-bind--aria-expanded="state.hasCityResults"
-                                                    autocomplete="off">
-                                                <svg class="">
-                                                    <use xlink:href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-search-small"></use>
-                                                </svg>
-                                            </div>
-                                            <ul class="location-results location-dropdown" role="listbox"
-                                                data-wp-bind--hidden="!state.hasCityResults">
-                                                <template data-wp-each="state.panels.opportunities.formData.resultsCity">
-                                                    <li class="location-result-item"
-                                                        data-wp-on--click="actions.opportunities.addLocation"
-                                                        data-wp-on--keydown="actions.opportunities.locationItemKeydown"
-                                                        tabindex="0"
-                                                        role="option">
-                                                        <span data-wp-text="context.item.name"></span>
-                                                    </li>
-                                                </template>
-                                            </ul>
-                                        </div>
+                                        <?php endforeach; ?>
                                     </div>
-                                    <label class="label-info">
+                                    <span class="label-info">
                                         <?php esc_html_e('If you want you coud to select the required administrative level. If the opportunity is provided throughout the Oblast - select from (1) Oblast, if the opportunity is for a district or community - select from (2) District, if the opportunity concerns a city or village select the required City or Village from (3).', 'starwishx'); ?>
-                                    </label>
+                                    </span>
                                 </div>
-                                <fieldset class="form-field">
-                                    <legend class="<?php echo $required['opportunity_category'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_category'] ?? __('Opportunity Category', 'starwishx')); ?> <span class="form-field__limit"><?php echo esc_html(sprintf($maxHint, OpportunitiesService::CATEGORY_MAX_ITEMS)); ?></span></legend>
+                                <fieldset class="form-field" aria-describedby="opportunity-category-error">
+                                    <legend class="<?php echo $isRequired('opportunity_category') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_category'] ?? __('Opportunity Category', 'starwishx')); ?> <span class="form-field__limit"><?php echo esc_html(sprintf($maxHint, OpportunitiesService::CATEGORY_MAX_ITEMS)); ?></span></legend>
                                     <!-- Hierarchical checkboxes: one native disclosure per parent category.
                                          Groups open independently (no name attribute: picks span parents).
                                          All start collapsed; callbacks.opportunities.syncCategoryGroupOpen
@@ -857,7 +749,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                          The summary shows "N selected"; each set of checkboxes is a group
                                          labelled by its title (a <details> alone is an unnamed group). -->
                                     <div class="category-group-container" data-field="category">
-                                        <template data-wp-each="<?= $optPath ?>.categories">
+                                        <template data-wp-each="<?= $optPath ?>.categories" data-wp-each-key="context.item.id">
                                             <details class="category-group"
                                                 data-wp-watch="callbacks.opportunities.syncCategoryGroupOpen">
                                                 <summary class="category-group__summary">
@@ -873,7 +765,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                                     <div class="category-group__items launchpad-grid-3-col--sm"
                                                         role="group"
                                                         data-wp-bind--aria-labelledby="state.categoryGroupTitleId">
-                                                        <template data-wp-each--child="context.item.children">
+                                                        <template data-wp-each--child="context.item.children" data-wp-each-key="context.child.id">
                                                             <label class="launchpad-form__checkbox">
                                                                 <input type="checkbox"
                                                                     data-wp-bind--value="context.child.id"
@@ -889,19 +781,17 @@ final class OpportunitiesPanel extends AbstractPanel
                                         </template>
                                     </div>
                                     <div class="form-field__footer">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.category"
-                                            data-wp-text="<?= $errPath ?>.category"></label>
+                                        <?= $this->fieldError('opportunity-category', 'category') ?>
                                         <span class="char-counter"
                                             data-wp-class--char-counter--warn="state.isCategoryLimitReached"
                                             data-wp-text="state.categoryCounterText"></span>
                                     </div>
                                 </fieldset>
 
-                                <fieldset class="form-field">
-                                    <legend class="<?php echo $required['opportunity_beneficiaries'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_beneficiaries'] ?? __('Beneficiaries', 'starwishx')); ?> <span class="form-field__limit"><?php echo esc_html(sprintf($maxHint, OpportunitiesService::BENEFICIARIES_MAX_ITEMS)); ?></span></legend>
+                                <fieldset class="form-field" aria-describedby="opportunity-beneficiaries-error">
+                                    <legend class="<?php echo $isRequired('opportunity_beneficiaries') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_beneficiaries'] ?? __('Beneficiaries', 'starwishx')); ?> <span class="form-field__limit"><?php echo esc_html(sprintf($maxHint, OpportunitiesService::BENEFICIARIES_MAX_ITEMS)); ?></span></legend>
                                     <div class="checkbox-group launchpad-grid-3-col" data-field="beneficiaries">
-                                        <template data-wp-each="<?= $optPath ?>.beneficiaries">
+                                        <template data-wp-each="<?= $optPath ?>.beneficiaries" data-wp-each-key="context.item.id">
                                             <label class="launchpad-form__checkbox">
                                                 <input type="checkbox"
                                                     data-wp-bind--value="context.item.id"
@@ -913,9 +803,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                         </template>
                                     </div>
                                     <div class="form-field__footer">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.beneficiaries"
-                                            data-wp-text="<?= $errPath ?>.beneficiaries"></label>
+                                        <?= $this->fieldError('opportunity-beneficiaries', 'beneficiaries') ?>
                                         <span class="char-counter"
                                             data-wp-class--char-counter--warn="state.isBeneficiariesLimitReached"
                                             data-wp-text="state.beneficiariesCounterText"></span>
@@ -928,26 +816,25 @@ final class OpportunitiesPanel extends AbstractPanel
                         <div class="form-group-card placeholder-box">
                             <h3 class="group-card-title"><?php esc_html_e('Description', 'starwishx'); ?></h3>
                             <div class="form-card-data">
-                                <div for="opportunity-description" class="form-field form-field-description">
-                                    <label class="label-required"><?php esc_html_e('Describe the opportunity', 'starwishx'); ?></label>
+                                <div class="form-field form-field-description">
+                                    <label for="opportunity-description" class="label-required"><?php esc_html_e('Describe the opportunity', 'starwishx'); ?></label>
                                     <textarea id="opportunity-description" rows="6" required class="widefat"
                                         maxlength="<?= OpportunitiesService::DESCRIPTION_MAX_LENGTH ?>"
                                         placeholder="<?= esc_attr(sprintf(__('Add information about the opportunity. Describe the essence. Min %1$d, max %2$d characters', 'starwishx'), OpportunitiesService::DESCRIPTION_MIN_LENGTH, OpportunitiesService::DESCRIPTION_MAX_LENGTH)); ?>"
-                                        data-wp-bind--value="<?= $formPath ?>.description" data-wp-on--input="actions.opportunities.updateForm" data-field="description"></textarea>
+                                        data-wp-bind--value="<?= $formPath ?>.description" data-wp-on--input="actions.opportunities.updateForm" data-field="description"
+                                        <?= $this->invalidAttributes('opportunity-description', 'description') ?>></textarea>
                                     <div class="form-field__footer">
-                                        <label class="exclamation-circle__error" hidden
-                                            data-wp-bind--hidden="!<?= $errPath ?>.description"
-                                            data-wp-text="<?= $errPath ?>.description"></label>
+                                        <?= $this->fieldError('opportunity-description', 'description') ?>
                                         <span class="char-counter"
                                             data-wp-class--char-counter--warn="state.isDescriptionCounterWarn"
                                             data-wp-text="state.descriptionCounterText"></span>
                                     </div>
                                 </div>
                                 <div class="form-field form-field-description">
-                                    <label class="<?php echo $required['opportunity_requirements'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_requirements'] ?? __('Requirements', 'starwishx')); ?></label>
-                                    <textarea rows="6" class="widefat"
+                                    <label for="opportunity-requirements" class="<?php echo $isRequired('opportunity_requirements') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_requirements'] ?? __('Requirements', 'starwishx')); ?></label>
+                                    <textarea id="opportunity-requirements" rows="6" class="widefat"
                                         maxlength="<?= OpportunitiesService::REQUIREMENTS_MAX_LENGTH ?>"
-                                        <?php echo $required['opportunity_requirements'] ? 'required' : ''; ?>
+                                        <?php echo $isRequired('opportunity_requirements') ? 'required' : ''; ?>
                                         placeholder="<?php echo esc_attr($placeholders['opportunity_requirements'] ?? ''); ?>"
                                         data-wp-bind--value="<?= $formPath ?>.requirements" data-wp-on--input="actions.opportunities.updateForm" data-field="requirements"></textarea>
                                     <div class="form-field__footer">
@@ -957,10 +844,10 @@ final class OpportunitiesPanel extends AbstractPanel
                                     </div>
                                 </div>
                                 <div class="form-field form-field-description">
-                                    <label class="<?php echo $required['opportunity_details'] ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_details'] ?? __('Details', 'starwishx')); ?></label>
-                                    <textarea rows="4" class="widefat"
+                                    <label for="opportunity-details" class="<?php echo $isRequired('opportunity_details') ? 'label-required' : ''; ?>"><?php echo esc_html($labels['opportunity_details'] ?? __('Details', 'starwishx')); ?></label>
+                                    <textarea id="opportunity-details" rows="4" class="widefat"
                                         maxlength="<?= OpportunitiesService::DETAILS_MAX_LENGTH ?>"
-                                        <?php echo $required['opportunity_details'] ? 'required' : ''; ?>
+                                        <?php echo $isRequired('opportunity_details') ? 'required' : ''; ?>
                                         placeholder="<?php echo esc_attr($placeholders['opportunity_details'] ?? ''); ?>"
                                         data-wp-bind--value="<?= $formPath ?>.details" data-wp-on--input="actions.opportunities.updateForm" data-field="details"></textarea>
                                     <div class="form-field__footer">
@@ -980,17 +867,17 @@ final class OpportunitiesPanel extends AbstractPanel
                                 <div class="form-field">
                                     <input type="file" id="opp-doc-upload"
                                         accept=".pdf,.doc,.docx"
-                                        style="display:none;"
+                                        hidden
                                         data-wp-on--change="actions.opportunities.handleFileSelect">
 
                                     <!-- Empty State -->
                                     <div data-wp-bind--hidden="state.panels.opportunities.formData.document" class="documents-chips">
                                         <button type="button" class="document-btn btn-chip"
+                                            aria-describedby="opportunity-document-hint opportunity-document-error"
                                             data-wp-on--click="actions.opportunities.triggerFileSelect"
                                             data-wp-bind--disabled="state.panels.opportunities.isSaving">
                                             <?= sw_svg('icon-clip', 18, class: 'document-btn__icon'); ?>
                                             <?php echo esc_html($instructions['opportunity_document'] ?? __('Attach File', 'starwishx')); ?>
-                                            <!-- < ?php esc_html_e('Attach File', 'starwishx'); ?> -->
                                         </button>
                                     </div>
 
@@ -998,10 +885,7 @@ final class OpportunitiesPanel extends AbstractPanel
                                     <div class="locations-chips" data-wp-bind--hidden="!state.panels.opportunities.formData.document">
                                         <span class="location-chip btn-chip btn-chip--document">
                                             <span class="btn-chip--document__content">
-                                                <!-- <span class="dashicons dashicons-media-document"></span> -->
-                                                <svg width="18" height="18" aria-hidden="true" class="btn-chip--document__icon">
-                                                    <use href="<?php echo get_template_directory_uri(); ?>/assets/img/sprites.svg#icon-doc"></use>
-                                                </svg>
+                                                <?= sw_svg('icon-doc', 18, class: 'btn-chip--document__icon') ?>
 
                                                 <!-- Link to file if it exists and is not pending -->
                                                 <a class="btn-chip--document__link"
@@ -1033,25 +917,25 @@ final class OpportunitiesPanel extends AbstractPanel
                                                     data-wp-on--click="actions.opportunities.removeDocument"
                                                     data-wp-bind--disabled="state.panels.opportunities.isSaving">
                                                     <?= sw_svg('icon-plus-small'); ?>
+                                                    <span class="screen-reader-text">
+                                                        <?php esc_html_e('Remove', 'starwishx'); ?>
+                                                        <span data-wp-text="<?= $formPath ?>.document.name"></span>
+                                                    </span>
                                                 </button>
                                             </span>
                                         </span>
                                     </div>
-                                    <label>
+                                    <span id="opportunity-document-hint" class="form-field__note">
                                         <?php esc_html_e('Format (PDF, DOCX). Max size 5Mb.', 'starwishx'); ?>
-                                    </label>
-                                    <label class="exclamation-circle__error" hidden
-                                        data-wp-bind--hidden="!<?= $errPath ?>.document"
-                                        data-wp-text="<?= $errPath ?>.document"></label>
+                                    </span>
+                                    <?= $this->fieldError('opportunity-document', 'document') ?>
                                 </div>
                             </div>
                         </div>
 
-                    </div> <!-- End Grid -->
+                    </div>
 
                     <div class="form-actions">
-                        <!-- data-wp-bind--disabled="< ?= $this->statePath('isSaving') ?>" -->
-                        <!-- data-wp-bind--hidden="!state.canEdit" -->
                         <!-- Save Draft -->
                         <button type="submit" class="btn__small"
                             data-wp-on--click="actions.opportunities.validateRequired"
@@ -1059,10 +943,7 @@ final class OpportunitiesPanel extends AbstractPanel
                             <?php esc_html_e('Save Draft', 'starwishx'); ?>
                         </button>
 
-                        <!-- WORKFLOW ACTION: Submit for Review -->
-                        <!-- Only show if status is not already 'pending' or 'publish' -->
-                        <!-- data-wp-bind--disabled="< ?= $this->statePath('isSaving') ?>" -->
-                        <!-- data-wp-bind--hidden="!state.canEdit" -->
+                        <!-- Submit for Review -->
                         <button
                             type="button"
                             class="btn-secondary__small launchpad-form__btn--review"
@@ -1075,11 +956,6 @@ final class OpportunitiesPanel extends AbstractPanel
                             <?= sw_svg('icon-long-arrow-left', class:'btn-secondary__small--icon arrow-left'); ?>
                             <?php esc_html_e('Back', 'starwishx'); ?>
                         </button>
-                        <!-- indicator for non-editable items -->
-                        <!-- <div class="status-alert" data-wp-bind--hidden="state.canEdit">
-                            <span class="dashicons dashicons-lock"></span>
-                            < ?php esc_html_e('This item is currently under review and cannot be modified.', 'starwishx'); ? >
-                        </div> -->
                     </div>
                 </form>
             </div>

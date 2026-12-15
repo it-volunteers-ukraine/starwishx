@@ -7,12 +7,17 @@ namespace Launchpad\Services;
 use Shared\Policy\PasswordPolicy;
 use WP_Error;
 
-class SecurityService
+final readonly class SecurityService
 {
     /**
      * Changes user password after verifying the current one.
      */
-    public function changePassword(int $userId, string $currentPassword, string $newPassword): bool|WP_Error
+    #[\NoDiscard]
+    public function changePassword(
+        int $userId,
+        #[\SensitiveParameter] string $currentPassword,
+        #[\SensitiveParameter] string $newPassword
+    ): true|WP_Error
     {
         $user = get_userdata($userId);
 

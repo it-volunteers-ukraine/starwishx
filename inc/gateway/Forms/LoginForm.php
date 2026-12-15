@@ -73,12 +73,9 @@ final class LoginForm extends AbstractForm
                     data-wp-bind--value="state.forms.<?php echo esc_attr($this->getJsId()); ?>.username"
                     data-wp-bind--disabled="state.forms.<?php echo esc_attr($this->getJsId()); ?>.isSubmitting"
                     data-wp-on--input="actions.<?php echo esc_attr($this->getJsId()); ?>.updateField"
-                    data-field="username">
-                <span
-                    class="exclamation-circle__error"
-                    data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.username"
-                    data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.username">
-                </span>
+                    data-field="username"
+                    <?= $this->invalidAttributes('gw-username', 'username') ?>>
+                <?= $this->fieldError('gw-username', 'username') ?>
             </div>
 
             <!-- Password Field -->
@@ -97,37 +94,16 @@ final class LoginForm extends AbstractForm
                         data-wp-bind--value="state.forms.<?php echo esc_attr($this->getJsId()); ?>.password"
                         data-wp-bind--disabled="state.forms.<?php echo esc_attr($this->getJsId()); ?>.isSubmitting"
                         data-wp-on--input="actions.<?php echo esc_attr($this->getJsId()); ?>.updateField"
-                        data-field="password">
+                        data-field="password"
+                        <?= $this->invalidAttributes('gw-password', 'password') ?>>
 
-                    <button type="button" class="btn-hide-pw"
-                        data-wp-on--click="actions.<?php echo esc_attr($this->getJsId()); ?>.toggleVisibility">
-                        <span data-wp-bind--hidden="state.forms.<?php echo esc_attr($this->getJsId()); ?>.isPasswordVisible" aria-label="<?= esc_attr__('Show password', 'starwishx'); ?>">
-                            <!-- < ?php esc_html_e('Show', 'starwishx'); ?> -->
-                            <svg width="23" height="23" class="btn-hide-pw__icon">
-                                <use href="<?php echo esc_url($this->sprite('icon-eye-opened')); ?>"></use>
-                            </svg>
-                        </span>
-                        <span data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.isPasswordVisible" aria-label="<?= esc_attr__('Hide password', 'starwishx'); ?>">
-                            <!-- < ?php esc_html_e('Hide', 'starwishx'); ?> -->
-                            <svg width="23" height="23" class="btn-hide-pw__icon">
-                                <use href="<?php echo esc_url($this->sprite('icon-eye-closed')); ?>"></use>
-                            </svg>
-                        </span>
-                    </button>
+                    <?= $this->passwordToggle() ?>
                 </div>
-                <span
-                    class="exclamation-circle__error"
-                    data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.password"
-                    data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.fieldErrors.password">
-                </span>
+                <?= $this->fieldError('gw-password', 'password') ?>
             </div>
 
             <!-- Error Message -->
-            <div
-                class="gateway-alert gateway-alert--error"
-                data-wp-bind--hidden="!state.forms.<?php echo esc_attr($this->getJsId()); ?>.error"
-                data-wp-text="state.forms.<?php echo esc_attr($this->getJsId()); ?>.error">
-            </div>
+            <?= $this->errorAlert() ?>
 
             <!-- Submit Button -->
             <div class="buttons-group">

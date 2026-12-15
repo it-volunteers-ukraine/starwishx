@@ -20,7 +20,8 @@ abstract class AbstractTaxonomyFilter extends AbstractFilter
     /**
      * Standard implementation: Adds a tax_query for the selected terms.
      */
-    public function applyQuery(array $args, $value): array
+    #[\Override]
+    public function applyQuery(array $args, mixed $value): array
     {
         if (empty($value)) {
             return $args;
@@ -40,6 +41,7 @@ abstract class AbstractTaxonomyFilter extends AbstractFilter
      * Standard implementation: Fetches terms for facets.
      * Note: In a future refactor, ListingService should call this method.
      */
+    #[\Override]
     public function getFacetData(array $current_query_results): array
     {
         $terms = get_terms([
@@ -51,7 +53,7 @@ abstract class AbstractTaxonomyFilter extends AbstractFilter
             return [];
         }
 
-        return array_map(fn($t) => [
+        return array_map(static fn(\WP_Term $t): array => [
             'id'    => $t->term_id,
             'label' => $t->name,
             'count' => $t->count,
@@ -70,6 +72,7 @@ abstract class AbstractTaxonomyFilter extends AbstractFilter
      * Standard Checkbox Renderer.
      * Uses the Taxonomy Enum to bind dynamically to state.facets.{taxonomy}
      */
+    #[\Override]
     protected function renderContent(): string
     {
         $taxKey = $this->getTaxonomy()->value;
@@ -88,7 +91,7 @@ abstract class AbstractTaxonomyFilter extends AbstractFilter
             data-wp-context='{"filterField": "<?php echo esc_attr($contextField); ?>"}'>
             <template
                 data-wp-each--item="state.facets.<?php echo esc_attr($taxKey); ?>"
-                data-wp-key="context.item.id">
+                data-wp-each-key="context.item.id">
 
                 <label class="filter-checkbox">
                     <input

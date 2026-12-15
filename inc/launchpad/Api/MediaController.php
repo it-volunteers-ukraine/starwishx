@@ -11,25 +11,25 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class MediaController extends AbstractLaunchpadController
+final class MediaController extends AbstractPostingController
 {
-    private const UPLOAD_RATE_LIMIT_MAX    = 20;
-    private const UPLOAD_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    private const int UPLOAD_RATE_LIMIT_MAX    = 20;
+    private const int UPLOAD_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
-    private MediaService $service;
-    private ProfileService $profileService;
-
-    public function __construct(MediaService $service, ProfileService $profileService)
-    {
-        $this->service        = $service;
-        $this->profileService = $profileService;
+    public function __construct(
+        private readonly MediaService $service,
+        ProfileService $profileService,
+    ) {
+        parent::__construct($profileService);
     }
 
+    #[\Override]
     public function registerRoutes(): void
     {
         register_rest_route($this->namespace, '/media', [
             'methods'             => 'POST',
             'callback'            => [$this, 'handleUpload'],
+            // Uploads are only ever part of posting an opportunity.
             'permission_callback' => [$this, 'checkCanPostWithNonce'],
         ]);
     }
@@ -52,56 +52,14 @@ class MediaController extends AbstractLaunchpadController
 
         if (is_wp_error($result)) {
             return $this->mapServiceError($result, [
-                'file_too_large' => 413,
-                'invalid_mime'   => 415,
-                'upload_error'   => 400,
+                'file_too_large'    => 413,
+                'invalid_mime'      => 415,
+                'upload_error'      => 400,
                 'attachment_failed' => 500,
             ]);
         }
 
         return $this->success($result);
-    }
-
-    /**
-     * Permission helper: logged-in user with a complete profile.
-     *
-     * Mirrors OpportunitiesController::checkCanPost — uploads are only ever
-     * legitimate as part of opportunity creation, which itself requires the
-     * subscriber → contributor promotion gate (name + phone). Restricting
-     * here keeps the upload surface aligned with the only flow that uses it.
-     */
-    public function checkCanPost(): bool|WP_Error
-    {
-        if (!is_user_logged_in()) {
-            return false;
-        }
-
-        if (!$this->profileService->isProfileComplete(get_current_user_id())) {
-            return new WP_Error(
-                'profile_incomplete',
-                __('Please complete your profile (name and phone) before uploading files.', 'starwishx'),
-                ['status' => 403]
-            );
-        }
-
-        return true;
-    }
-
-    /**
-     * Composite: checkCanPost + wp_rest nonce.
-     *
-     * The nonce closes the non-cookie auth bypass that would otherwise let a
-     * leaked Application Password flood this controller from a headless
-     * script — see AbstractApiController::checkLoggedInWithNonce.
-     */
-    public function checkCanPostWithNonce(WP_REST_Request $request): bool|WP_Error
-    {
-        $result = $this->checkCanPost();
-        if ($result !== true) {
-            return $result;
-        }
-
-        return $this->checkRestNonce($request);
     }
 
     /**

@@ -12,30 +12,23 @@ declare(strict_types=1);
 namespace Projects\Services;
 
 use Favorites\Data\FavoritesRepository;
+use WP_Post;
+use WP_Query;
 
-class ProjectsService
+final readonly class ProjectsService
 {
-    private ?FavoritesRepository $favoritesRepo;
-
-    public function __construct(?FavoritesRepository $favoritesRepo = null)
-    {
-        $this->favoritesRepo = $favoritesRepo;
-    }
+    public function __construct(private ?FavoritesRepository $favoritesRepo = null) {}
 
     /**
      * Get view data for a single project post.
      *
-     * @param int $postId
      * @return array{title: string, description: string, excerpt: string, opportunities_info: mixed, ngo_info: mixed}
      */
     public function getViewData(int $postId): array
     {
-        $post = get_post($postId);
-
         return [
             'title'              => get_the_title($postId),
-            // 'description'        => wpautop($post->post_content ?? ''),
-            'description'        => apply_filters('the_content', $post->post_content ?? ''),
+            'description'        => apply_filters('the_content', get_post($postId)->post_content ?? ''),
             'excerpt'            => get_the_excerpt($postId),
             'opportunities_info' => sw_get_field('opportunities_info', $postId),
             'ngo_info'           => sw_get_field('ngo_info', $postId),
@@ -43,69 +36,70 @@ class ProjectsService
     }
 
     /**
-     * Get related opportunities for a project.
+     * The cards of the project's related opportunities and NGOs, published
+     * only, in the editor's order.
      *
-     * @param int $projectId
+     * Both lists load together: their posts, images and authors are one batch
+     * each, however many cards there are.
+     *
      * @param int $userId Current user ID for favorite status (0 = guest)
-     * @return array
+     * @return array{opportunities: list<array<string, mixed>>, ngos: list<array<string, mixed>>}
      */
-    public function getRelatedOpportunities(int $projectId, int $userId = 0): array
+    public function getRelatedCards(int $projectId, int $userId = 0): array
     {
-        $ids = sw_get_field('opportunities', $projectId);
+        $opportunities = self::relatedIds('opportunities', $projectId);
+        $ngos          = self::relatedIds('ngo', $projectId);
+        $posts         = self::loadPosts([...$opportunities, ...$ngos]);
 
-        if (empty($ids) || !is_array($ids)) {
-            return [];
-        }
+        $cards = fn(array $ids, string $postType): array => array_values(array_map(
+            fn(WP_Post $post): array => $this->card($post, $userId),
+            array_filter(
+                $posts,
+                static fn(WP_Post $post): bool => $post->post_type === $postType && in_array($post->ID, $ids, true)
+            )
+        ));
 
-        // ACF relationship fields return post objects or IDs depending on config
-        $ids = array_map(function ($item) {
-            return is_object($item) ? $item->ID : (int) $item;
-        }, $ids);
-
-        return $this->fetchCompactCards($ids, 'opportunity', $userId);
+        return [
+            'opportunities' => $cards($opportunities, 'opportunity'),
+            'ngos'          => $cards($ngos, 'ngo'),
+        ];
     }
 
     /**
-     * Get related NGOs for a project.
+     * The post ids in one of the project's relationship fields. SCF returns
+     * posts or ids, depending on the field's settings.
      *
-     * @param int $projectId
-     * @param int $userId Current user ID for favorite status (0 = guest)
-     * @return array
+     * @return list<int>
      */
-    public function getRelatedNgos(int $projectId, int $userId = 0): array
+    private static function relatedIds(string $field, int $projectId): array
     {
-        $ids = sw_get_field('ngo', $projectId);
+        $items = sw_get_field($field, $projectId);
 
-        if (empty($ids) || !is_array($ids)) {
-            return [];
-        }
-
-        // ACF relationship fields return post objects or IDs depending on config
-        $ids = array_map(function ($item) {
-            return is_object($item) ? $item->ID : (int) $item;
-        }, $ids);
-
-        return $this->fetchCompactCards($ids, 'ngo', $userId);
+        return is_array($items)
+            ? array_values(array_map(
+                static fn(mixed $item): int => $item instanceof WP_Post ? $item->ID : (int) $item,
+                $items
+            ))
+            : [];
     }
 
     /**
-     * Fetch compact card data for a list of post IDs.
+     * The posts, in the order of `$ids`, with everything card() reads already
+     * in the cache.
      *
-     * @param int[]  $ids
-     * @param string $postType
-     * @param int    $userId Current user ID for favorite status (0 = guest)
-     * @return array<array{id: int, title: string, url: string, excerpt: string, thumbnail: string, date: string, isFavorite: bool}>
+     * @param list<int> $ids
+     * @return list<WP_Post>
      */
-    private function fetchCompactCards(array $ids, string $postType, int $userId = 0): array
+    private static function loadPosts(array $ids): array
     {
-        if (empty($ids)) {
+        if ($ids === []) {
             return [];
         }
 
         // get_posts()'s defaults, kept as a WP_Query so the thumbnails can be
         // primed from it.
-        $query = new \WP_Query([
-            'post_type'           => $postType,
+        $query = new WP_Query([
+            'post_type'           => ['opportunity', 'ngo'],
             'post__in'            => $ids,
             'orderby'             => 'post__in',
             'posts_per_page'      => count($ids),
@@ -115,40 +109,40 @@ class ProjectsService
             'suppress_filters'    => true,
         ]);
 
-        /** @var \WP_Post[] $posts */
+        /** @var list<WP_Post> $posts */
         $posts = $query->posts;
-        if ($posts === []) {
-            return [];
-        }
 
         // Every card's thumbnail in one query. Not new WP_Query(['posts' => ...]):
         // 'posts' isn't a query var, so that ran a query of its own (the
         // latest blog posts) and primed their thumbnails instead.
         update_post_thumbnail_cache($query);
+        // get_the_excerpt() loads each post's author on its own.
+        cache_users(array_map(intval(...), array_column($posts, 'post_author')));
 
-        $cards = [];
+        return $posts;
+    }
 
-        foreach ($posts as $post) {
-            $thumb_id  = get_post_thumbnail_id($post->ID);
-            $thumbnail = $thumb_id
-                ? wp_get_attachment_image_url($thumb_id, 'medium')
-                : '';
+    /**
+     * One related post's card: ProjectCard in inc/projects/Assets/types.ts.
+     *
+     * @return array<string, mixed>
+     */
+    private function card(WP_Post $post, int $userId): array
+    {
+        $card = [
+            'id'         => $post->ID,
+            'title'      => html_entity_decode(get_the_title($post)),
+            'url'        => get_permalink($post),
+            'excerpt'    => get_the_excerpt($post),
+            'thumbnail'  => get_the_post_thumbnail_url($post, 'medium') ?: '',
+            'date'       => get_the_date('', $post),
+            'isFavorite' => $userId > 0 && $this->favoritesRepo?->isFavorite($userId, $post->ID) === true,
+        ];
 
-            $cards[] = [
-                'id'         => $post->ID,
-                'title'      => html_entity_decode(get_the_title($post->ID)),
-                'url'        => get_permalink($post->ID),
-                'excerpt'    => get_the_excerpt($post->ID),
-                'thumbnail'  => $thumbnail ?: '',
-                'date'       => get_the_date('', $post->ID),
-                'isFavorite' => $userId > 0 && $this->favoritesRepo
-                    ? $this->favoritesRepo->isFavorite($userId, $post->ID)
-                    : false,
-                'ngoEmail'  => sw_get_field('ngo_email', $post->ID),
-                'ngoSite'   => sw_get_field('ngo_site', $post->ID),
-            ];
-        }
-
-        return $cards;
+        return $post->post_type !== 'ngo' ? $card : [
+            ...$card,
+            'ngoEmail' => sw_get_field('ngo_email', $post->ID),
+            'ngoSite'  => sw_get_field('ngo_site', $post->ID),
+        ];
     }
 }

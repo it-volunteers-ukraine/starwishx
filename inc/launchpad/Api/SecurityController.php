@@ -12,20 +12,16 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 
-class SecurityController extends AbstractLaunchpadController
+final class SecurityController extends AbstractLaunchpadController
 {
-    private const PASSWORD_RATE_LIMIT_MAX    = 5;
-    private const PASSWORD_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    private const int PASSWORD_RATE_LIMIT_MAX    = 5;
+    private const int PASSWORD_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
-    private const PASSWORD_MAX = 256;
+    private const int PASSWORD_MAX = 256;
 
-    private SecurityService $service;
+    public function __construct(private readonly SecurityService $service) {}
 
-    public function __construct(SecurityService $service)
-    {
-        $this->service = $service;
-    }
-
+    #[\Override]
     public function registerRoutes(): void
     {
         register_rest_route($this->namespace, '/security/password', [

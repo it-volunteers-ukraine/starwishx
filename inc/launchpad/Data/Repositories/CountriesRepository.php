@@ -19,7 +19,7 @@ use Launchpad\Data\Migrations\CreateCountriesTable;
  * (Ukraine, Poland, Germany, etc.); the secondary sort keeps the long
  * tail alphabetical in the active locale's name field.
  */
-class CountriesRepository
+final readonly class CountriesRepository
 {
     private function getTable(): string
     {
@@ -48,16 +48,23 @@ class CountriesRepository
             ARRAY_A
         );
 
-        if (!is_array($rows)) {
-            return [];
-        }
+        return is_array($rows) ? array_map(self::country(...), $rows) : [];
+    }
 
-        return array_map(static fn(array $r): array => [
-            'id'      => (int) $r['id'],
-            'code'    => (string) $r['code'],
-            'name'    => (string) $r['name'],
-            'name_en' => (string) $r['name_en'],
-        ], $rows);
+    /**
+     * A row with its column types ($wpdb returns strings).
+     *
+     * @param array<string, string> $row
+     * @return array{id: int, code: string, name: string, name_en: string}
+     */
+    private static function country(array $row): array
+    {
+        return [
+            'id'      => (int) $row['id'],
+            'code'    => $row['code'],
+            'name'    => $row['name'],
+            'name_en' => $row['name_en'],
+        ];
     }
 
     /**
@@ -77,16 +84,7 @@ class CountriesRepository
             ARRAY_A
         );
 
-        if (!$row) {
-            return null;
-        }
-
-        return [
-            'id'      => (int) $row['id'],
-            'code'    => (string) $row['code'],
-            'name'    => (string) $row['name'],
-            'name_en' => (string) $row['name_en'],
-        ];
+        return $row ? self::country($row) : null;
     }
 
     /**
@@ -109,15 +107,6 @@ class CountriesRepository
             ARRAY_A
         );
 
-        if (!$row) {
-            return null;
-        }
-
-        return [
-            'id'      => (int) $row['id'],
-            'code'    => (string) $row['code'],
-            'name'    => (string) $row['name'],
-            'name_en' => (string) $row['name_en'],
-        ];
+        return $row ? self::country($row) : null;
     }
 }

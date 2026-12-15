@@ -417,6 +417,14 @@ export interface ServerState {
 /** The visibility flags panelMap names, one per panel. */
 export type PanelFlags = Record<`is${string}Active`, boolean>;
 
+export interface CoreGetters {
+  /** The forms' fields with an inline error, for aria-invalid. */
+  readonly invalid: Record<
+    "opportunities" | "profile",
+    Record<string, boolean>
+  >;
+}
+
 export interface OpportunitiesGetters {
   readonly isOppOnboardingVisible: boolean;
   readonly isOppListVisible: boolean;
@@ -447,7 +455,6 @@ export interface OpportunitiesGetters {
   readonly isUkraineSelected: boolean;
   readonly titleCounterText: string;
   readonly isTitleTooShort: boolean;
-  readonly isCompanyTooShort: boolean;
   readonly isDescriptionTooShort: boolean;
   readonly descriptionCounterText: string;
   readonly isDescriptionNearLimit: boolean;
@@ -478,6 +485,7 @@ export interface FavoritesGetters {
 
 export type LaunchpadState = ServerState &
   PanelFlags &
+  CoreGetters &
   OpportunitiesGetters &
   ProfileGetters &
   FavoritesGetters;

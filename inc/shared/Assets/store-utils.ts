@@ -34,6 +34,21 @@ export function isKeyOf<const K extends string>(
   return keys.some((known) => known === key);
 }
 
+/**
+ * Which fields have an error: `{ title: "Required", url: null }` gives
+ * `{ title: true, url: false }`. For aria-invalid, which data-wp-bind must
+ * get as a boolean - a message would be written out as the attribute's value
+ * (Shared\View\FieldError).
+ */
+export function invalidFields<K extends string>(
+  errors: Readonly<Record<K, string | null>>,
+): Record<K, boolean> {
+  // Object.entries() and fromEntries() widen the keys to string.
+  return Object.fromEntries(
+    Object.entries(errors).map(([field, message]) => [field, !!message]),
+  ) as Record<K, boolean>;
+}
+
 /** A fetch cancelled through its AbortController. */
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";

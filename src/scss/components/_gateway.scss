@@ -113,9 +113,10 @@
             color: $input-color-text-default;
         }
 
+        // An outline, not a shadow: high-contrast mode drops shadows.
         &:focus {
-            outline: none;
-            box-shadow: 0 0 0 1px $input-color-border-filled;
+            outline: 2px solid $input-color-border-filled;
+            outline-offset: -1px;
             border-color: $input-color-border-filled;
         }
 
@@ -157,7 +158,7 @@
                 background-color: $input-color-surface-error;
 
                 &:focus {
-                    box-shadow: 0 0 0 1px $icon-color-error;
+                    outline-color: $icon-color-error;
                     border-color: $icon-color-error;
                 }
             }

@@ -35,16 +35,9 @@ use Shared\Build\AssetFile;
 final class ListingCore
 {
     /** Bump to trigger a one-shot rewrite flush after deploy. */
-    private const REWRITE_VERSION = '2';
+    private const string REWRITE_VERSION = '2';
 
     private static ?self $instance = null;
-
-    private FilterRegistry $registry;
-    private ListingService $service;
-    private StateAggregator $stateAggregator;
-    private ResultsGrid $grid;
-    private TermCountingService $termCounter;
-    private CountriesRepository $countriesRepository;
 
     /**
      * Reset singleton (for testing only).
@@ -75,17 +68,16 @@ final class ListingCore
         ?TermCountingService $termCounter = null,
         ?CountriesRepository $countriesRepository = null
     ): self {
-        if (!self::$instance) {
-            $registry            = $registry            ?? new FilterRegistry();
-            $queryBuilder        = $queryBuilder        ?? new QueryBuilder($registry);
-            $termCounter         = $termCounter         ?? new TermCountingService($queryBuilder);
-            $countriesRepository = $countriesRepository ?? new CountriesRepository();
+        if (self::$instance === null) {
+            $registry            ??= new FilterRegistry();
+            $queryBuilder        ??= new QueryBuilder($registry);
+            $termCounter         ??= new TermCountingService($queryBuilder);
+            $countriesRepository ??= new CountriesRepository();
             // Reuse service from the shared Favorites module
-            $favoritesService    = \favorites()->service();
-            $service             = $service             ?? new ListingService($queryBuilder, $termCounter, $favoritesService);
-            $stateAggregator     = $stateAggregator     ?? new StateAggregator($service, $countriesRepository);
+            $service             ??= new ListingService($queryBuilder, $termCounter, \favorites()->service());
+            $stateAggregator     ??= new StateAggregator($service, $countriesRepository);
 
-            self::$instance      = new self(
+            self::$instance = new self(
                 $registry,
                 $service,
                 $stateAggregator,
@@ -99,20 +91,13 @@ final class ListingCore
     }
 
     private function __construct(
-        FilterRegistry $registry,
-        ListingService $service,
-        StateAggregator $stateAggregator,
-        ResultsGrid $grid,
-        TermCountingService $termCounter,
-        CountriesRepository $countriesRepository
+        private readonly FilterRegistry $registry,
+        private readonly ListingService $service,
+        private readonly StateAggregator $stateAggregator,
+        private readonly ResultsGrid $grid,
+        private readonly TermCountingService $termCounter,
+        private readonly CountriesRepository $countriesRepository,
     ) {
-        $this->registry            = $registry;
-        $this->service             = $service;
-        $this->stateAggregator     = $stateAggregator;
-        $this->grid                = $grid;
-        $this->termCounter         = $termCounter;
-        $this->countriesRepository = $countriesRepository;
-
         $this->bootstrap();
     }
 
@@ -135,7 +120,7 @@ final class ListingCore
         add_action('listing_register_filters', [$this, 'registerDefaultFilters'], 5);
         // Invalidate the category term map transient whenever a term is saved.
         // 'saved_term' fires for both new and updated terms, after the DB write.
-        add_action('saved_term', function (int $termId, int $ttId, string $taxonomy): void {
+        add_action('saved_term', static function (int $termId, int $ttId, string $taxonomy): void {
             if ($taxonomy === 'category-oportunities') {
                 delete_transient('listing_category_term_map');
             }
@@ -149,20 +134,20 @@ final class ListingCore
         if (defined('LISTING_PRETTY_CATEGORY_URLS') && LISTING_PRETTY_CATEGORY_URLS) {
             add_action('init', [$this, 'registerCategoryRewrites'], 5);
             add_action('init', [$this, 'maybeFlushRewrites'], 20);
-            add_filter('query_vars', fn(array $vars) => array_merge($vars, ['listing_cat']));
+            add_filter('query_vars', static fn(array $vars): array => [...$vars, 'listing_cat']);
             add_filter('request', [$this, 'disambiguateCategoryUrl'], 20);
             // Breadcrumbs: Home › Opportunities › {category}
             add_filter(\Shared\Breadcrumbs\Trail::FILTER, [$this, 'addCategoryCrumb']);
         }
 
         // SEO meta for the opportunity archive (title, description, OG, canonical)
-        (new ListingSeoProvider())->register();
+        new ListingSeoProvider()->register();
     }
 
     /**
      * Replace rank_math breadcrumbs URL base in case of non-existent archive for CPT
      */
-    public function add_opportunity_breadcrumb_base($crumbs, $class)
+    public function add_opportunity_breadcrumb_base(array $crumbs, mixed $class): array
     {
         if (is_singular('opportunity')) {
             $custom_base = [
@@ -312,14 +297,7 @@ final class ListingCore
         $rawCountries = (array) $rawParams['country'];
 
         // Bail if all values are already non-numeric (slug form) — no work to do.
-        $hasNumeric = false;
-        foreach ($rawCountries as $val) {
-            if (is_numeric($val)) {
-                $hasNumeric = true;
-                break;
-            }
-        }
-        if (!$hasNumeric) {
+        if (!array_any($rawCountries, static fn(mixed $val): bool => is_numeric($val))) {
             return;
         }
 
@@ -502,7 +480,7 @@ final class ListingCore
      */
     public function registerRestRoutes(): void
     {
-        (new MainController($this->service, $this->countriesRepository))->registerRoutes();
+        new MainController($this->service, $this->countriesRepository)->registerRoutes();
     }
 
     /**

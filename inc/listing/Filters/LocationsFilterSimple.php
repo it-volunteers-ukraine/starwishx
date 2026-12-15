@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Listing\Filters;
 
 use Listing\Services\ListingService;
-use Shared\Core\Traits\BufferedRenderTrait;
 
 /**
  * Location Filter using wp_v_opportunity_search view.
@@ -13,11 +12,9 @@ use Shared\Core\Traits\BufferedRenderTrait;
  * Architecture: Uses posts_clauses hook to inject SQL subquery,
  * avoiding large ID arrays in PHP memory.
  */
-class LocationsFilterSimple extends AbstractFilter
+final class LocationsFilterSimple extends AbstractFilter
 {
-    use BufferedRenderTrait;
-
-    private const VIEW_NAME = 'wp_v_opportunity_search';
+    private const string VIEW_NAME = 'wp_v_opportunity_search';
 
     /**
      * Stores the search term for the posts_clauses hook.
@@ -25,11 +22,13 @@ class LocationsFilterSimple extends AbstractFilter
      */
     private ?string $searchTerm = null;
 
+    #[\Override]
     public function getId(): string
     {
         return 'location';
     }
 
+    #[\Override]
     public function getLabel(): string
     {
         return __('Location', 'starwishx');
@@ -39,7 +38,8 @@ class LocationsFilterSimple extends AbstractFilter
      * Register the posts_clauses hook to inject location filtering.
      * The actual SQL is built in injectLocationSubquery().
      */
-    public function applyQuery(array $args, $value): array
+    #[\Override]
+    public function applyQuery(array $args, mixed $value): array
     {
         if (empty($value)) {
             return $args;
@@ -94,6 +94,7 @@ class LocationsFilterSimple extends AbstractFilter
      * Get facet data for initial SSR render.
      * Returns top locations by post count.
      */
+    #[\Override]
     public function getFacetData(array $current_query_results): array
     {
         global $wpdb;
@@ -112,7 +113,7 @@ class LocationsFilterSimple extends AbstractFilter
 
         $results = $wpdb->get_results($sql);
 
-        return array_map(fn($row) => [
+        return array_map(static fn(object $row): array => [
             'id'    => $row->id,
             'label' => $row->label,
             'count' => (int) $row->count,
@@ -122,6 +123,7 @@ class LocationsFilterSimple extends AbstractFilter
     /**
      * Renders the location search input; typing filters the results directly.
      */
+    #[\Override]
     protected function renderContent(): string
     {
         $this->startBuffer();
@@ -131,20 +133,11 @@ class LocationsFilterSimple extends AbstractFilter
                 type="search"
                 class="filter-search-input"
                 aria-labelledby="filter-title-<?php echo esc_attr($this->getId()); ?>"
-                maxlength="<?php echo (int) ListingService::LOCATION_MAX_LENGTH; ?>"
+                maxlength="<?php echo ListingService::LOCATION_MAX_LENGTH; ?>"
                 placeholder="<?php esc_attr_e('City, Raion, Oblast...', 'starwishx'); ?>"
                 data-wp-bind--value="state.query.location"
                 data-wp-on--input="actions.filters.updateLocationSearch">
         </div>
-
-        <!-- "Clear" button visible only when a location is selected -->
-        <!-- <button
-            type="button"
-            class="filter-clear-btn"
-            data-wp-bind--hidden="!state.query.location"
-            data-wp-on--click="actions.filters.clearLocation">
-            < ?php esc_html_e('Clear selection', 'starwishx'); ? >
-        </button> -->
 <?php
         return $this->endBuffer();
     }

@@ -22,10 +22,12 @@
         position: relative;
         flex: 0 0 20px;
         appearance: none;
-        transition: all 0.2s ease-in-out;
+        transition:
+            border-color 0.2s ease-in-out,
+            background-color 0.2s ease-in-out;
         cursor: pointer;
         margin: 0;
-        border: 1px solid $stroke-default;
+        border: 1px solid $text-light; // 4.2:1 on white: a control's edge needs 3:1
         border-radius: 4px;
         background-color: $surface-primary;
         width: 20px;
@@ -48,7 +50,9 @@
             left: 5px;
             transform: rotate(45deg) scale(0.8);
             opacity: 0;
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition:
+                transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                opacity 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: solid $icon-color-primary;
             border-width: 0 1px 1px 0;
             width: 7px;
@@ -62,6 +66,8 @@
         }
 
         // Indeterminate: a dash (a parent category with some children ticked).
+        // Drawn with a border, as the checkmark is: Windows' high-contrast
+        // mode replaces backgrounds, so a filled bar would disappear there.
         &.is-indeterminate,
         &:indeterminate {
             border-color: $icon-color-fill;
@@ -72,10 +78,9 @@
                 left: 50%;
                 transform: translate(-50%, -50%);
                 opacity: 1;
-                border: none;
-                background-color: $icon-color-primary;
+                border-width: 2px 0 0;
                 width: 10px;
-                height: 2px;
+                height: 0;
             }
         }
 
@@ -86,6 +91,13 @@
 
         &:disabled {
             cursor: not-allowed;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &,
+            &::after {
+                transition: none;
+            }
         }
     }
 

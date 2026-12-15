@@ -16,24 +16,18 @@ use Listing\Services\ListingService;
  * (see QueryStringParser and ListingCore::getState()); normalising it is
  * ListingQuery's, the same as for the REST search.
  */
-class StateAggregator
+final readonly class StateAggregator
 {
     /**
      * Most result pages one page load renders for ?page=N. N multiplies a
      * single query's LIMIT, so it is capped; Load more carries on from there.
      */
-    private const MAX_SSR_PAGES = 5;
-
-    private ListingService $service;
-    private CountriesRepository $countriesRepository;
+    private const int MAX_SSR_PAGES = 5;
 
     public function __construct(
-        ListingService $service,
-        ?CountriesRepository $countriesRepository = null
-    ) {
-        $this->service             = $service;
-        $this->countriesRepository = $countriesRepository ?? new CountriesRepository();
-    }
+        private ListingService $service,
+        private CountriesRepository $countriesRepository = new CountriesRepository(),
+    ) {}
 
     /**
      * Build the complete initial state object for the listing page.

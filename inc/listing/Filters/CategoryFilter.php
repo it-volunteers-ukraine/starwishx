@@ -7,7 +7,7 @@ namespace Listing\Filters;
 use Listing\Enums\Taxonomy;
 use Listing\Services\TermCountingService;
 
-class CategoryFilter extends AbstractTaxonomyFilter
+final class CategoryFilter extends AbstractTaxonomyFilter
 {
     private ?TermCountingService $termCounter = null;
 
@@ -16,25 +16,29 @@ class CategoryFilter extends AbstractTaxonomyFilter
         $this->termCounter = $termCounter;
     }
 
+    #[\Override]
     protected function getTaxonomy(): Taxonomy
     {
         return Taxonomy::CATEGORY;
     }
 
+    #[\Override]
     public function getId(): string
     {
         return 'category';
     }
 
+    #[\Override]
     public function getLabel(): string
     {
         return __('Category', 'starwishx');
     }
 
     /**
-     * OVERRIDE: Get faceted tree with dynamic counts.
+     * Get faceted tree with dynamic counts.
      * Shows only categories with posts matching current filters.
      */
+    #[\Override]
     public function getFacetData(array $currentFilters): array
     {
         if (!$this->termCounter) {
@@ -48,8 +52,9 @@ class CategoryFilter extends AbstractTaxonomyFilter
     }
 
     /**
-     * OVERRIDE: Render nested HTML with "Progressive Disclosure" logic.
+     * Render nested HTML with "Progressive Disclosure" logic.
      */
+    #[\Override]
     protected function renderContent(): string
     {
         $taxKey = $this->getTaxonomy()->value;
@@ -65,7 +70,7 @@ class CategoryFilter extends AbstractTaxonomyFilter
             data-wp-context='{"filterField": "category"}'>
             <template
                 data-wp-each--item="state.facets.<?php echo esc_attr($taxKey); ?>"
-                data-wp-key="context.item.id">
+                data-wp-each-key="context.item.id">
                 <div class="filter-group-item">
                     <label class="filter-checkbox parent-checkbox">
                         <?php
@@ -93,7 +98,7 @@ class CategoryFilter extends AbstractTaxonomyFilter
                         data-wp-bind--hidden="!state.isParentExpanded">
                         <template
                             data-wp-each--item="context.item.children"
-                            data-wp-key="context.item.id">
+                            data-wp-each-key="context.item.id">
                             <label class="filter-checkbox child-checkbox">
                                 <input
                                     type="checkbox"
