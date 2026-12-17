@@ -216,8 +216,8 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
       sass-embedded:
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.0.1
+        version: 2.0.1
       shepherd.js:
         specifier: 16.0.0
         version: 16.0.0
@@ -229,7 +229,7 @@ importers:
         version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2)
+        version: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2)
 
 packages:
 
@@ -1564,125 +1564,125 @@ packages:
   rxjs@7.8.2:
     resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
 
-  sass-embedded-all-unknown@2.0.0:
-    resolution: {integrity: sha512-TkYAXkoInR7QR/L6QkjJPOIvYGGX8EvLbtrc3vBwN6WEchFeLf4bCQ1qQlYIxCgeuIrjqkCLS1MGTIMzCMxalQ==}
+  sass-embedded-all-unknown@2.0.1:
+    resolution: {integrity: sha512-YXq5rKllybhJaS0R/9KUrHQ05JQspglwazeAF8Nrfe3kJlW8w44vdYAf2RrVslL/AS/mVvFhq/BVEt+AoDZylw==}
     cpu: ['!arm', '!arm64', '!riscv64', '!x64']
 
-  sass-embedded-android-arm64@2.0.0:
-    resolution: {integrity: sha512-Pc3dKcbMMylOBK6wlBMjABmz1EJAr92X/WrlMn/74t8Ja2TQzfoKxtBBN5TdBkmCxoCK6ySpySc/BH6H5S7m7g==}
+  sass-embedded-android-arm64@2.0.1:
+    resolution: {integrity: sha512-b7I32YmkzV6wf2wP+w1b1INjXgs78RuvSbJi+6/JUfuhoe4hyE83UmKGiu4pY6yGlQBRL2xv7QKKfIG+IGvKIg==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [android]
 
-  sass-embedded-android-arm@2.0.0:
-    resolution: {integrity: sha512-at7bJ255jdaCqEYJWNTFHgWWEKgdLXO4eKna03pCmc0pKbchHj5ZEO0+ii37BTCyZe5wGQBRF4bESW+XchubkQ==}
+  sass-embedded-android-arm@2.0.1:
+    resolution: {integrity: sha512-BjYWydBR7/G6g4OGDRpebshPYl106hGMrkgWF2lej+1nmouSDPynYdx5rDVVWzafDTxoE3qDgxonxoJU816ZZw==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [android]
 
-  sass-embedded-android-riscv64@2.0.0:
-    resolution: {integrity: sha512-ihcKnh09SujM5WqFOlzxbBdkfD1LpsOVrdKytr/Ny45ybdMBy82YjKA4HqkZfH+HaC5zTLRPqlW6S4ox/SdqQg==}
+  sass-embedded-android-riscv64@2.0.1:
+    resolution: {integrity: sha512-B7uZ4u82N5pGK4D0W8gs//rTkyu0lfL4vEQ4PLenoD/yB3L5uUocHK6w5DKD8Bz3VozEjc46cPbIVwP/VYHJag==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [android]
 
-  sass-embedded-android-x64@2.0.0:
-    resolution: {integrity: sha512-I+RUTDDJVkhqJKAFNVhuoUwmE98H9CHJ8+uM+knMBC+KOTfk61GHU2nOlLEGGYP3de7CV1HRBHDfJl1K/I2g0w==}
+  sass-embedded-android-x64@2.0.1:
+    resolution: {integrity: sha512-N5j5ETa0rqyQY9qCKx2olaBeI/i/yOGsrypIQugt/bFsTWvSl/3/hNL+ElOQnnRgVh7PAmSOEQS2LymqxnhDdw==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [android]
 
-  sass-embedded-darwin-arm64@2.0.0:
-    resolution: {integrity: sha512-M+fGcoiiMFkrqolU9BVmLEg1/v4yQ9iH+oPvk33DGkeFMazSTQg7ksGZYQcIkIfqm5cgkwR7zoIEykWMvJ97qQ==}
+  sass-embedded-darwin-arm64@2.0.1:
+    resolution: {integrity: sha512-xJRz5mFyhQSVKnmC60O4mMqXYr9FiSm53mlIAA4sZwdO5erd8QHe3YstzH4OoLajz406BbiNMexoJrCuXDUEpw==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  sass-embedded-darwin-x64@2.0.0:
-    resolution: {integrity: sha512-9DwYaGm6EC2s6YduHARZmoEWHG96Naoc4EqMSzGiCZKD5io9eYXT6Ny53Xt+AagbB9tV/qF0IIwDdoIcONLUhA==}
+  sass-embedded-darwin-x64@2.0.1:
+    resolution: {integrity: sha512-fQ+6NpiM1oeiH58SDkQxHzsHhGyk5T9Iz5fcThN0J5HVYGQdCFe07BMd/GiYQ/qmbSJ27no9G4jRAEAj6px86Q==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  sass-embedded-linux-arm64@2.0.0:
-    resolution: {integrity: sha512-/VfOivGfMZPwrCMapBDYycVvuZ0lBCJ8n+BZ0Yi9vnYxbNrOxU+FfdbxkN7qvcTvxrl5Ha+RT5Oga3biB24PVg==}
+  sass-embedded-linux-arm64@2.0.1:
+    resolution: {integrity: sha512-ZS0Z/Vqg/WwcHXRjg4YKPzZWqTfJ22wzvkaU9Ts0qI3f518r9PuuMsczbay1fQxrqkWBmbvhxJkGaTvZjplyFA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-arm@2.0.0:
-    resolution: {integrity: sha512-qN+hpsEtF+jua5l8cgTGEYlmkvp1ibkWD/AR9QedBY+fPTiSaq1ALCt0eHbV1Ih2fp8ILJs6zl3wwPKqbaUy9g==}
+  sass-embedded-linux-arm@2.0.1:
+    resolution: {integrity: sha512-BfItKhDAFrOxBmKdPQ0bTbKjBPSDej6WcQ8QP7gkzgm84o90vxSODRBOoFhn892d3OQ8kY0fnkX3uVx9soztdw==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-musl-arm64@2.0.0:
-    resolution: {integrity: sha512-47nRHNbvunVM0SKjd6UbERKzMSjvFKTC6X7Xb2O8HM+A0/8hmppD2ryLRUMfE9sW/vtqtRZFWWGqhr20zXpFMQ==}
+  sass-embedded-linux-musl-arm64@2.0.1:
+    resolution: {integrity: sha512-wI4FFOLTODuiqAfjAaFZpgPsv76vD873rjg6bl1xQ8NaVJg+vqEyfS/W6I+L5yx2zRcMOP7m1A43tfp2xfgrHA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-arm@2.0.0:
-    resolution: {integrity: sha512-wxit7dMe8bZWyAqfuyE19/t11ODvFe5B2/bRr72e2HK5uhV0rBP4QU48v25xELHhUXXq5V3Uarz62nJz75IFkw==}
+  sass-embedded-linux-musl-arm@2.0.1:
+    resolution: {integrity: sha512-hXixzO+8fu0kQCPNW49RUDTJTZOwrErHp+QBhA4UpW9WqSDfVNQdZpIIMw3LcSKDqJXCHaTzWO7WkCxTERrwBg==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-riscv64@2.0.0:
-    resolution: {integrity: sha512-/v5+e/FSZ3btmi9R/sXkBh3U32vjOJVo37NJi5RRs8LoNrGQ7YorJiH75QP0FwVHya553p8v2/Lf3kUy2J08qA==}
+  sass-embedded-linux-musl-riscv64@2.0.1:
+    resolution: {integrity: sha512-XyslWcBhErvKBe5D41B9tgSpN3oU/JDktzB98Pfjwg/EKkjPKbdfac+3vefSeSrGq3/CPQ90A/0sNMv+zzwhAw==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-x64@2.0.0:
-    resolution: {integrity: sha512-T4nT5E58jt2JRg0VDlplqE/j9BalTzpC2gkJh6Lgk2jfm6YXzhGtuBjQOXjVFLE3cwxAHi3vmtXxYn+W3DJP7g==}
+  sass-embedded-linux-musl-x64@2.0.1:
+    resolution: {integrity: sha512-86/k5/ftqzB9uYimBsrBA1bZY1LeP7gBKbruDdg9sopeNA9Zq73NEZtiSdqj0ojhAUfULJSjbsj8MKLl6DPLyw==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-riscv64@2.0.0:
-    resolution: {integrity: sha512-gk6hboaxEbXdkRI027HZhxeNUWs+oDnlFTFhQUHBJ7QxCeop6QgY70FT4ZG+Pi23RpJYlqPcUec1+kvZ5FINAw==}
+  sass-embedded-linux-riscv64@2.0.1:
+    resolution: {integrity: sha512-+qRa4XHeUPAR5y0Zr3EUUDba44rSEiiXO/wPCYETkM+T8NWlWE0SFB1zDFVan+c66XRt3fIjtD4bl/zdX75RwQ==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-x64@2.0.0:
-    resolution: {integrity: sha512-exY6mr81phIfFeNJYX/vJZB2HqnvyV7BD5lbgpSzKZ1Qb1FvawLObdsN14RxE87pXZzJmLa2/2WM3UaGsNBI4A==}
+  sass-embedded-linux-x64@2.0.1:
+    resolution: {integrity: sha512-Jh4ske/NgRTI3sANy7BlcR/Qnm2+7dV0JlYdHdxRGYc9wJVe00Humvjpc6lFh8NeroCos17nfSQ9NropKiYnCw==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-unknown-all@2.0.0:
-    resolution: {integrity: sha512-5G1sS2W9+0eQ3U9uj2/Qse61A/h4NNsDfPD18T6EGRUrn5gz7l1gMjuL2a5cNWL2O3l7RXgjuLuJlRFGk6MxqQ==}
+  sass-embedded-unknown-all@2.0.1:
+    resolution: {integrity: sha512-cbwTlnYJjLFOv2zbZKBgkX67h2dmDXMtgi5Ai+noaeR1g+bgnN7NycqAB4CaRIDqsMtfjmjddlAb+lOiPlmsPw==}
     os: ['!android', '!darwin', '!linux', '!win32']
 
-  sass-embedded-win32-arm64@2.0.0:
-    resolution: {integrity: sha512-SFD1eN+bYMnYCVOHqGU1Rghf2ytagfLloRooExFVuxEHooFzl2Hmms2jbsPMTmDa7dDthiw29YONu74xkQc5GQ==}
+  sass-embedded-win32-arm64@2.0.1:
+    resolution: {integrity: sha512-XJder2D+VDf6xJA1uAECnMBQpbtRp4nM4GP5SXfkT/cHRPp0JO2LuW83zgQj6vhpBlgAV8lVtnzoveuVQq78oQ==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [win32]
 
-  sass-embedded-win32-x64@2.0.0:
-    resolution: {integrity: sha512-0qOCu4jkqaG0aFFeDgcxQOSSXmcr1nlKuzdj38ySZCxgb71V85Wsg673qKNKPFifxQd+wsSUIuDYoAyhORLtzQ==}
+  sass-embedded-win32-x64@2.0.1:
+    resolution: {integrity: sha512-YcRCChhy0D56+BjESeSqdpUe0ZDAB0dDr3z3MD4pz/TH+RVjwCL9KUEcKi5Mf3sGmwMtte6uJM52Tbnu6PwBXA==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [win32]
 
-  sass-embedded@2.0.0:
-    resolution: {integrity: sha512-Uh48Ok+7/WGbbIL2XyoqbxxaraiDsQRAcXIDrh9sk/W2m66bQTtoH8pixqeVrYXjWJ5suOpx68pJOwgicMJfQw==}
+  sass-embedded@2.0.1:
+    resolution: {integrity: sha512-MQ6tRkEUvFjbCIU7LSQIqM3Mm7Y4x4bDHPnKU//To4pwKJuYqTFBe0uLNGoZW4vauf4jw3Mj2oPzc8RnpUxLag==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
-  sass@2.0.0:
-    resolution: {integrity: sha512-gkQ96fqEubCZ44PuWmWnkkQxG3t0uDfYEjSevXEWkRBWX0ldWhnblCgZaP3H+9gwgkSjFjtaVBURBYFDHzcisA==}
+  sass@2.0.1:
+    resolution: {integrity: sha512-QkWUpTxDeoA0lstLNFrzGQO8pqUGUdDHnI/EKriPnmpZEVnAlHrSPMu63gklLQIu7PVTl0ZqcbceQt5Jgd6j8g==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -2281,29 +2281,29 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/browser-preview@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)':
+  '@vitest/browser-preview@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)':
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)
-      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      '@vitest/browser': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)
+      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)':
+  '@vitest/browser@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
       '@vitest/ui': 5.1.1(vitest@5.1.1)
       '@vitest/utils': 5.1.1
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -2311,14 +2311,14 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/mocker@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))':
+  '@vitest/mocker@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.1
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2)'
+      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2)'
 
   '@vitest/pretty-format@5.1.1':
     dependencies:
@@ -2341,7 +2341,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
 
   '@vitest/utils@5.1.1':
     dependencies:
@@ -2349,7 +2349,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2)':
+  '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2)':
     dependencies:
       '@oxc-project/runtime': 0.159.0
       '@oxc-project/types': 0.159.0
@@ -2367,7 +2367,7 @@ snapshots:
       '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.8.0
       '@voidzero-dev/vite-plus-win32-x64-msvc': 1.8.0
       fsevents: 2.3.3
-      sass-embedded: 2.0.0
+      sass-embedded: 2.0.1
       typescript: 7.0.2
 
   '@voidzero-dev/vite-plus-darwin-arm64@1.8.0':
@@ -2638,7 +2638,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oxfmt@0.79.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2)):
+  oxfmt@0.79.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -2661,9 +2661,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.79.0
       '@oxfmt/binding-win32-ia32-msvc': 0.79.0
       '@oxfmt/binding-win32-x64-msvc': 0.79.0
-      vite-plus: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2)
+      vite-plus: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2)
 
-  oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2)):
+  oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.94.0
       '@oxlint/binding-android-arm64': 1.94.0
@@ -2684,7 +2684,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.94.0
       '@oxlint/binding-win32-ia32-msvc': 1.94.0
       '@oxlint/binding-win32-x64-msvc': 1.94.0
-      vite-plus: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2)
+      vite-plus: 1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2)
 
   pathe@2.0.3: {}
 
@@ -2745,65 +2745,65 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  sass-embedded-all-unknown@2.0.0:
+  sass-embedded-all-unknown@2.0.1:
     dependencies:
-      sass: 2.0.0
+      sass: 2.0.1
     optional: true
 
-  sass-embedded-android-arm64@2.0.0:
+  sass-embedded-android-arm64@2.0.1:
     optional: true
 
-  sass-embedded-android-arm@2.0.0:
+  sass-embedded-android-arm@2.0.1:
     optional: true
 
-  sass-embedded-android-riscv64@2.0.0:
+  sass-embedded-android-riscv64@2.0.1:
     optional: true
 
-  sass-embedded-android-x64@2.0.0:
+  sass-embedded-android-x64@2.0.1:
     optional: true
 
-  sass-embedded-darwin-arm64@2.0.0:
+  sass-embedded-darwin-arm64@2.0.1:
     optional: true
 
-  sass-embedded-darwin-x64@2.0.0:
+  sass-embedded-darwin-x64@2.0.1:
     optional: true
 
-  sass-embedded-linux-arm64@2.0.0:
+  sass-embedded-linux-arm64@2.0.1:
     optional: true
 
-  sass-embedded-linux-arm@2.0.0:
+  sass-embedded-linux-arm@2.0.1:
     optional: true
 
-  sass-embedded-linux-musl-arm64@2.0.0:
+  sass-embedded-linux-musl-arm64@2.0.1:
     optional: true
 
-  sass-embedded-linux-musl-arm@2.0.0:
+  sass-embedded-linux-musl-arm@2.0.1:
     optional: true
 
-  sass-embedded-linux-musl-riscv64@2.0.0:
+  sass-embedded-linux-musl-riscv64@2.0.1:
     optional: true
 
-  sass-embedded-linux-musl-x64@2.0.0:
+  sass-embedded-linux-musl-x64@2.0.1:
     optional: true
 
-  sass-embedded-linux-riscv64@2.0.0:
+  sass-embedded-linux-riscv64@2.0.1:
     optional: true
 
-  sass-embedded-linux-x64@2.0.0:
+  sass-embedded-linux-x64@2.0.1:
     optional: true
 
-  sass-embedded-unknown-all@2.0.0:
+  sass-embedded-unknown-all@2.0.1:
     dependencies:
-      sass: 2.0.0
+      sass: 2.0.1
     optional: true
 
-  sass-embedded-win32-arm64@2.0.0:
+  sass-embedded-win32-arm64@2.0.1:
     optional: true
 
-  sass-embedded-win32-x64@2.0.0:
+  sass-embedded-win32-x64@2.0.1:
     optional: true
 
-  sass-embedded@2.0.0:
+  sass-embedded@2.0.1:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       colorjs.io: 0.7.1
@@ -2814,26 +2814,26 @@ snapshots:
       sync-child-process: 1.1.1
       varint: 6.0.0
     optionalDependencies:
-      sass-embedded-all-unknown: 2.0.0
-      sass-embedded-android-arm: 2.0.0
-      sass-embedded-android-arm64: 2.0.0
-      sass-embedded-android-riscv64: 2.0.0
-      sass-embedded-android-x64: 2.0.0
-      sass-embedded-darwin-arm64: 2.0.0
-      sass-embedded-darwin-x64: 2.0.0
-      sass-embedded-linux-arm: 2.0.0
-      sass-embedded-linux-arm64: 2.0.0
-      sass-embedded-linux-musl-arm: 2.0.0
-      sass-embedded-linux-musl-arm64: 2.0.0
-      sass-embedded-linux-musl-riscv64: 2.0.0
-      sass-embedded-linux-musl-x64: 2.0.0
-      sass-embedded-linux-riscv64: 2.0.0
-      sass-embedded-linux-x64: 2.0.0
-      sass-embedded-unknown-all: 2.0.0
-      sass-embedded-win32-arm64: 2.0.0
-      sass-embedded-win32-x64: 2.0.0
+      sass-embedded-all-unknown: 2.0.1
+      sass-embedded-android-arm: 2.0.1
+      sass-embedded-android-arm64: 2.0.1
+      sass-embedded-android-riscv64: 2.0.1
+      sass-embedded-android-x64: 2.0.1
+      sass-embedded-darwin-arm64: 2.0.1
+      sass-embedded-darwin-x64: 2.0.1
+      sass-embedded-linux-arm: 2.0.1
+      sass-embedded-linux-arm64: 2.0.1
+      sass-embedded-linux-musl-arm: 2.0.1
+      sass-embedded-linux-musl-arm64: 2.0.1
+      sass-embedded-linux-musl-riscv64: 2.0.1
+      sass-embedded-linux-musl-x64: 2.0.1
+      sass-embedded-linux-riscv64: 2.0.1
+      sass-embedded-linux-x64: 2.0.1
+      sass-embedded-unknown-all: 2.0.1
+      sass-embedded-win32-arm64: 2.0.1
+      sass-embedded-win32-x64: 2.0.1
 
-  sass@2.0.0:
+  sass@2.0.1:
     dependencies:
       chokidar: 5.0.0
       immutable: 5.2.1
@@ -2937,23 +2937,23 @@ snapshots:
 
   varint@6.0.0: {}
 
-  vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2):
+  vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2):
     dependencies:
       '@oxc-project/runtime': 0.159.0
       '@oxc-project/types': 0.159.0
       '@oxlint/plugins': 1.94.0
-      '@vitest/browser': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)
-      '@vitest/browser-preview': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)
-      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      '@vitest/browser': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)
+      '@vitest/browser-preview': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)
+      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
       '@vitest/pretty-format': 5.1.1
       '@vitest/snapshot': 5.1.1
       '@vitest/spy': 5.1.1
       '@vitest/utils': 5.1.1
-      oxfmt: 0.79.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2))
-      oxlint: 1.94.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.0)(typescript@7.0.2))
+      oxfmt: 0.79.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2))
+      oxlint: 1.94.0(vite-plus@1.8.0(@types/node@26.6.12)(@vitest/ui@5.1.1)(playwright@1.66.0)(sass-embedded@2.0.1)(typescript@7.0.2))
       tsrs: 7.1.0-beta.tsrs4
-      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2)'
-      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2)'
+      vitest: 5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
     optionalDependencies:
       '@voidzero-dev/vite-plus-darwin-arm64': 1.8.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.8.0
@@ -3000,10 +3000,10 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vitest@5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2)):
+  vitest@5.1.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))
+      '@vitest/mocker': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -3014,11 +3014,11 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2)'
+      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2)'
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
-      '@vitest/browser-preview': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.0)(typescript@7.0.2))(vitest@5.1.1)
+      '@vitest/browser-preview': 5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.12)(sass-embedded@2.0.1)(typescript@7.0.2))(vitest@5.1.1)
       '@vitest/ui': 5.1.1(vitest@5.1.1)
     transitivePeerDependencies:
       - msw

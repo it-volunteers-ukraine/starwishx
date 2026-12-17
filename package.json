@@ -51,7 +51,7 @@
     "browserslist": "^4.29.6",
     "lightningcss": "^1.33.0",
     "rolldown": "^1.5.1",
-    "sass-embedded": "^2.0.0",
+    "sass-embedded": "^2.0.1",
     "shepherd.js": "16.0.0",
     "svgo": "^4.1.0",
     "typescript": "^7.0.2",
