@@ -54,7 +54,7 @@ export default defineConfig({
         // These read JSDoc as if it were real types, so in plain JS they
         // report loose comments ({Object}, untyped packages), not bugs.
         // TypeScript files have real types and keep them.
-        files: ["inc/**/*.{js,mjs}", "src/**/*.js"],
+        files: ["inc/**/*.{js,mjs}"],
         rules: {
           "typescript/no-misused-spread": "off",
           "typescript/no-redundant-type-constituents": "off",

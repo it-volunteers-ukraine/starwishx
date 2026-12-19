@@ -94,10 +94,9 @@ export const lanes: Lane[] = [
   {
     id: "scripts",
     type: "js",
-    // Classic deferred scripts, TypeScript (src/js/tsconfig.json) or plain JS
-    // until migrated. `_*` are partials that app.ts imports (one feature
-    // each), the same convention as Sass partials.
-    include: ["src/js/*.{ts,js}"],
+    // Classic deferred scripts (src/js/tsconfig.json). `_*` are partials that
+    // app.ts imports (one feature each), the same convention as Sass partials.
+    include: ["src/js/*.ts"],
     exclude: ["src/js/_*", "src/js/*.d.ts"],
     out: (file) => `assets/js/${name(file)}.js`,
     format: "iife",

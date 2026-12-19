@@ -130,7 +130,7 @@ add_action('wp_enqueue_scripts', '_themeprefix_theme_scripts');
  *   home page uses it, until that page is swapped to the native
  *   starwishx/projects - then Swiper can leave the theme.
  * - sw-scroll-dots: position dots for native scroll-snap rows
- *   (src/js/scroll-dots.js), used by archive-news.php.
+ *   (src/js/scroll-dots.ts), used by archive-news.php.
  *
  * Registered on `init` rather than wp_enqueue_scripts so the handles exist
  * wherever a consumer asks for them: at the top of a template (which runs
