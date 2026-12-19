@@ -12,7 +12,7 @@
 # Sources that the build compiles; the theme ships their build output.
 /src/
 /inc/blocks/**/*.scss
-/inc/blocks/*/view.js
+/inc/blocks/*/view.ts
 /inc/blocks/*/editor.js
 /inc/blocks/*/editor/
 

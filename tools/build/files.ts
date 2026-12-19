@@ -15,7 +15,7 @@ import { brotliCompressSync, constants as zlib } from "node:zlib";
 /** The theme directory - every path the build reports is relative to it. */
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 
-/** Absolute path -> theme-relative POSIX path ("inc/blocks/faq/view.js"). */
+/** Absolute path -> theme-relative POSIX path ("inc/blocks/projects/view.ts"). */
 export const rel = (file: string) =>
   path.relative(ROOT, file).split(path.sep).join("/");
 

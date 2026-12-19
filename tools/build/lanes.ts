@@ -105,11 +105,12 @@ export const lanes: Lane[] = [
   {
     id: "block-view",
     type: "js",
-    // block.json "viewScriptModule": file:./build/view.js. Without the
-    // .asset.php core registers the module with no dependencies, and a bare
-    // `import "@wordpress/interactivity"` only works when some other store
-    // happened to put the runtime into the import map.
-    include: ["inc/blocks/*/view.js"],
+    // view.ts (inc/tsconfig.json), block.json "viewScriptModule":
+    // file:./build/view.js. Without the .asset.php core registers the module
+    // with no dependencies, and a bare `import "@wordpress/interactivity"`
+    // only works when some other store happened to put the runtime into the
+    // import map.
+    include: ["inc/blocks/*/view.ts"],
     out: (file) => `inc/blocks/${slug(file)}/build/view.js`,
     format: "es",
     wp: "modules",

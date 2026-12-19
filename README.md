@@ -25,8 +25,8 @@
 scripts with Rolldown, the SCSS with Sass and then Lightning CSS (vendor
 prefixes for the `browserslist` targets in package.json; minified by
 `pnpm build`), plus the icon sprite and static files. Every output is declared
-in `tools/build/lanes.ts` - a new store (`inc/<module>/Assets/<name>-store.js`)
-or block (`inc/blocks/<slug>/view.js`, `editor.js`, `style.scss`) is picked up
+in `tools/build/lanes.ts` - a new store (`inc/<module>/Assets/<name>-store.ts`)
+or block (`inc/blocks/<slug>/view.ts`, `editor.js`, `style.scss`) is picked up
 without changing it. Node runs the TypeScript directly, so there's nothing to
 compile: `tools/` sticks to syntax Node can strip (no enums or parameter
 properties), and every import spells out its `.ts` extension.

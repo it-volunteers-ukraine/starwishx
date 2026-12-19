@@ -158,8 +158,8 @@ const poFiles = (): string[] =>
 
 /**
  * Source -> bundle map for make-json --use-map, from the PO references:
- * every inc/blocks/<b>/ JS file outside build/ (bar view*.js, which is its
- * own module) is bundled into inc/blocks/<b>/build/editor.js.
+ * every inc/blocks/<b>/ JS file outside build/ is bundled into
+ * inc/blocks/<b>/build/editor.js. (view.ts is its own module.)
  */
 function editorMap(): Record<string, string> {
   const map: Record<string, string> = {};
@@ -169,10 +169,9 @@ function editorMap(): Record<string, string> {
       if (!line.startsWith("#: ")) continue;
       for (const ref of line.slice(3).split(" ")) {
         const file = ref.replace(/:\d+$/, "");
-        const block =
-          /^inc\/blocks\/([^/]+)\/(?!build\/)(?!view)[\w/.-]+\.js$/.exec(
-            file,
-          )?.[1];
+        const block = /^inc\/blocks\/([^/]+)\/(?!build\/)[\w/.-]+\.js$/.exec(
+          file,
+        )?.[1];
         if (block) map[file] = `inc/blocks/${block}/build/editor.js`;
       }
     }

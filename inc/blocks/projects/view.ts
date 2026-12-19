@@ -24,7 +24,7 @@
  *
  * No Interactivity API, no imports.
  *
- * File: inc/blocks/projects/view.js
+ * File: inc/blocks/projects/view.ts
  */
 
 const ROOT = ".projects";
@@ -40,15 +40,25 @@ const FLICK_MIN_DURATION = 600; // ms (250 was in initial version)
 const VELOCITY_WINDOW = 100; // ms of pointer history the release velocity is read from
 const FLICK_PROJECTION = 220; // ms the release velocity is projected forward
 
-const easeOutCubic = (t) => 1 - (1 - t) ** 3;
-const prefersReducedMotion = () =>
+const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
+const prefersReducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+/** Snap geometry of a track, in scrollLeft px. */
+interface Geometry {
+  positions: number[];
+  maxLeft: number;
+  nearestIndex: (x: number) => number;
+}
+
+type Animator = ReturnType<typeof createAnimator>;
 
 /**
  * Snap geometry of a track: the scroll positions its slides align at.
  */
-function geometry(track) {
+function geometry(track: HTMLElement): Geometry {
   const trackLeft = track.getBoundingClientRect().left;
   const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
   const maxLeft = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -60,10 +70,15 @@ function geometry(track) {
     ),
   );
 
-  const nearestIndex = (x) => {
+  const nearestIndex = (x: number): number => {
     let index = 0;
+    let shortest = Infinity;
     positions.forEach((position, i) => {
-      if (Math.abs(position - x) < Math.abs(positions[index] - x)) index = i;
+      const distance = Math.abs(position - x);
+      if (distance < shortest) {
+        shortest = distance;
+        index = i;
+      }
     });
     return index;
   };
@@ -75,26 +90,26 @@ function geometry(track) {
  * Animates track.scrollLeft to a target with snapping suspended, then hands
  * control back to CSS.
  */
-function createAnimator(track) {
+function createAnimator(track: HTMLElement) {
   let frame = 0;
 
-  const suspendSnap = () => {
+  const suspendSnap = (): void => {
     track.style.scrollSnapType = "none";
     track.style.scrollBehavior = "auto";
   };
-  const restoreSnap = () => {
+  const restoreSnap = (): void => {
     track.style.scrollSnapType = "";
     track.style.scrollBehavior = "";
   };
   /** Stops a running slide; true when one was in flight (snap is then still suspended). */
-  const cancel = () => {
+  const cancel = (): boolean => {
     const wasRunning = frame !== 0;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     return wasRunning;
   };
 
-  const to = (target, duration = SLIDE_DURATION) => {
+  const to = (target: number, duration = SLIDE_DURATION): void => {
     cancel();
     const start = track.scrollLeft;
     const distance = target - start;
@@ -112,7 +127,7 @@ function createAnimator(track) {
 
     suspendSnap();
     const startedAt = performance.now();
-    const tick = (now) => {
+    const tick = (now: number): void => {
       const progress = Math.min(1, (now - startedAt) / duration);
       track.scrollLeft = start + distance * easeOutCubic(progress);
       if (progress < 1) {
@@ -128,55 +143,62 @@ function createAnimator(track) {
   return { to, cancel, suspendSnap, restoreSnap };
 }
 
-function setupArrows(root, track, animator) {
+/** Returns the function that updates the buttons' end-of-track state. */
+function setupArrows(
+  root: Element,
+  track: HTMLElement,
+  animator: Animator,
+): () => void {
   const prev = root.querySelector(PREV);
   const next = root.querySelector(NEXT);
-  if (!prev || !next) return () => {};
+  if (!(prev instanceof HTMLElement) || !(next instanceof HTMLElement)) {
+    return () => {};
+  }
 
-  const setDisabled = (button, disabled) => {
+  const setDisabled = (button: HTMLElement, disabled: boolean): void => {
     button.setAttribute("aria-disabled", disabled ? "true" : "false");
   };
 
-  const update = () => {
+  const update = (): void => {
     const maxLeft = track.scrollWidth - track.clientWidth;
     setDisabled(prev, track.scrollLeft <= 1);
     setDisabled(next, track.scrollLeft >= maxLeft - 1);
   };
 
-  const step = (direction) => (event) => {
-    if (event.currentTarget.getAttribute("aria-disabled") === "true") return;
+  const step = (button: HTMLElement, direction: 1 | -1) => (): void => {
+    if (button.getAttribute("aria-disabled") === "true") return;
     const { positions, nearestIndex } = geometry(track);
-    if (!positions.length) return;
     const index = clamp(
       nearestIndex(track.scrollLeft) + direction,
       0,
       positions.length - 1,
     );
-    animator.to(positions[index]);
+    const target = positions[index];
+    if (target !== undefined) animator.to(target);
   };
 
-  prev.addEventListener("click", step(-1));
-  next.addEventListener("click", step(1));
+  prev.addEventListener("click", step(prev, -1));
+  next.addEventListener("click", step(next, 1));
 
   return update;
 }
 
-function setupMouseDrag(track, animator) {
-  let pointerId = null;
+function setupMouseDrag(track: HTMLElement, animator: Animator): void {
+  let pointerId: number | null = null;
   let startX = 0;
   let startLeft = 0;
   let moved = false;
   let interrupted = false; // the press stopped a running slide
   let suppressClick = false;
-  let samples = []; // recent { time, x } for the release velocity
+  let samples: { time: number; x: number }[] = []; // recent { time, x } for the release velocity
 
-  const flick = () => {
+  const flick = (): void => {
     const now = performance.now();
     const recent = samples.filter(
       (sample) => now - sample.time <= VELOCITY_WINDOW,
     );
     const first = recent[0];
-    const last = recent[recent.length - 1];
+    const last = recent.at(-1);
     // Pointer velocity (px/ms); the content moves the other way.
     const velocity =
       first && last && last.time > first.time
@@ -184,13 +206,13 @@ function setupMouseDrag(track, animator) {
         : 0;
 
     const { positions, maxLeft, nearestIndex } = geometry(track);
-    if (!positions.length) {
-      animator.restoreSnap();
-      return;
-    }
     const current = track.scrollLeft;
     const projected = clamp(current - velocity * FLICK_PROJECTION, 0, maxLeft);
     const target = positions[nearestIndex(projected)];
+    if (target === undefined) {
+      animator.restoreSnap();
+      return;
+    }
     const duration = clamp(
       Math.abs(target - current) / Math.max(Math.abs(velocity), 0.5),
       FLICK_MIN_DURATION,
@@ -228,7 +250,7 @@ function setupMouseDrag(track, animator) {
     track.scrollLeft = startLeft - delta;
   });
 
-  const end = (event) => {
+  const end = (event: PointerEvent): void => {
     if (pointerId === null || event.pointerId !== pointerId) return;
     if (track.hasPointerCapture(pointerId)) {
       track.releasePointerCapture(pointerId);
@@ -269,16 +291,16 @@ function setupMouseDrag(track, animator) {
   track.addEventListener("dragstart", (event) => event.preventDefault());
 }
 
-function setup(root) {
+function setup(root: Element): void {
   const track = root.querySelector(TRACK);
-  if (!track) return;
+  if (!(track instanceof HTMLElement)) return;
 
   const animator = createAnimator(track);
   const update = setupArrows(root, track, animator);
   setupMouseDrag(track, animator);
 
   let frame = 0;
-  const scheduleUpdate = () => {
+  const scheduleUpdate = (): void => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
