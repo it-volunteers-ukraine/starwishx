@@ -12,13 +12,13 @@ import type { ActivityContext, ActivityItem, ChatData } from "../types.ts";
 import { formatTimeAgo } from "../utils.ts";
 
 export const chatGetters = {
-  // The badges (header button, Launchpad tab) -------------------------------
+  // The badge on the Launchpad tab --------------------------------------------
 
   get hasUnread(): boolean {
     return this.unreadCount > 0;
   },
 
-  /** "3", "99+", or "" when all is read. */
+  /** "3", "99+", or "" when all is read - as ChatCore::unreadBadge(). */
   get badgeText(): string {
     if (this.unreadCount > 99) return "99+";
     return this.unreadCount > 0 ? String(this.unreadCount) : "";
@@ -34,31 +34,18 @@ export const chatGetters = {
     return (chatPanel()?.items.length ?? 0) > 0;
   },
 
-  get hasMoreItems(): boolean {
-    return chatPanel()?.hasMore ?? false;
+  /** Loaded, and nothing there. Not the opposite of hasItems: it may still load. */
+  get isEmpty(): boolean {
+    return chatPanel()?.items.length === 0;
   },
 
-  /** What happened, between the actor's name and the post's link. */
-  get currentItemAction(): string {
-    const { item } = getContext<Partial<ActivityContext>>();
-    const { messages } = this.config;
-    switch (item?.type) {
-      case "comment_reply":
-        return messages.commentReply;
-      case "opportunity_pending":
-        return messages.opportunityPending;
-      case "opportunity_published":
-        return messages.opportunityPublished;
-      case "opportunity_returned_to_draft":
-        return messages.opportunityReturnedToDraft;
-      default:
-        return messages.newComment;
-    }
+  get hasMoreItems(): boolean {
+    return chatPanel()?.hasMore ?? false;
   },
 
   get currentItemTimeAgo(): string {
     const { item } = getContext<Partial<ActivityContext>>();
     if (!item?.createdAt) return "";
-    return formatTimeAgo(item.createdAt, this.config.messages.timeAgo);
+    return formatTimeAgo(item.createdAt, this.config.messages.justNow);
   },
 } satisfies object & ThisType<ChatData>;

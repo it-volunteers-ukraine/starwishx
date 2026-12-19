@@ -11,25 +11,24 @@ import type { chatGetters } from "./chat/getters.ts";
 /** One notification - ActivityService::formatItem(). */
 export interface ActivityItem {
   id: number;
-  /** "new_comment", "comment_reply", "opportunity_pending"... (NotificationService). */
-  type: string;
   isRead: boolean;
+  /** Empty when the recipient isn't told who it was (an editor). */
   actorName: string;
   actorAvatar: string;
+  /** What happened, translated: "replied to your review on". */
+  action: string;
   postTitle: string;
   postUrl: string;
   commentExcerpt: string;
-  rating: number;
-  /** MySQL datetime ("2026-12-19 13:00:53") in the site's timezone. */
+  /** ISO 8601 with its zone: "2026-12-19T11:00:53+00:00". */
   createdAt: string;
 }
 
-/** A page of the feed, and the chat panel's state - ActivityService::getActivity(). */
+/** The chat panel's state, and a part of the feed - ActivityService::getActivity(). */
 export interface ActivityFeed {
+  /** Newest first. */
   items: ActivityItem[];
-  total: number;
-  page: number;
-  totalPages: number;
+  /** Are there older ones? */
   hasMore: boolean;
 }
 
@@ -41,14 +40,6 @@ export interface UnreadResponse {
 /** GET activity - ActivityController::getActivity(). */
 export type ActivityResponse = ActivityFeed & UnreadResponse;
 
-/** Translated, with %d for the number. */
-export interface TimeAgoMessages {
-  justNow: string;
-  minutes: string;
-  hours: string;
-  days: string;
-}
-
 /** Hydrated by ChatCore::enqueueAssets(); the client declares none of it. */
 export interface ChatServerState {
   unreadCount: number;
@@ -58,13 +49,7 @@ export interface ChatServerState {
     messages: {
       loadError: string;
       markError: string;
-      newComment: string;
-      commentReply: string;
-      opportunityPending: string;
-      opportunityPublished: string;
-      opportunityReturnedToDraft: string;
-      noActivity: string;
-      timeAgo: TimeAgoMessages;
+      justNow: string;
     };
   };
 }

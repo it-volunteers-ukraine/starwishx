@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T12:30:30+00:00\n"
+"POT-Creation-Date: 2026-12-19T12:53:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: starwishx\n"
@@ -417,115 +417,96 @@ msgstr ""
 msgid "Play video"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:55
-#: inc/favorites/Services/FavoritesService.php:139
-#: inc/listing/Api/MainController.php:49
-msgid "Page"
+#: inc/chat/Api/ActivityController.php:47
+msgid "Notification ID"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:64
+#: inc/chat/Api/ActivityController.php:59
 #: inc/favorites/Api/FavoritesController.php:69
 msgid "Per page"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:79
-msgid "Notification ID"
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:127
-msgid "Notification not found."
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:162
-msgid "Notification changes"
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:177
+#: inc/chat/Api/ActivityController.php:87
 msgid "Activity feed"
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:96
+#: inc/chat/Api/ActivityController.php:115
+msgid "Notification not found."
+msgstr ""
+
+#: inc/chat/Api/ActivityController.php:144
+msgid "Notification changes"
+msgstr ""
+
+#: inc/chat/Core/ChatCore.php:83
 msgid "Failed to load activity."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:97
+#: inc/chat/Core/ChatCore.php:84
 msgid "Failed to mark as read."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:98
-msgid "left a review on"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:99
-msgid "replied to your review on"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:100
-msgid "submitted a new opportunity for review:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:101
-msgid "Your opportunity has been published:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:102
-msgid "Your opportunity needs revisions:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:103
-msgid "No notifications yet."
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:105
+#: inc/chat/Core/ChatCore.php:85
 msgid "just now"
 msgstr ""
 
-#. translators: %d: number of minutes
-#: inc/chat/Core/ChatCore.php:107
-#, php-format
-msgid "%d min ago"
-msgstr ""
-
-#. translators: %d: number of hours
-#: inc/chat/Core/ChatCore.php:109
-#, php-format
-msgid "%d hr ago"
-msgstr ""
-
-#. translators: %d: number of days
-#: inc/chat/Core/ChatCore.php:111
-#, php-format
-msgid "%d days ago"
-msgstr ""
-
-#: inc/chat/Panels/ChatPanel.php:27
+#: inc/chat/Panels/ChatPanel.php:30
 msgid "Chat"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:57
+#: inc/chat/Panels/ChatPanel.php:54
 msgid "Activity"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:63
+#: inc/chat/Panels/ChatPanel.php:61
 msgid "Mark all read"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:68
+#: inc/chat/Panels/ChatPanel.php:66
 msgid "Refresh"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:80
+#: inc/chat/Panels/ChatPanel.php:79
 #: inc/launchpad/Panels/FavoritesPanel.php:77
 #: inc/launchpad/Panels/OpportunitiesPanel.php:380
 #: template-parts/comments-interactive.php:371
 msgid "Loading..."
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:134
+#: inc/chat/Panels/ChatPanel.php:86
+msgid "No notifications yet."
+msgstr ""
+
+#: inc/chat/Panels/ChatPanel.php:121
+#: inc/chat/Panels/ChatPanel.php:125
+msgid "Mark as read"
+msgstr ""
+
+#: inc/chat/Panels/ChatPanel.php:139
 #: inc/launchpad/Panels/FavoritesPanel.php:149
 #: inc/launchpad/Panels/OpportunitiesPanel.php:498
 #: inc/listing/Core/ResultsGrid.php:93
 msgid "Load More"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:94
+msgid "replied to your review on"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:95
+msgid "submitted a new opportunity for review:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:96
+msgid "Your opportunity has been published:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:97
+msgid "Your opportunity needs revisions:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:98
+msgid "left a review on"
 msgstr ""
 
 #: inc/comments/Api/CommentsController.php:58
@@ -798,6 +779,11 @@ msgstr ""
 
 #: inc/favorites/Services/FavoritesService.php:138
 msgid "Post"
+msgstr ""
+
+#: inc/favorites/Services/FavoritesService.php:139
+#: inc/listing/Api/MainController.php:49
+msgid "Page"
 msgstr ""
 
 #: inc/gateway/Api/AuthController.php:39
@@ -2119,9 +2105,9 @@ msgid "an opportunity"
 msgstr ""
 
 #: inc/notifications/Channels/EmailChannel.php:28
-#: inc/notifications/Services/NotificationService.php:110
-#: inc/notifications/Services/NotificationService.php:206
-#: inc/notifications/Services/NotificationService.php:354
+#: inc/notifications/Services/NotificationService.php:111
+#: inc/notifications/Services/NotificationService.php:207
+#: inc/notifications/Services/NotificationService.php:355
 msgid "Someone"
 msgstr ""
 
@@ -2720,8 +2706,13 @@ msgstr ""
 msgid "Cabinet"
 msgstr ""
 
-#: template-parts/control-header-auth.php:96
+#: template-parts/control-header-auth.php:93
 msgid "You have new notifications, please check them in your personal account"
+msgstr ""
+
+#: template-parts/control-header-auth.php:94
+#: templates/page-launchpad.php:117
+msgid "Unread notifications:"
 msgstr ""
 
 #: template-parts/control-header-translate.php:32

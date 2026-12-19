@@ -13,14 +13,13 @@ import type { ActivityFeed, ChatStore } from "./types.ts";
 
 /** The part of the Launchpad's store the chat uses. */
 interface LaunchpadStore {
-  // Absent outside the Launchpad: the header badge is on every page.
-  state: { panels?: { chat?: Lazy<ActivityFeed> } };
+  state: { panels: { chat?: Lazy<ActivityFeed> } };
 }
 
 export const chatStore = () => store<ChatStore>("chat");
 
 /** The chat panel's state once loaded, else undefined. */
 export function chatPanel(): LoadedPanel<ActivityFeed> | undefined {
-  const panel = store<LaunchpadStore>("launchpad").state.panels?.chat;
+  const panel = store<LaunchpadStore>("launchpad").state.panels.chat;
   return panel?._loaded ? panel : undefined;
 }

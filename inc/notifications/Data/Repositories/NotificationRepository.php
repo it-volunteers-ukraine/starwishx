@@ -13,6 +13,12 @@ class NotificationRepository
         return $wpdb->prefix . 'sw_notifications';
     }
 
+    /** A Unix timestamp as created_at holds it: current_time('mysql') at that moment. */
+    private static function siteTime(int $timestamp): string
+    {
+        return (string) wp_date('Y-m-d H:i:s', $timestamp);
+    }
+
     /**
      * Insert a new notification row.
      */
@@ -96,6 +102,8 @@ class NotificationRepository
 
     /**
      * Check for duplicate notification within a time window.
+     * Times are compared in the site's timezone, which created_at is in; the
+     * database's NOW() can be in another.
      *
      * @param int    $recipientId
      * @param string $type
@@ -112,12 +120,12 @@ class NotificationRepository
                  WHERE recipient_id = %d
                    AND type = %s
                    AND object_id = %d
-                   AND created_at > DATE_SUB(NOW(), INTERVAL %d MINUTE)
+                   AND created_at > %s
                  LIMIT 1",
                 $recipientId,
                 $type,
                 $objectId,
-                $windowMinutes
+                self::siteTime(time() - $windowMinutes * MINUTE_IN_SECONDS)
             )
         );
 
@@ -149,7 +157,7 @@ class NotificationRepository
                 $recipientId,
                 $type,
                 $objectId,
-                gmdate('Y-m-d H:i:s', $sinceTimestamp)
+                self::siteTime($sinceTimestamp)
             )
         );
 
@@ -166,45 +174,32 @@ class NotificationRepository
         return (int) $wpdb->query(
             $wpdb->prepare(
                 "DELETE FROM {$this->getTable()}
-                 WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
-                $days
+                 WHERE created_at < %s",
+                self::siteTime(time() - $days * DAY_IN_SECONDS)
             )
         );
     }
 
     /**
-     * Fetch notifications for a user (newest first).
+     * Fetch notifications for a user (newest first), older than the one with
+     * the id $before. By id: two made in the same second still have an order.
      * Includes all statuses — the activity feed is decoupled from email delivery.
+     *
+     * @return list<object>
      */
-    public function fetchForRecipient(int $recipientId, int $limit = 15, int $offset = 0): array
+    public function fetchForRecipient(int $recipientId, int $limit, int $before = PHP_INT_MAX): array
     {
         global $wpdb;
 
         return $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT * FROM {$this->getTable()}
-                 WHERE recipient_id = %d
-                 ORDER BY created_at DESC
-                 LIMIT %d OFFSET %d",
+                 WHERE recipient_id = %d AND id < %d
+                 ORDER BY id DESC
+                 LIMIT %d",
                 $recipientId,
-                $limit,
-                $offset
-            )
-        );
-    }
-
-    /**
-     * Count total notifications for a user.
-     */
-    public function countForRecipient(int $recipientId): int
-    {
-        global $wpdb;
-
-        return (int) $wpdb->get_var(
-            $wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->getTable()}
-                 WHERE recipient_id = %d",
-                $recipientId
+                $before,
+                $limit
             )
         );
     }

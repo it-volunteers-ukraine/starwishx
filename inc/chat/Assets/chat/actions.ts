@@ -3,7 +3,7 @@
  *
  * File: inc/chat/Assets/chat/actions.ts
  */
-import { getContext } from "@wordpress/interactivity";
+import { getContext, getElement } from "@wordpress/interactivity";
 import { ApiError, nonceFetch } from "../../../shared/Assets/store-utils.ts";
 import { chatPanel, chatStore } from "../stores.ts";
 import type { ActivityContext } from "../types.ts";
@@ -12,6 +12,7 @@ import {
   isActivityResponse,
   isUnreadResponse,
 } from "../utils.ts";
+import { focusAddedItem, focusHeading, focusItemLink } from "./focus.ts";
 
 /** How long an error stays. */
 const ERROR_MS = 5000;
@@ -19,7 +20,10 @@ const ERROR_MS = 5000;
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Shows an error above the feed; a newer one restarts the time. */
-function flashError(panel: { error: string | null }, message: string): void {
+function flashError(message: string): void {
+  const panel = chatPanel();
+  if (!panel) return;
+
   clearTimeout(errorTimer);
   panel.error = message;
   errorTimer = setTimeout(() => {
@@ -28,7 +32,7 @@ function flashError(panel: { error: string | null }, message: string): void {
 }
 
 export const chatActions = {
-  /** Loads the feed afresh, from its first page. */
+  /** Loads the feed afresh, from the newest notification. */
   async refresh(): Promise<void> {
     const { state } = chatStore();
     const panel = chatPanel();
@@ -45,38 +49,38 @@ export const chatActions = {
       Object.assign(panel, feed);
       state.unreadCount = unreadCount;
     } catch (error) {
-      flashError(panel, errorMessage(error, config.messages.loadError));
+      flashError(errorMessage(error, config.messages.loadError));
     } finally {
       state.isRefreshing = false;
     }
   },
 
-  /** Adds the next page to the feed. */
+  /** Adds the notifications that come after the last one in the feed. */
   async loadMore(): Promise<void> {
     const { state } = chatStore();
     const panel = chatPanel();
-    if (!panel || state.isLoadingMore) return;
+    const last = panel?.items.at(-1);
+    if (!panel || !last || state.isLoadingMore) return;
 
+    // Read before the await: the element's scope is gone after it.
+    const { ref } = getElement();
     const { config } = state;
     state.isLoadingMore = true;
     try {
       const data = await nonceFetch(
         config,
-        `${config.restUrl}activity?page=${panel.page + 1}`,
+        `${config.restUrl}activity?before=${last.id}`,
         isActivityResponse,
       );
-      // Notifications that came in meanwhile push the pages down, so this
-      // one can start with items the feed already has.
-      const known = new Set(panel.items.map(({ id }) => id));
-      panel.items = [
-        ...panel.items,
-        ...data.items.filter(({ id }) => !known.has(id)),
-      ];
-      panel.page = data.page;
+      // Refreshed meanwhile: these no longer follow what the feed shows.
+      if (panel.items.at(-1)?.id !== last.id) return;
+
+      focusAddedItem(ref, panel.items.length);
+      panel.items = [...panel.items, ...data.items];
       panel.hasMore = data.hasMore;
       state.unreadCount = data.unreadCount;
     } catch (error) {
-      flashError(panel, errorMessage(error, config.messages.loadError));
+      flashError(errorMessage(error, config.messages.loadError));
     } finally {
       state.isLoadingMore = false;
     }
@@ -84,12 +88,13 @@ export const chatActions = {
 
   /** Marks the clicked notification as read: at once, undone if saving fails. */
   async markItemRead(): Promise<void> {
-    // Read before the await: the element's scope is gone after it.
+    // Read before the await, as above.
     const { item } = getContext<ActivityContext>();
     if (item.isRead) return;
 
     const { state } = chatStore();
     const { config } = state;
+    focusItemLink(getElement().ref);
     item.isRead = true;
     state.unreadCount = Math.max(0, state.unreadCount - 1);
 
@@ -106,6 +111,7 @@ export const chatActions = {
       if (error instanceof ApiError && error.status === 404) return;
       item.isRead = false;
       state.unreadCount += 1;
+      flashError(errorMessage(error, config.messages.markError));
     }
   },
 
@@ -117,6 +123,7 @@ export const chatActions = {
 
     const { config, unreadCount } = state;
     const unread = panel.items.filter((item) => !item.isRead);
+    focusHeading(getElement().ref);
     for (const item of unread) item.isRead = true;
     state.unreadCount = 0;
 
@@ -130,7 +137,7 @@ export const chatActions = {
     } catch (error) {
       for (const item of unread) item.isRead = false;
       state.unreadCount = unreadCount;
-      flashError(panel, errorMessage(error, config.messages.markError));
+      flashError(errorMessage(error, config.messages.markError));
     }
   },
 };

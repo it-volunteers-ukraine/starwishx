@@ -152,14 +152,12 @@
         }
     }
 
-    // Unread messages, on the cabinet button (desktop and mobile).
+    // Unread notifications, on the corner of the cabinet button (desktop and
+    // mobile). The badge itself is in launchpad/_layout.scss.
     .launchpad-tab__badge {
-        display: flex;
         position: absolute;
         top: -6px;
         right: 3px;
-        justify-content: center;
-        align-items: center;
     }
 
     @include max-tabland {

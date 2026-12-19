@@ -2,7 +2,8 @@
  * Chat Store - Interactivity API
  *
  * The notification feed in the Launchpad (Panels/ChatPanel.php) and the
- * unread badges on every page for logged-in users.
+ * unread badge on its tab. On that page only: the badge on the other pages'
+ * header is plain HTML.
  *
  * `unreadCount` and `config` are hydrated by ChatCore::enqueueAssets(). They
  * have no client default - store() merges client state over the server's, so

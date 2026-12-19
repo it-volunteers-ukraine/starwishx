@@ -39,6 +39,12 @@
         <testsuite name="launchpad">
             <directory suffix="Test.php">Launchpad</directory>
         </testsuite>
+        <testsuite name="chat">
+            <directory suffix="Test.php">Chat</directory>
+        </testsuite>
+        <testsuite name="notifications">
+            <directory suffix="Test.php">Notifications</directory>
+        </testsuite>
         <testsuite name="menu">
             <directory suffix="Test.php">Menu</directory>
         </testsuite>

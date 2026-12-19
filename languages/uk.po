@@ -79,24 +79,6 @@ msgstr "%1$s: дозволено максимум %2$d елементів."
 msgid "%1$s: must be between %2$d and %3$d."
 msgstr "%1$s: має бути між %2$d та %3$d."
 
-#. translators: %d: number of days
-#: inc/chat/Core/ChatCore.php:111
-#, php-format
-msgid "%d days ago"
-msgstr "%d дн. тому"
-
-#. translators: %d: number of hours
-#: inc/chat/Core/ChatCore.php:109
-#, php-format
-msgid "%d hr ago"
-msgstr "%d год тому"
-
-#. translators: %d: number of minutes
-#: inc/chat/Core/ChatCore.php:107
-#, php-format
-msgid "%d min ago"
-msgstr "%d хв тому"
-
 #. translators: %d: number of selected categories in one category group
 #: inc/launchpad/Panels/OpportunitiesPanel.php:204
 #, php-format
@@ -207,11 +189,11 @@ msgstr "Видалення облікового запису"
 msgid "Account deletion failed."
 msgstr "Не вдалося видалити обліковий запис."
 
-#: inc/chat/Panels/ChatPanel.php:57
+#: inc/chat/Panels/ChatPanel.php:54
 msgid "Activity"
 msgstr "Активність"
 
-#: inc/chat/Api/ActivityController.php:177
+#: inc/chat/Api/ActivityController.php:87
 msgid "Activity feed"
 msgstr "Стрічка активності"
 
@@ -787,7 +769,7 @@ msgstr "Змінити пароль"
 msgid "Changing..."
 msgstr "Зміна..."
 
-#: inc/chat/Panels/ChatPanel.php:27
+#: inc/chat/Panels/ChatPanel.php:30
 msgid "Chat"
 msgstr "Сповіщення"
 
@@ -1206,11 +1188,11 @@ msgstr ""
 msgid "Failed to deliver email."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:96
+#: inc/chat/Core/ChatCore.php:83
 msgid "Failed to load activity."
 msgstr "Не вдалося завантажити активність."
 
-#: inc/chat/Core/ChatCore.php:97
+#: inc/chat/Core/ChatCore.php:84
 msgid "Failed to mark as read."
 msgstr "Не вдалося позначити як прочитане."
 
@@ -1529,7 +1511,7 @@ msgstr "it-volunteers"
 msgid "Items per page"
 msgstr "Елементів на сторінці"
 
-#: inc/chat/Core/ChatCore.php:105
+#: inc/chat/Core/ChatCore.php:85
 msgid "just now"
 msgstr "щойно"
 
@@ -1568,7 +1550,7 @@ msgstr "Launchpad"
 msgid "Launchpad Page"
 msgstr "Сторінка Launchpad"
 
-#: inc/chat/Core/ChatCore.php:98
+#: inc/chat/Services/ActivityService.php:98
 msgid "left a review on"
 msgstr "залишив відгук про"
 
@@ -1595,14 +1577,14 @@ msgstr "LinkedIn:"
 msgid "Links are not allowed in fields"
 msgstr "Посилання в полях не дозволені"
 
-#: inc/chat/Panels/ChatPanel.php:134
+#: inc/chat/Panels/ChatPanel.php:139
 #: inc/launchpad/Panels/FavoritesPanel.php:149
 #: inc/launchpad/Panels/OpportunitiesPanel.php:498
 #: inc/listing/Core/ResultsGrid.php:93
 msgid "Load More"
 msgstr "Завантажити ще"
 
-#: inc/chat/Panels/ChatPanel.php:80
+#: inc/chat/Panels/ChatPanel.php:79
 #: inc/launchpad/Panels/FavoritesPanel.php:77
 #: inc/launchpad/Panels/OpportunitiesPanel.php:380
 #: template-parts/comments-interactive.php:371
@@ -1659,7 +1641,7 @@ msgstr "Відновлення пароля"
 msgid "main template"
 msgstr "Головний шаблон"
 
-#: inc/chat/Panels/ChatPanel.php:63
+#: inc/chat/Panels/ChatPanel.php:61
 msgid "Mark all read"
 msgstr "Позначити все як прочитане"
 
@@ -1810,7 +1792,7 @@ msgstr "У цій категорії поки що немає новин."
 msgid "No news to show yet."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:103
+#: inc/chat/Panels/ChatPanel.php:86
 msgid "No notifications yet."
 msgstr "Поки що немає сповіщень."
 
@@ -1859,15 +1841,15 @@ msgstr "Нічого не знайдено за вашими критеріям�
 msgid "Nothing found. Try a different search term."
 msgstr "Нічого не знайдено. Спробуйте інший пошуковий термін."
 
-#: inc/chat/Api/ActivityController.php:162
+#: inc/chat/Api/ActivityController.php:144
 msgid "Notification changes"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:79
+#: inc/chat/Api/ActivityController.php:47
 msgid "Notification ID"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:127
+#: inc/chat/Api/ActivityController.php:115
 msgid "Notification not found."
 msgstr "Сповіщення не знайдено."
 
@@ -1974,7 +1956,6 @@ msgstr "Або перегляньте публічну сторінку:"
 msgid "Organization"
 msgstr "Організація"
 
-#: inc/chat/Api/ActivityController.php:55
 #: inc/favorites/Services/FavoritesService.php:139
 #: inc/listing/Api/MainController.php:49
 msgid "Page"
@@ -2051,7 +2032,7 @@ msgstr "Очікує розгляду"
 msgid "Pending Save"
 msgstr "Очікує збереження"
 
-#: inc/chat/Api/ActivityController.php:64
+#: inc/chat/Api/ActivityController.php:59
 #: inc/favorites/Api/FavoritesController.php:69
 msgid "Per page"
 msgstr "На сторінку"
@@ -2259,7 +2240,7 @@ msgstr "Остання активність"
 msgid "Refine Search"
 msgstr "Уточнити пошук"
 
-#: inc/chat/Panels/ChatPanel.php:68
+#: inc/chat/Panels/ChatPanel.php:66
 msgid "Refresh"
 msgstr "Оновити"
 
@@ -2308,7 +2289,7 @@ msgstr ""
 msgid "Replace image"
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:99
+#: inc/chat/Services/ActivityService.php:94
 msgid "replied to your review on"
 msgstr "replied to your review on"
 
@@ -2523,9 +2504,9 @@ msgid "Social share"
 msgstr "Поділитися"
 
 #: inc/notifications/Channels/EmailChannel.php:28
-#: inc/notifications/Services/NotificationService.php:110
-#: inc/notifications/Services/NotificationService.php:206
-#: inc/notifications/Services/NotificationService.php:354
+#: inc/notifications/Services/NotificationService.php:111
+#: inc/notifications/Services/NotificationService.php:207
+#: inc/notifications/Services/NotificationService.php:355
 msgid "Someone"
 msgstr "Хтось"
 
@@ -2607,7 +2588,7 @@ msgstr "Відправити на перевірку"
 msgid "Submit your changes and request a review from the moderation team?"
 msgstr "Відправити вашу публікацію можливості на перевірку до команди модераторів?"
 
-#: inc/chat/Core/ChatCore.php:100
+#: inc/chat/Services/ActivityService.php:95
 msgid "submitted a new opportunity for review:"
 msgstr "надіслано нову можливість для перегляду:"
 
@@ -2965,7 +2946,7 @@ msgstr "Ви не можете оцінювати власну публікац�
 msgid "You do not have permission to upload media."
 msgstr "У вас немає дозволу на завантаження медіафайлів."
 
-#: template-parts/control-header-auth.php:96
+#: template-parts/control-header-auth.php:93
 msgid "You have new notifications, please check them in your personal account"
 msgstr "У вас є нові сповіщення, будь ласка, перевірте їх у своєму особистому кабінеті."
 
@@ -3030,11 +3011,11 @@ msgstr "Вашу можливість \"%s\" повернуто до черне�
 msgid "Your opportunity \"%s\" has been reviewed and is now published."
 msgstr "Вашу можливість \"%s\" переглянуто та опубліковано."
 
-#: inc/chat/Core/ChatCore.php:101
+#: inc/chat/Services/ActivityService.php:96
 msgid "Your opportunity has been published:"
 msgstr "Вашу можливість опубліковано:"
 
-#: inc/chat/Core/ChatCore.php:102
+#: inc/chat/Services/ActivityService.php:97
 msgid "Your opportunity needs revisions:"
 msgstr "Ваша можливість потребує виправлення:"
 
@@ -3243,4 +3224,14 @@ msgstr ""
 
 #: inc/launchpad/Panels/OpportunitiesPanel.php:344
 msgid "Layout"
+msgstr ""
+
+#: inc/chat/Panels/ChatPanel.php:121
+#: inc/chat/Panels/ChatPanel.php:125
+msgid "Mark as read"
+msgstr ""
+
+#: template-parts/control-header-auth.php:94
+#: templates/page-launchpad.php:117
+msgid "Unread notifications:"
 msgstr ""
