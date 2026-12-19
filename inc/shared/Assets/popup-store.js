@@ -12,13 +12,9 @@
  */
 
 import { store, getElement, withSyncEvent } from "@wordpress/interactivity";
-import { keepTabInside } from "./shared-utils.js";
+import { createFocusSync, keepTabInside } from "./shared-utils.js";
 
-/** What had focus when the popup opened; it gets focus back on close. */
-let opener = null;
-
-/** The open state callbacks.syncFocus last acted on. */
-let wasOpen = false;
+const followPopup = createFocusSync();
 
 store("popup", {
   state: { isOpen: false },
@@ -50,32 +46,9 @@ store("popup", {
     }),
   },
   callbacks: {
-    /**
-     * data-wp-watch on the popup. Focus follows it: to the close button when
-     * it opens, and back to what had focus before when it closes, unless
-     * focus has already moved elsewhere. Watch re-runs come after the next
-     * frame, so the open popup is visible, and therefore focusable, by then.
-     * The first run, at hydration, sees no change and leaves focus alone.
-     */
+    /** data-wp-watch on the popup: focus follows it in and out. */
     syncFocus() {
-      const { state } = store("popup");
-      const { ref } = getElement();
-      const isOpen = state.isOpen;
-      if (isOpen === wasOpen) return;
-      wasOpen = isOpen;
-
-      if (isOpen) {
-        opener = document.activeElement;
-        ref.querySelector(".popup__close")?.focus();
-        return;
-      }
-
-      const current = document.activeElement;
-      const lost = !current || current === document.body;
-      if (opener?.isConnected && (lost || ref.contains(current))) {
-        opener.focus();
-      }
-      opener = null;
+      followPopup(store("popup").state.isOpen, getElement().ref);
     },
   },
 });

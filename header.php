@@ -90,11 +90,18 @@
             <div
                 class="popup menu-auth-popup"
                 data-wp-bind--hidden="!state.showAuthPopup"
+                data-wp-watch="callbacks.syncFocus"
+                data-wp-on-document--keydown="actions.closeOnEscape"
                 hidden>
 
                 <div class="popup__backdrop" data-wp-on--click="actions.closeAuthPopup"></div>
 
-                <div class="popup__dialog" role="dialog" aria-modal="true" aria-labelledby="menu-auth-popup-title">
+                <div
+                    class="popup__dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="menu-auth-popup-title"
+                    data-wp-on--keydown="actions.trapFocus">
 
                     <button
                         type="button"

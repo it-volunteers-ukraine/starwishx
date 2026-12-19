@@ -1,6 +1,6 @@
 /**
  * Shared utilities for Interactivity API stores.
- * Imported by the listing and popup stores.
+ * Imported by the listing, menu and popup stores.
  *
  * File: inc/shared/Assets/shared-utils.js
  */
@@ -45,4 +45,41 @@ export function keepTabInside(event, container) {
     event.preventDefault();
     first.focus();
   }
+}
+
+/**
+ * Makes focus follow a popup: to its close button when it opens, and back to
+ * what had focus before when it closes, unless focus has already moved
+ * elsewhere. One per popup store, as it remembers the opener.
+ *
+ * Call the returned function from a data-wp-watch on the popup. Watch re-runs
+ * come after the next frame, so the open popup is visible, and therefore
+ * focusable, by then. The first run, at hydration, sees no change and leaves
+ * focus alone.
+ *
+ * @returns {(isOpen: boolean, popup: Element) => void}
+ */
+export function createFocusSync() {
+  /** What had focus when the popup opened. */
+  let opener = null;
+  /** The open state last acted on. */
+  let wasOpen = false;
+
+  return (isOpen, popup) => {
+    if (isOpen === wasOpen) return;
+    wasOpen = isOpen;
+
+    if (isOpen) {
+      opener = document.activeElement;
+      popup.querySelector(".popup__close")?.focus();
+      return;
+    }
+
+    const current = document.activeElement;
+    const lost = !current || current === document.body;
+    if (opener?.isConnected && (lost || popup.contains(current))) {
+      opener.focus();
+    }
+    opener = null;
+  };
 }

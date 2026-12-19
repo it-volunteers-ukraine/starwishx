@@ -77,7 +77,6 @@ final class MenuCore
         }
 
         wp_interactivity_state('menu', [
-            'isLoggedIn'    => false,
             'showAuthPopup' => false,
         ]);
     }
