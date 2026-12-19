@@ -112,6 +112,10 @@ beforeEach(() => {
       restUrl: REST_URL,
       charLimit: 500,
       excludedPhoneCountries: ["ru", "kz"],
+      phoneWidget: {
+        script: "https://cdn.test/w.js",
+        style: "https://cdn.test/w.css",
+      },
       messages: MESSAGES,
     },
     fields: { name: "", phone: "", email: "", message: "" },
@@ -359,28 +363,137 @@ describe("dismissPopup", () => {
 });
 
 describe("initPhone", () => {
+  /** What the page's <head> was given to load. */
+  let added: FakeAsset[];
+  let page: { activeElement: unknown };
+  let disconnect: ReturnType<typeof vi.fn<() => void>>;
+  let scrollTo: (near: boolean) => void;
+  let blur: (() => void)[];
+
+  interface FakeAsset {
+    tag: string;
+    src?: string;
+    href?: string;
+    fire: (event: "load" | "error") => void;
+  }
+
+  beforeEach(() => {
+    added = [];
+    blur = [];
+    disconnect = vi.fn<() => void>();
+    page = { activeElement: null };
+    vi.stubGlobal(
+      "document",
+      Object.assign(page, {
+        createElement: (tag: string) => {
+          const on: Record<string, () => void> = {};
+          return {
+            tag,
+            addEventListener: (event: string, run: () => void) => {
+              on[event] = run;
+            },
+            fire: (event: string) => on[event]?.(),
+          };
+        },
+        head: { append: (asset: FakeAsset) => added.push(asset) },
+      }),
+    );
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(run: (entries: { isIntersecting: boolean }[]) => void) {
+          scrollTo = (near) => run([{ isIntersecting: near }]);
+        }
+        observe(): void {}
+        disconnect = disconnect;
+      },
+    );
+    fake.ref = inputs.phone;
+    inputs.phone.addEventListener = vi.fn((_event: string, run: unknown) => {
+      if (typeof run === "function") blur.push(() => void run());
+    });
+  });
+
   afterEach(() => {
     delete window.intlTelInput;
   });
 
-  it("puts the widget on the phone input, which submit then checks", async () => {
-    window.intlTelInput = vi.fn(() => phoneWidget(false));
-    fake.ref = inputs.phone;
-    inputs.phone.addEventListener = vi.fn();
-    contactCallbacks.initPhone();
-    expect(window.intlTelInput).toHaveBeenCalledWith(
-      inputs.phone,
-      expect.objectContaining({ excludeCountries: ["ru", "kz"] }),
-    );
+  /** The CDN's answer: the script sets the factory. */
+  async function arrive(valid = true): Promise<ReturnType<typeof vi.fn>> {
+    const factory = vi.fn(() => phoneWidget(valid));
+    window.intlTelInput = factory;
+    for (const asset of added) asset.fire("load");
+    await settle();
+    return factory;
+  }
 
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+  it("loads nothing until the input is near, then each file once", () => {
+    contactCallbacks.initPhone();
+    scrollTo(false);
+    expect(added).toEqual([]);
+
+    scrollTo(true);
+    expect(added.map(({ src, href }) => src ?? href)).toEqual([
+      "https://cdn.test/w.css",
+      "https://cdn.test/w.js",
+    ]);
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+
+  it("starts with Ukraine, without asking a lookup service", async () => {
+    contactCallbacks.initPhone();
+    scrollTo(true);
+    const factory = await arrive(false);
+    expect(factory).toHaveBeenCalledExactlyOnceWith(
+      inputs.phone,
+      expect.objectContaining({
+        initialCountry: "ua",
+        excludeCountries: ["ru", "kz"],
+      }),
+    );
+    expect(factory.mock.calls[0]?.[1]).not.toHaveProperty("geoIpLookup");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // submit() now checks with it.
     fillIn();
     type("phone", "123");
     await submit();
     expect(state.errors.phone).toBe(MESSAGES.invalidPhone);
   });
 
-  it("does nothing without the intlTelInput script", () => {
-    fake.ref = inputs.phone;
-    expect(() => contactCallbacks.initPhone()).not.toThrow();
+  it("waits for the input to lose focus, then keeps what was typed", async () => {
+    page.activeElement = inputs.phone;
+    contactCallbacks.initPhone();
+    scrollTo(true);
+    type("phone", "0501234567");
+    const factory = await arrive();
+    expect(factory).not.toHaveBeenCalled();
+
+    blur[0]?.();
+    expect(factory).toHaveBeenCalledOnce();
+    expect(state.fields.phone).toBe("+380501234567");
+  });
+
+  it("leaves a working plain input when the CDN fails", async () => {
+    contactCallbacks.initPhone();
+    scrollTo(true);
+    for (const asset of added) asset.fire("error");
+    await settle();
+
+    fillIn();
+    type("phone", "0501234567");
+    fetchMock.mockResolvedValueOnce(sent());
+    await submit();
+    expect(sentBody()).toMatchObject({ phone: "0501234567" });
+    expect(state.showSuccess).toBe(true);
+  });
+
+  it("does nothing once the input is gone", async () => {
+    const cleanUp = contactCallbacks.initPhone();
+    scrollTo(true);
+    cleanUp?.();
+    expect(await arrive()).not.toHaveBeenCalled();
   });
 });

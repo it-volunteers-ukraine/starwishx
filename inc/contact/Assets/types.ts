@@ -6,6 +6,7 @@
  *
  * File: inc/contact/Assets/types.ts
  */
+import type { PhoneWidgetUrls } from "../../shared/Assets/phone-widget.ts";
 import type { contactActions } from "./contact/actions.ts";
 import type { contactCallbacks } from "./contact/callbacks.ts";
 
@@ -21,6 +22,7 @@ export interface ContactConfig {
   charLimit: number;
   /** ISO codes the phone widget does not offer (SenderPolicy). */
   excludedPhoneCountries: string[];
+  phoneWidget: PhoneWidgetUrls;
   messages: {
     required: string;
     invalidEmail: string;

@@ -7,8 +7,8 @@
  * State is hydrated by ContactCore::hydrateState(): config, fields, errors
  * and the flags. None of it has a client default - store() merges client
  * state over the server's, so a default would replace it. The client adds
- * the getters. intlTelInput goes on the phone input via
- * data-wp-init="callbacks.initPhone".
+ * the getters. data-wp-init="callbacks.initPhone" loads intlTelInput and
+ * puts it on the phone input once the visitor is near.
  *
  * The logic is in contact/ (tests/ts imports those, not this file).
  *

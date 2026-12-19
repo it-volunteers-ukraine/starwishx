@@ -110,7 +110,8 @@ final class ContactCore
     }
 
     /**
-     * Register & enqueue intlTelInput + Interactivity module + state.
+     * Register & enqueue the Interactivity module + state. The module loads
+     * the phone widget itself, once the visitor is near the form.
      * Idempotent — safe to call more than once (template part, shortcode).
      */
     public function loadAssets(): void
@@ -120,8 +121,6 @@ final class ContactCore
         }
 
         $this->assetsLoaded = true;
-
-        PhoneInputAssets::enqueue();
 
         $asset = AssetFile::read('assets/js/contact-store.module.js', ['@wordpress/interactivity']);
         wp_register_script_module(
@@ -147,6 +146,7 @@ final class ContactCore
                 'restUrl'   => rest_url('contact/v1/'),
                 'charLimit' => self::MESSAGE_MAX_LENGTH,
                 'excludedPhoneCountries' => SenderPolicy::EXCLUDED_PHONE_COUNTRIES,
+                'phoneWidget' => PhoneInputAssets::urls(),
                 'messages'  => [
                     'required'     => __('Please fill in this field', 'starwishx'),
                     'invalidEmail' => __('Invalid email address', 'starwishx'),
