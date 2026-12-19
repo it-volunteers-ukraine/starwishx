@@ -1,40 +1,35 @@
 <?php
 
 /**
- * Setup for
- * Menu - Header Navigation Module
+ * Menu module — bootstrap (header navigation)
+ *
  * Version: 0.7.5
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
- * 
  * License: GPL v2 or later
  *
  * File: inc/menu/setup.php
  */
 
+declare(strict_types=1);
+
 namespace Menu;
 
 require_once __DIR__ . '/helpers.php';
 
-// Autoloader
-spl_autoload_register(function ($class) {
-    $prefix = 'Menu\\';
-    $base_dir = __DIR__ . '/';
-
-    $len = strlen($prefix);
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for Menu\*: Menu\Walkers\DesktopWalker is Walkers/DesktopWalker.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
+    if (is_file($file)) {
         require $file;
     }
 });
 
-// Initialize Menu
-add_action('after_setup_theme', function () {
+add_action('after_setup_theme', static function (): void {
     \menu();
-}, 10);
+});

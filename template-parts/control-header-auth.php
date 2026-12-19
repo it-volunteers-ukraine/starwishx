@@ -83,8 +83,7 @@ $final_class = sprintf('%1$s %1$s--%2$s', $base_class, $btn['slug']);
  */
 ?>
 <a href="<?= esc_url($btn['url']); ?>"
-    class="<?= esc_attr($final_class); ?>"
-    <?= ($btn['slug'] === 'logout') ? 'role="button"' : ''; ?>>
+    class="<?= esc_attr($final_class); ?>">
     <?= sw_svg($btn['icon']) ?>&nbsp;
     <span><?= esc_html($btn['text']); ?></span>
     <?php if ($btn['slug'] === 'cabinet' && function_exists('chat')) :

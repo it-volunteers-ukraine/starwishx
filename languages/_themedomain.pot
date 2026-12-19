@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T13:15:46+00:00\n"
+"POT-Creation-Date: 2026-12-19T10:44:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: starwishx\n"
@@ -119,14 +119,14 @@ msgid "Search by keyword..."
 msgstr ""
 
 #: archive-opportunity.php:204
-#: header.php:103
+#: header.php:102
 #: inc/launchpad/Panels/OpportunitiesPanel.php:965
 #: template-parts/element-popup.php:52
 msgid "Close"
 msgstr ""
 
 #: archive-opportunity.php:221
-#: header.php:111
+#: header.php:110
 #: templates/single-opportunity.php:230
 #: templates/single-project.php:175
 msgid "Hi!"
@@ -153,6 +153,10 @@ msgstr ""
 
 #: archive-project.php:107
 msgid "No projects found."
+msgstr ""
+
+#: footer.php:42
+msgid "Footer menu"
 msgstr ""
 
 #: footer.php:90
@@ -190,7 +194,7 @@ msgid "Footer"
 msgstr ""
 
 #: functions.php:204
-#: functions.php:231
+#: functions.php:216
 #: inc/listing/Api/MainController.php:70
 #: inc/listing/Api/MainController.php:137
 #: inc/shared/Breadcrumbs/Trail.php:80
@@ -198,22 +202,30 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: functions.php:215
-#: template-parts/control-header-translate.php:32
-msgid "Language"
+#: header.php:29
+msgid "Menu"
 msgstr ""
 
-#: header.php:114
+#: header.php:34
+msgid "Close menu"
+msgstr ""
+
+#: header.php:41
+#: header.php:61
+msgid "Main menu"
+msgstr ""
+
+#: header.php:113
 msgid "Register or log in to your account to add an opportunity."
 msgstr ""
 
-#: header.php:120
+#: header.php:119
 #: template-parts/control-header-auth.php:38
 #: template-parts/element-popup.php:69
 msgid "Login"
 msgstr ""
 
-#: header.php:123
+#: header.php:122
 #: inc/gateway/Forms/RegisterForm.php:78
 #: template-parts/element-popup.php:72
 msgid "Register"
@@ -2694,8 +2706,12 @@ msgstr ""
 msgid "Cabinet"
 msgstr ""
 
-#: template-parts/control-header-auth.php:97
+#: template-parts/control-header-auth.php:96
 msgid "You have new notifications, please check them in your personal account"
+msgstr ""
+
+#: template-parts/control-header-translate.php:32
+msgid "Language"
 msgstr ""
 
 #: template-parts/news-card.php:92

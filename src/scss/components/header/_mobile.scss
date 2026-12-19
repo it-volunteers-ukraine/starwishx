@@ -1,0 +1,275 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// Up to 1024 px: the burger button, the buttons that replace it while the
+// menu is open, and the menu itself (Menu\Walkers\MobileWalker).
+// body.menu-open is the switch (src/js/_mobile-menu.ts).
+
+// The menu's fade.
+$menu-open: 0.3s;
+$menu-close: 0.2s;
+
+.burger-menu-button,
+.mobile-header-buttons,
+.burger-menu {
+    display: none;
+}
+
+@include max-tabland {
+    /*
+     * Opening the burger menu: one background (.header::before) fades in over
+     * the page, which is hidden only once it is covered, while the panel
+     * (.burger-menu) fades in and slides down. The header row and the panel
+     * have no background of their own: two half-transparent layers would show
+     * a line where they overlap. Closing plays back faster, with the page
+     * already there. The header stays in the flow (sticky, not fixed), so the
+     * page doesn't jump under the fade.
+     */
+    .header::before {
+        position: fixed;
+        opacity: 0;
+        visibility: hidden;
+        z-index: -1;
+        transition:
+            opacity $menu-close,
+            visibility $menu-close;
+        inset: 0;
+        background: $surface-violet;
+        pointer-events: none;
+        content: "";
+    }
+
+    .burger-menu {
+        position: absolute;
+        top: 88px;
+        left: 0;
+        flex-direction: column;
+        gap: 10px;
+        transform: translateY(-8px);
+        opacity: 0;
+        z-index: 1000;
+        transition:
+            opacity $menu-close,
+            transform $menu-close,
+            display $menu-close allow-discrete;
+        padding: 20px 40px;
+        width: 100%;
+        height: calc(100dvh - 88px - var(--wp-admin--admin-bar--height, 0px));
+        overflow-y: auto;
+
+        @media (max-width: 600px) {
+            padding: 35px 20px 16px;
+        }
+    }
+
+    body.menu-open {
+        overflow: hidden;
+
+        // visibility, not display: keeps the page's height and scroll position,
+        // and Tab still can't reach it. The delay is the panel's fade.
+        > *:not(.header, #wpadminbar) {
+            visibility: hidden;
+            transition: visibility 0s $menu-open;
+        }
+
+        .header {
+            position: sticky;
+            top: var(--wp-admin--admin-bar--height, 0);
+            z-index: 9999;
+
+            &::before {
+                opacity: 1;
+                visibility: visible;
+                transition-duration: $menu-open;
+            }
+        }
+
+        .burger-menu {
+            display: flex;
+            transform: none;
+            opacity: 1;
+            transition-duration: $menu-open;
+
+            @starting-style {
+                transform: translateY(-8px);
+                opacity: 0;
+            }
+        }
+
+        .burger-menu-button {
+            display: none;
+        }
+
+        .mobile-header-buttons {
+            display: flex;
+        }
+    }
+
+    // The button sets swap at once, as they share the place; the new one fades in.
+    .burger-menu-button,
+    .mobile-header-buttons {
+        transition: opacity $menu-open;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .header::before,
+        .burger-menu,
+        .burger-menu-button,
+        .mobile-header-buttons,
+        body.menu-open .header::before,
+        body.menu-open .burger-menu,
+        body.menu-open > *:not(.header, #wpadminbar) {
+            transition: none;
+        }
+    }
+
+    .burger-menu-button,
+    .close-menu-button {
+        display: flex;
+        align-items: center;
+        border: 0;
+        border-radius: 22px;
+        background-color: $buttons-color-background-primary-default;
+        height: 44px;
+        color: $buttons-color-text-primary-default;
+    }
+
+    .burger-menu-button {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 24px;
+        width: 121px;
+    }
+
+    .close-menu-button {
+        justify-content: center;
+        padding: 0;
+        width: 44px;
+    }
+
+    .mobile-header-buttons {
+        gap: 12px;
+    }
+
+    .search-language-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: 22px;
+        background: $buttons-color-background-primary-default;
+        padding: 12px 18px 12px 6px;
+        height: 44px;
+        color: $buttons-color-text-primary-default;
+
+        // 24 px from the search icon to the first flag.
+        .translate-switcher {
+            margin-inline-start: 11px;
+        }
+
+        .search-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .mobile-menu-list {
+        > .menu-item > a {
+            display: flex;
+            align-items: center;
+            border-radius: 12px;
+            padding: 12px;
+            color: $icon-color-primary;
+            line-height: 1.3;
+        }
+
+        > .menu-item > a:is(:active, :focus),
+        > .current-menu-item > a {
+            color: $icon-color-accent;
+        }
+
+        .icon-menu-custom {
+            margin-left: 4px;
+        }
+    }
+
+    // A submenu as tiles, three in a row.
+    .mobile-submenu {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 224px));
+        gap: 8px;
+        margin: 10px 0;
+
+        @media (max-width: 600px) {
+            grid-template-columns: repeat(3, minmax(0, 106px));
+        }
+    }
+
+    .mobile-submenu-item {
+        display: block;
+        position: relative;
+        border-radius: 12px;
+        height: 154px;
+        overflow: hidden;
+        color: #fffdf8;
+
+        @media (max-width: 600px) {
+            height: 106px;
+        }
+
+        // Two shades over the picture, for the text.
+        &::before,
+        &::after {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            content: "";
+        }
+
+        &::before {
+            background-color: rgb(0 0 0 / 15%);
+        }
+
+        &::after {
+            background: linear-gradient(
+                2deg,
+                rgb(0 0 0 / 50%) 0%,
+                rgb(0 0 0 / 25%) 15%,
+                rgb(0 0 0 / 15%) 25%,
+                rgb(0 0 0 / 7%) 35%,
+                rgb(0 0 0 / 0.01%) 45%,
+                rgb(0 0 0 / 0%) 100%
+            );
+        }
+
+        .submenu-text {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            z-index: 2;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+    }
+
+    // template-parts/control-header-auth.php
+    .header-mobile-btn {
+        display: flex;
+        position: relative;
+        justify-content: center;
+        align-items: center;
+        margin-top: 10px;
+        border-radius: 22px;
+        background-color: $buttons-color-background-primary-default;
+        padding: 12px 24px;
+        width: 164px;
+        height: 44px;
+        color: $buttons-color-text-primary-default;
+        line-height: 1.2;
+    }
+}

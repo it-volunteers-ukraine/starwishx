@@ -812,11 +812,28 @@ msgid "Clear all filters"
 msgstr "Очистити всі фільтри"
 
 #: archive-opportunity.php:204
-#: header.php:103
+#: header.php:102
 #: inc/launchpad/Panels/OpportunitiesPanel.php:965
 #: template-parts/element-popup.php:52
 msgid "Close"
 msgstr "Закрити"
+
+#: header.php:34
+msgid "Close menu"
+msgstr "Закрити меню"
+
+#: footer.php:42
+msgid "Footer menu"
+msgstr "Меню внизу сторінки"
+
+#: header.php:41
+#: header.php:61
+msgid "Main menu"
+msgstr "Головне меню"
+
+#: header.php:29
+msgid "Menu"
+msgstr "Меню"
 
 #: archive-opportunity.php:129
 #: archive-opportunity.php:203
@@ -1401,7 +1418,7 @@ msgid "Hi %s,"
 msgstr "Вітаємо, %s,"
 
 #: archive-opportunity.php:221
-#: header.php:111
+#: header.php:110
 #: templates/single-opportunity.php:230
 #: templates/single-project.php:175
 msgid "Hi!"
@@ -1521,7 +1538,6 @@ msgstr "Пошук за ключовими словами"
 msgid "Kyivska, Lvivska..."
 msgstr "Київська, Львівська..."
 
-#: functions.php:215
 #: template-parts/control-header-translate.php:32
 msgid "Language"
 msgstr "Мова"
@@ -1622,7 +1638,7 @@ msgstr "Увійти"
 msgid "Logging in..."
 msgstr "Вхід..."
 
-#: header.php:120
+#: header.php:119
 #: template-parts/control-header-auth.php:38
 #: template-parts/element-popup.php:69
 msgid "Login"
@@ -2246,13 +2262,13 @@ msgstr "Уточнити пошук"
 msgid "Refresh"
 msgstr "Оновити"
 
-#: header.php:123
+#: header.php:122
 #: inc/gateway/Forms/RegisterForm.php:78
 #: template-parts/element-popup.php:72
 msgid "Register"
 msgstr "Зареєструватись"
 
-#: header.php:114
+#: header.php:113
 msgid "Register or log in to your account to add an opportunity."
 msgstr "Зареєструйтесь, або увійдіть в акаунт для надання можливості."
 
@@ -2355,7 +2371,7 @@ msgid "Saving..."
 msgstr "Збереження..."
 
 #: functions.php:204
-#: functions.php:231
+#: functions.php:216
 #: inc/listing/Api/MainController.php:70
 #: inc/listing/Api/MainController.php:137
 #: inc/shared/Breadcrumbs/Trail.php:80
@@ -2965,7 +2981,7 @@ msgstr "Ви не можете оцінювати власну публікац�
 msgid "You do not have permission to upload media."
 msgstr "У вас немає дозволу на завантаження медіафайлів."
 
-#: template-parts/control-header-auth.php:97
+#: template-parts/control-header-auth.php:96
 msgid "You have new notifications, please check them in your personal account"
 msgstr "У вас є нові сповіщення, будь ласка, перевірте їх у своєму особистому кабінеті."
 

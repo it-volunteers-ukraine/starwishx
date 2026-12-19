@@ -39,7 +39,7 @@ $contact_links = sw_contact_links();
                 <?php endif; ?>
             </div>
 
-            <nav class="nav">
+            <nav class="nav" aria-label="<?php esc_attr_e('Footer menu', 'starwishx'); ?>">
                 <?php wp_nav_menu([
                     'theme_location'       => 'menu-footer',
                     'container'            => '',

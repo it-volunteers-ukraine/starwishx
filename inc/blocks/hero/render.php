@@ -96,7 +96,7 @@ $wrapper = get_block_wrapper_attributes($wrapper_args);
                         <?php if (is_user_logged_in()) : ?>
                             <a class="h4 hero__link" href="<?php echo esc_url($add_url); ?>"><?php echo esc_html($add_text); ?></a>
                         <?php else : ?>
-                            <a class="h4 hero__link" href="<?php echo esc_url($add_url); ?>" data-wp-interactive="menu" data-wp-on--click="actions.handleAuthGate"><?php echo esc_html($add_text); ?></a>
+                            <a class="h4 hero__link" href="<?php echo esc_url($add_url); ?>" aria-haspopup="dialog" data-wp-interactive="menu" data-wp-on--click="actions.handleAuthGate"><?php echo esc_html($add_text); ?></a>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

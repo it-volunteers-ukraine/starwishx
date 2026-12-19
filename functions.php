@@ -192,7 +192,7 @@ function _themeprefix_acf_options_page()
 
 /**
  * UI helpers for header template.
- * These render search trigger, language switcher, and mobile variants.
+ * These render the search trigger, and on mobile the languages next to it.
  * The search triggers open the #searchModal dialog (template-parts/search-modal.php)
  * through src/js/_search-dialog.ts, which finds them by aria-controls.
  * Phase 2 will migrate these into the Menu module's Interactivity API layer.
@@ -208,21 +208,6 @@ if (! function_exists('yourtheme_search_trigger')) {
   }
 }
 
-if (! function_exists('yourtheme_language_switcher')) {
-  function yourtheme_language_switcher()
-  {
-  ?>
-    <div class="menu-item menu-item-lang" role="group" aria-label="<?= esc_attr__('Language', 'starwishx'); ?>">
-      <div class="lang">
-        <button class="lang-btn">УКР</button>
-        <span class="lang-separator">|</span>
-        <button class="lang-btn">ENG</button>
-      </div>
-    </div>
-  <?php
-  }
-}
-
 if (! function_exists('yourtheme_mobile_search_lang')) {
   function yourtheme_mobile_search_lang()
   {
@@ -231,11 +216,6 @@ if (! function_exists('yourtheme_mobile_search_lang')) {
       <button type="button" class="search-icon" aria-haspopup="dialog" aria-controls="searchModal" aria-label="<?php esc_attr_e('Search', 'starwishx'); ?>">
         <?php sw_svg_e('icon-find', 16); ?>
       </button>
-      <!-- <div class="language-switch">
-        <button class="lang-btn">УКР</button>
-        <span class="lang-separator">|</span>
-        <button class="lang-btn">ENG</button>
-      </div> -->
       <?php get_template_part('template-parts/control-header-translate', null, ['variant' => 'mobile']); ?>
     </div>
 <?php

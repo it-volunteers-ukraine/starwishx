@@ -1,0 +1,6 @@
+// The site header (header.php, inc/menu/Walkers). The order is the cascade
+// order: later partials override earlier ones where selectors tie.
+@use "bar";
+@use "menu";
+@use "mobile";
+@use "search";
