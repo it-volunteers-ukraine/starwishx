@@ -381,10 +381,24 @@ final class ContactRestTest extends WP_UnitTestCase
         new \ReflectionProperty(ContactCore::class, 'assetsLoaded')->setValue(\contact(), false);
         $GLOBALS['wp_scripts'] = null;
         $GLOBALS['wp_styles']  = null;
+        \wp_dequeue_script_module('@starwishx/contact');
 
         $this->go_to((string) get_permalink($pageId));
         \contact()->enqueueAssets();
 
-        return wp_script_is('intl-tel-input', 'enqueued');
+        return in_array('@starwishx/contact', wp_script_modules()->get_queue(), true);
+    }
+
+    public function test_the_phone_widget_is_left_for_the_store_to_load(): void
+    {
+        $pageId = self::factory()->post->create(['post_type' => 'page', 'post_status' => 'publish']);
+        update_post_meta($pageId, '_wp_page_template', 'templates/page-contact.php');
+
+        $this->assertTrue($this->loadsTheForm($pageId));
+        $this->assertFalse(wp_script_is('intl-tel-input', 'enqueued'));
+        $this->assertFalse(wp_style_is('intl-tel-input', 'enqueued'));
+
+        $config = wp_interactivity_state('contact')['config'];
+        $this->assertSame(\Shared\Build\PhoneInputAssets::urls(), $config['phoneWidget']);
     }
 }

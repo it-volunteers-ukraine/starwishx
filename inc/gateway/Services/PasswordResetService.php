@@ -59,12 +59,15 @@ final class PasswordResetService
         $site_name = wp_specialchars_decode(get_option('blogname'), ENT_QUOTES);
 
         $message = __('Someone has requested a password reset for the following account:', 'starwishx') . "\r\n\r\n";
+        /* translators: %s: site name */
         $message .= sprintf(__('Site Name: %s', 'starwishx'), $site_name) . "\r\n\r\n";
+        /* translators: %s: username */
         $message .= sprintf(__('Username: %s', 'starwishx'), $user->user_login) . "\r\n\r\n";
         $message .= __('If this was a mistake, ignore this email and nothing will happen.', 'starwishx') . "\r\n\r\n";
         $message .= __('To reset your password, visit the following address:', 'starwishx') . "\r\n\r\n";
         $message .= $reset_url . "\r\n";
 
+        /* translators: %s: site name */
         $subject = sprintf(__('[%s] Password Reset', 'starwishx'), $site_name);
 
         if (!wp_mail($user->user_email, $subject, $message)) {

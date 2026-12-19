@@ -1,0 +1,173 @@
+@use "../../variables" as *;
+@use "../../mixins/media" as *;
+
+// The header row: the logo, the violet pill with the menu, and the
+// login / cabinet / logout button.
+
+.header {
+    position: relative;
+    z-index: 1000;
+
+    .header-inner {
+        display: flex;
+        position: relative;
+        align-items: center;
+        padding: 12px 0;
+
+        @include max-tabland {
+            justify-content: space-between;
+            padding: 12px 40px;
+            width: 100%;
+            min-height: 88px;
+        }
+
+        @media (max-width: 600px) {
+            padding: 12px 16px;
+        }
+    }
+
+    .header-logo {
+        transition: transform 0.3s ease;
+        margin-right: 45px;
+
+        &:hover {
+            transform: scale(1.08);
+        }
+
+        img,
+        svg {
+            width: 80px;
+            height: 80px;
+        }
+
+        @include max-laptop {
+            margin-right: 61px;
+
+            img,
+            svg {
+                width: 64px;
+                height: 64px;
+            }
+        }
+
+        @media only screen and (max-width: 1080px) {
+            margin-right: auto;
+        }
+
+        @include max-tabland {
+            max-width: 64px;
+            max-height: 64px;
+        }
+    }
+
+    .header-center {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .menu-container {
+        display: flex;
+        gap: 12px;
+        border-radius: 24px;
+        background-color: $buttons-color-background-primary-default;
+        padding: 0 6px;
+        height: 52px;
+
+        @include max-laptop {
+            gap: 8px;
+            border-radius: 22px;
+            padding: 0 4px;
+            height: 44px;
+        }
+    }
+
+    // Search and languages, after the menu.
+    .header-addons {
+        display: flex;
+        gap: 12px;
+        font-size: 18px;
+
+        // As much room after the flags as before them, so the pill stays even.
+        .translate-switcher {
+            margin-inline-end: 12px;
+        }
+
+        @include max-laptop {
+            gap: 8px;
+            padding: 0 4px;
+            font-size: 16px;
+
+            .translate-switcher {
+                margin-inline-end: 8px;
+            }
+        }
+    }
+
+    // The reset covers a button's background, font and cursor, not its border.
+    .menu-item-search {
+        display: flex;
+        align-items: center;
+        border: 0;
+        padding: 0 6px;
+    }
+
+    // The icon on desktop, the button around it on mobile.
+    .search-icon {
+        transition: fill 0.2s ease;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        width: 22px;
+        height: 22px;
+
+        &:hover {
+            opacity: 0.8;
+            fill: #bbb;
+        }
+    }
+
+    .header-right {
+        min-width: 125px;
+        text-align: right;
+    }
+
+    // template-parts/control-header-auth.php
+    .header-desktop-btn {
+        display: inline-flex;
+        position: relative;
+        justify-content: center;
+        align-items: center;
+        transition: background-color 0.2s ease;
+        border-radius: $radius-element;
+        background: $buttons-color-background-primary-default;
+        padding-right: 18px;
+        padding-left: 18px;
+        height: 44px;
+        color: $buttons-color-text-primary-default;
+        font-size: 18px;
+
+        &:hover {
+            background: $buttons-color-background-primary-hover;
+        }
+    }
+
+    // Unread notifications, on the corner of the cabinet button (desktop and
+    // mobile). The badge itself is in launchpad/_layout.scss.
+    .launchpad-tab__badge {
+        position: absolute;
+        top: -6px;
+        right: 3px;
+    }
+
+    @include max-tabland {
+        .container {
+            padding: 0;
+        }
+
+        .header-center,
+        .header-right {
+            display: none;
+        }
+    }
+}

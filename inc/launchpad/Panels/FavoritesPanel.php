@@ -143,7 +143,7 @@ final class FavoritesPanel extends AbstractPanel
                 data-wp-bind--hidden="!<?= $this->statePath('hasMore') ?>">
                 <button
                     type="button"
-                    class="button"
+                    class="btn-tertiary"
                     data-wp-on--click="actions.favorites.loadMore"
                     data-wp-bind--disabled="<?= $this->statePath('isLoading') ?>">
                     <?php esc_html_e('Load More', 'starwishx'); ?>

@@ -83,19 +83,16 @@ $final_class = sprintf('%1$s %1$s--%2$s', $base_class, $btn['slug']);
  */
 ?>
 <a href="<?= esc_url($btn['url']); ?>"
-    class="<?= esc_attr($final_class); ?>"
-    <?= ($btn['slug'] === 'logout') ? 'role="button"' : ''; ?>>
+    class="<?= esc_attr($final_class); ?>">
     <?= sw_svg($btn['icon']) ?>&nbsp;
     <span><?= esc_html($btn['text']); ?></span>
-    <?php if ($btn['slug'] === 'cabinet' && function_exists('chat')) :
-        $unread_count = chat()->activityService()->getUnreadCount(get_current_user_id());
-        $badge_text   = $unread_count > 99 ? '99+' : ($unread_count > 0 ? (string) $unread_count : '');
-    ?>
+    <?php // No script for it: the count only changes in the Launchpad, where this button is Logout.
+    $unread = $btn['slug'] === 'cabinet' ? chat()->unreadBadge() : '';
+    if ($unread !== '') : ?>
         <span class="launchpad-tab__badge"
-            data-wp-interactive="chat"
-            data-wp-text="state.badgeText"
-            title="<?= esc_attr__('You have new notifications, please check them in your personal account', 'starwishx') ?>"
-            data-wp-bind--hidden="!state.hasUnread"
-            <?= $unread_count === 0 ? 'hidden' : '' ?>><?= esc_html($badge_text) ?></span>
+            title="<?= esc_attr__('You have new notifications, please check them in your personal account', 'starwishx') ?>">
+            <span class="screen-reader-text"><?php esc_html_e('Unread notifications:', 'starwishx'); ?></span>
+            <?= esc_html($unread) ?>
+        </span>
     <?php endif; ?>
 </a>

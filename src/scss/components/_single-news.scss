@@ -44,8 +44,14 @@
                         }
                     }
 
-                    .news-social__share {
-                        @extend %single-share;
+                    // At the end of its row, also when it wraps to one of its own:
+                    // the Share panel opens from there on every screen.
+                    .news-social {
+                        margin-inline-start: auto;
+
+                        .social-share__panel {
+                            inset-inline: auto 0;
+                        }
                     }
                 }
 

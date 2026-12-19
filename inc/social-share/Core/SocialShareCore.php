@@ -2,10 +2,7 @@
 
 /**
  * Social Share module — Core Singleton
- *
- * Registers the Interactivity API store, hydrates static config + i18n,
- * and gates asset enqueue to single CPT templates that consume the
- * social share template part.
+ * The Share popover's script module and its texts.
  *
  * File: inc/social-share/Core/SocialShareCore.php
  */
@@ -18,76 +15,35 @@ use Shared\Build\AssetFile;
 
 final class SocialShareCore
 {
-    public const STATUS_TIMEOUT_MS = 2500;
-
     private static ?self $instance = null;
-    private bool $assetsLoaded     = false;
 
     public static function instance(): self
     {
-        if (! self::$instance) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
+        return self::$instance ??= new self();
     }
 
     private function __construct()
     {
-        add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
     }
 
     /**
-     * Auto-enqueue on single templates that use the share template part.
-     * The template part also calls loadAssets() defensively, so this is
-     * just a fast path for the common case.
+     * Called by template-parts/social-share.php, so the store is on the pages
+     * that show the popover and no others. Not too late for it: classic themes
+     * print script modules and their state in the footer. Safe to call twice.
      */
     public function enqueueAssets(): void
     {
-        if (! is_singular(['opportunity', 'news', 'project'])) {
-            return;
-        }
+        $asset = AssetFile::read('assets/js/social-share-store.module.js', ['@wordpress/interactivity']);
+        wp_register_script_module(
+            '@starwishx/social-share',
+            $asset['url'],
+            $asset['dependencies'],
+            $asset['version']
+        );
+        wp_enqueue_script_module('@starwishx/social-share');
 
-        $this->loadAssets();
-    }
-
-    /**
-     * Register & enqueue the iAPI module + hydrate state.
-     * Idempotent — safe to call from the template part.
-     */
-    public function loadAssets(): void
-    {
-        if ($this->assetsLoaded) {
-            return;
-        }
-
-        $this->assetsLoaded = true;
-
-        if (function_exists('wp_register_script_module')) {
-            $asset = AssetFile::read('assets/js/social-share-store.module.js', ['@wordpress/interactivity']);
-            wp_register_script_module(
-                '@starwishx/social-share',
-                $asset['url'],
-                $asset['dependencies'],
-                $asset['version']
-            );
-            wp_enqueue_script_module('@starwishx/social-share');
-        }
-
-        $this->hydrateState();
-    }
-
-    /**
-     * Hydrate the iAPI store with static config & i18n.
-     * Per-instance UI state (isOpen, showStatus, shareUrl) lives in
-     * data-wp-context on the wrapper — see template-parts/social-share.php.
-     */
-    private function hydrateState(): void
-    {
+        // inc/social-share/Assets/stores.ts: SocialShareState
         wp_interactivity_state('social-share', [
-            'config' => [
-                'statusTimeoutMs' => self::STATUS_TIMEOUT_MS,
-            ],
             'i18n' => [
                 'copiedLabel' => __('Link copied!', 'starwishx'),
                 'copyFailed'  => __('Copy failed', 'starwishx'),

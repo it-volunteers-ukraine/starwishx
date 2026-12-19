@@ -1,68 +1,62 @@
 <?php
-// File: inc/chat/Api/ActivityController.php
+
+/**
+ * chat/v1: the user's notifications (GET), and marking one or all of them as
+ * read (POST). Logged-in users with the wp_rest nonce only.
+ *
+ * GET pages by `before`, the id of the oldest notification the feed shows, not
+ * by page number: ones that come in meanwhile don't push the pages down.
+ *
+ * File: inc/chat/Api/ActivityController.php
+ */
 
 declare(strict_types=1);
 
 namespace Chat\Api;
 
+use Chat\Services\ActivityService;
 use Shared\Core\AbstractApiController;
 use Shared\Validation\RestArg;
-use Chat\Services\ActivityService;
+use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-use WP_Error;
 
-class ActivityController extends AbstractApiController
+final class ActivityController extends AbstractApiController
 {
+    #[\Override]
     protected $namespace = 'chat/v1';
 
-    private const PER_PAGE_MAX     = 50;
-    private const PER_PAGE_DEFAULT = 15;
+    private const int PER_PAGE_MAX = 50;
 
-    // Mark-read and mark-all-read share one bucket — rotating endpoints
-    // shouldn't multiply the budget. 200/hr covers a heavy manual session
-    // (click-through of the feed) with headroom.
-    private const MARK_RATE_LIMIT_MAX    = 200;
-    private const MARK_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    // Marking one and marking all share a bucket, so alternating them doesn't
+    // double the budget; 200 an hour covers clicking through a long feed.
+    private const int MARK_RATE_LIMIT_MAX    = 200;
+    private const int MARK_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
-    // GET /activity has its own bucket so pagination / manual refresh
-    // doesn't eat the mark budget. Each fetch runs two queries (list +
-    // unread count), which is why this ceiling is deliberately below the
-    // mark budget.
-    private const FETCH_RATE_LIMIT_MAX    = 120;
-    private const FETCH_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
+    // Reading the feed has its own, so Refresh doesn't use up the one above.
+    private const int FETCH_RATE_LIMIT_MAX    = 120;
+    private const int FETCH_RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 
-    private ActivityService $service;
+    public function __construct(private readonly ActivityService $service) {}
 
-    public function __construct(ActivityService $service)
-    {
-        $this->service = $service;
-    }
-
+    #[\Override]
     public function registerRoutes(): void
     {
+        $idArg = [
+            'type'              => 'integer',
+            'validate_callback' => RestArg::intRange(1, PHP_INT_MAX, __('Notification ID', 'starwishx')),
+        ];
+
         register_rest_route($this->namespace, '/activity', [
             'methods'             => 'GET',
             'callback'            => [$this, 'getActivity'],
             'permission_callback' => [$this, 'checkLoggedInWithNonce'],
             'args'                => [
-                'page'     => [
-                    'type'              => 'integer',
-                    'default'           => 1,
-                    'validate_callback' => RestArg::intRange(
-                        1,
-                        PHP_INT_MAX,
-                        __('Page', 'starwishx')
-                    ),
-                ],
+                'before'   => $idArg + ['default' => PHP_INT_MAX],
                 'per_page' => [
                     'type'              => 'integer',
-                    'default'           => self::PER_PAGE_DEFAULT,
-                    'validate_callback' => RestArg::intRange(
-                        1,
-                        self::PER_PAGE_MAX,
-                        __('Per page', 'starwishx')
-                    ),
+                    'default'           => ActivityService::PER_PAGE,
+                    'validate_callback' => RestArg::intRange(1, self::PER_PAGE_MAX, __('Per page', 'starwishx')),
                 ],
             ],
         ]);
@@ -71,15 +65,7 @@ class ActivityController extends AbstractApiController
             'methods'             => 'POST',
             'callback'            => [$this, 'markRead'],
             'permission_callback' => [$this, 'checkLoggedInWithNonce'],
-            'args'                => [
-                'id' => [
-                    'validate_callback' => RestArg::intRange(
-                        1,
-                        PHP_INT_MAX,
-                        __('Notification ID', 'starwishx')
-                    ),
-                ],
-            ],
+            'args'                => ['id' => $idArg],
         ]);
 
         register_rest_route($this->namespace, '/activity/read-all', [
@@ -93,66 +79,62 @@ class ActivityController extends AbstractApiController
     {
         $userId = get_current_user_id();
 
-        $rateLimited = $this->applyFetchRateLimit($userId);
+        $rateLimited = $this->rateLimit(
+            'chat_fetch',
+            $userId,
+            self::FETCH_RATE_LIMIT_MAX,
+            self::FETCH_RATE_LIMIT_WINDOW,
+            __('Activity feed', 'starwishx')
+        );
         if ($rateLimited !== null) {
             return $rateLimited;
         }
 
-        $page    = (int) $request->get_param('page');
-        $perPage = (int) $request->get_param('per_page');
-
-        $data = $this->service->getActivity($userId, $page, $perPage);
-        $data['unreadCount'] = $this->service->getUnreadCount($userId);
-
-        return $this->success($data);
+        return $this->success([
+            ...$this->service->getActivity(
+                $userId,
+                (int) $request->get_param('before'),
+                (int) $request->get_param('per_page')
+            ),
+            'unreadCount' => $this->service->getUnreadCount($userId),
+        ]);
     }
 
     public function markRead(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         $userId = get_current_user_id();
 
-        $rateLimited = $this->applyMarkRateLimit($userId);
+        $rateLimited = $this->markRateLimit($userId);
         if ($rateLimited !== null) {
             return $rateLimited;
         }
 
-        $id     = (int) $request->get_param('id');
-        $result = $this->service->markRead($id, $userId);
-
-        if (!$result) {
-            // 404 intentionally conflates "not found", "not yours", and
-            // the already-read no-op UPDATE. The repository enforces
-            // recipient scoping in the WHERE clause, so distinguishing
-            // these cases would only leak existence.
+        // One answer for "doesn't exist", "not yours" and "already read":
+        // telling them apart would say which ids exist.
+        if (!$this->service->markRead((int) $request->get_param('id'), $userId)) {
             return $this->error(__('Notification not found.', 'starwishx'), 404, 'not_found');
         }
 
-        return $this->success([
-            'unreadCount' => $this->service->getUnreadCount($userId),
-        ]);
+        return $this->success(['unreadCount' => $this->service->getUnreadCount($userId)]);
     }
 
     public function markAllRead(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         $userId = get_current_user_id();
 
-        $rateLimited = $this->applyMarkRateLimit($userId);
+        $rateLimited = $this->markRateLimit($userId);
         if ($rateLimited !== null) {
             return $rateLimited;
         }
 
-        $count = $this->service->markAllRead($userId);
-
         return $this->success([
-            'marked'      => $count,
+            'marked'      => $this->service->markAllRead($userId),
             'unreadCount' => 0,
         ]);
     }
 
-    /**
-     * Per-user rate limit — mark-read + mark-all-read share one bucket.
-     */
-    private function applyMarkRateLimit(int $userId): ?WP_Error
+    #[\NoDiscard]
+    private function markRateLimit(int $userId): ?WP_Error
     {
         return $this->rateLimit(
             'chat_mark',
@@ -160,21 +142,6 @@ class ActivityController extends AbstractApiController
             self::MARK_RATE_LIMIT_MAX,
             self::MARK_RATE_LIMIT_WINDOW,
             __('Notification changes', 'starwishx')
-        );
-    }
-
-    /**
-     * Per-user rate limit — GET /activity fetches. Separate from the mark
-     * bucket so pagination / manual refresh doesn't consume action budget.
-     */
-    private function applyFetchRateLimit(int $userId): ?WP_Error
-    {
-        return $this->rateLimit(
-            'chat_fetch',
-            $userId,
-            self::FETCH_RATE_LIMIT_MAX,
-            self::FETCH_RATE_LIMIT_WINDOW,
-            __('Activity feed', 'starwishx')
         );
     }
 }

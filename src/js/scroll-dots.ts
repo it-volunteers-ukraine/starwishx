@@ -13,21 +13,22 @@
  *
  * Loaded only where a template enqueues the `sw-scroll-dots` handle.
  *
- * File: src/js/scroll-dots.js
+ * File: src/js/scroll-dots.ts
  */
 
-const reducedMotion = () =>
+const reducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function setup(nav) {
-  const track = document.getElementById(nav.dataset.scrollDots);
+function setup(nav: Element): void {
+  if (!(nav instanceof HTMLElement)) return;
+  const track = document.getElementById(nav.dataset.scrollDots ?? "");
   if (!track) return;
 
   const items = Array.from(track.children);
   const buttons = Array.from(nav.querySelectorAll("button"));
   if (items.length < 2 || items.length !== buttons.length) return;
 
-  const setCurrent = (index) => {
+  const setCurrent = (index: number): void => {
     buttons.forEach((button, i) => {
       if (i === index) {
         button.setAttribute("aria-current", "true");
@@ -37,9 +38,9 @@ function setup(nav) {
     });
   };
 
-  buttons.forEach((button, i) => {
-    button.addEventListener("click", () => {
-      items[i].scrollIntoView({
+  items.forEach((item, i) => {
+    buttons[i]?.addEventListener("click", () => {
+      item.scrollIntoView({
         behavior: reducedMotion() ? "auto" : "smooth",
         block: "nearest",
         inline: "start",

@@ -403,7 +403,9 @@ body {
         background-color: $buttons-color-background-secondary-selected;
     }
 
-    &:disabled {
+    // aria-disabled: busy, but it keeps focus (the Chat panel's Refresh).
+    &:disabled,
+    &[aria-disabled="true"] {
         cursor: not-allowed;
         background: $buttons-color-background-secondary-disabled;
         color: $buttons-color-text-secondary-disabled;

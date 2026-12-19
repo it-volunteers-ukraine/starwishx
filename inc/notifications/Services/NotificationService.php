@@ -12,6 +12,7 @@ use Notifications\Channels\EmailChannel;
 use Notifications\Channels\NotificationChannelInterface;
 use Notifications\Data\Repositories\NotificationRepository;
 use Shared\Log\Logger;
+use WP_Post;
 
 class NotificationService
 {
@@ -104,10 +105,10 @@ class NotificationService
         $comment      = get_comment($commentId);
         $actorUser    = get_userdata($actorId);
         $contextJson  = wp_json_encode([
-            'post_title'         => get_the_title($post),
+            'post_title'         => self::plainTitle($post),
             'post_url'           => get_permalink($post),
-            'comment_excerpt'    => wp_trim_words($comment->comment_content ?? '', 30, '...'),
-            'actor_display_name' => $actorUser ? $actorUser->display_name : __('Someone', 'starwishx'),
+            'comment_excerpt'    => self::plainText(wp_trim_words($comment->comment_content ?? '', 30, '...')),
+            'actor_display_name' => $actorUser ? self::plainText($actorUser->display_name) : __('Someone', 'starwishx'),
             'rating'             => $context['rating'] ?? 0,
         ]);
 
@@ -203,8 +204,8 @@ class NotificationService
         }
 
         $actorUser = get_userdata($actorId);
-        $actorName = $actorUser ? $actorUser->display_name : __('Someone', 'starwishx');
-        $postTitle = get_the_title($post);
+        $actorName = $actorUser ? self::plainText($actorUser->display_name) : __('Someone', 'starwishx');
+        $postTitle = self::plainTitle($post);
         $postUrl   = (string) get_permalink($post);
 
         // 1) Personal queue — event-scoped dedup
@@ -351,12 +352,12 @@ class NotificationService
 
         $authorId  = (int) $post->post_author;
         $actorUser = $authorId > 0 ? get_userdata($authorId) : null;
-        $actorName = $actorUser ? $actorUser->display_name : __('Someone', 'starwishx');
+        $actorName = $actorUser ? self::plainText($actorUser->display_name) : __('Someone', 'starwishx');
 
         return new OpportunityPendingPayload(
             postId: $postId,
             submittedAt: $submittedAt,
-            postTitle: get_the_title($post),
+            postTitle: self::plainTitle($post),
             postUrl: (string) get_permalink($post),
             previewUrl: get_preview_post_link($postId),
             editUrl: admin_url("post.php?post={$postId}&action=edit"),
@@ -413,7 +414,7 @@ class NotificationService
         }
 
         $contextJson = wp_json_encode([
-            'post_title'         => get_the_title($post),
+            'post_title'         => self::plainTitle($post),
             'post_url'           => (string) get_permalink($post),
             'actor_display_name' => '',  // intentionally anonymous
         ]);
@@ -469,7 +470,7 @@ class NotificationService
         }
 
         $contextJson = wp_json_encode([
-            'post_title'         => get_the_title($post),
+            'post_title'         => self::plainTitle($post),
             'post_url'           => $url,
             'actor_display_name' => '',
         ]);
@@ -507,16 +508,27 @@ class NotificationService
         return array_map('intval', $admins);
     }
 
-    // --- User-facing read methods (consumed by Chat module) ---
-
-    public function getForRecipient(int $userId, int $limit = 15, int $offset = 0): array
+    /**
+     * Text with its HTML entities (&#8211;, &amp;) turned back into characters:
+     * the feed, the emails and Telegram all take plain text.
+     */
+    private static function plainText(string $text): string
     {
-        return $this->repository->fetchForRecipient($userId, $limit, $offset);
+        return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
-    public function countForRecipient(int $userId): int
+    /** A post's title as plain text; get_the_title() returns it ready for HTML. */
+    private static function plainTitle(WP_Post $post): string
     {
-        return $this->repository->countForRecipient($userId);
+        return self::plainText(wp_strip_all_tags(get_the_title($post)));
+    }
+
+    // --- User-facing read methods (consumed by Chat module) ---
+
+    /** @return list<object> */
+    public function getForRecipient(int $userId, int $limit, int $before = PHP_INT_MAX): array
+    {
+        return $this->repository->fetchForRecipient($userId, $limit, $before);
     }
 
     public function countUnreadForRecipient(int $userId): int

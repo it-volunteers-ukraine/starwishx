@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import browserslist from "browserslist";
 import { browserslistToTargets, transform } from "lightningcss";
-import { initAsyncCompiler } from "sass-embedded";
+import { deprecations, initAsyncCompiler } from "sass-embedded";
 import type { AsyncCompiler, Exception } from "sass-embedded";
 import {
   ROOT,
@@ -35,6 +35,15 @@ const graph = new Map<string, Set<string>>();
 
 /** cssModules JSON file -> Map(module key -> { local: scoped name }). */
 const moduleMaps = new Map<string, Map<string, Record<string, string>>>();
+
+/**
+ * What Sass still accepts but will remove later (@import, the global
+ * built-ins, if()...) fails the build: a warning is easy to miss. A Sass
+ * update that deprecates more may therefore need our SCSS fixed first.
+ */
+const fatalDeprecations = Object.values(deprecations).filter(
+  ({ status }) => status === "active",
+);
 
 let compiler: Promise<AsyncCompiler> | undefined;
 /** One long-lived Dart Sass process for the whole run. */
@@ -78,6 +87,7 @@ async function compile(lane: CssLane, entry: string, { prod }: BuildContext) {
     await sass()
   ).compileAsync(abs(entry), {
     loadPaths: (lane.loadPaths ?? []).map(abs),
+    fatalDeprecations,
     sourceMap: !prod,
     sourceMapIncludeSources: !prod,
   });

@@ -106,7 +106,7 @@ export interface NonceFetchOptions {
  * The JSON is checked with `isValid`: a success without the expected body
  * (204, HTML from a proxy) throws. A failed response throws ApiError.
  *
- * The comments, tour and favorites stores use it as is; the Gateway and Launchpad keep
+ * The comments, tour, favorites and chat stores use it as is; the Gateway and Launchpad keep
  * their own (aborts, login-state handling).
  */
 export async function nonceFetch<T>(

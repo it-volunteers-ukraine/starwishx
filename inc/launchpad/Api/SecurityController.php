@@ -120,7 +120,7 @@ final class SecurityController extends AbstractLaunchpadController
         $key = RateLimitPolicy::key($action, (string) $userId);
 
         $message = sprintf(
-            /* translators: 1: action name (e.g., "Password change"), 2: human-readable wait duration */
+            /* translators: 1: action name (e.g. "Password change"), 2: human-readable wait duration */
             __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
             $actionLabel,
             human_time_diff(time(), time() + $window)

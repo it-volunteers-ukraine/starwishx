@@ -129,7 +129,7 @@
     }
 }
 
-// Native <button> reset; the end-of-track state is aria-disabled (view.js).
+// Native <button> reset; the end-of-track state is aria-disabled (view.ts).
 .projects__arrow {
     display: flex;
     align-items: center;
@@ -205,7 +205,7 @@
         scroll-behavior: auto;
     }
 
-    // Mouse drag in progress (view.js): no text selection under the pointer.
+    // Mouse drag in progress (view.ts): no text selection under the pointer.
     &.is-dragging {
         cursor: grabbing;
         user-select: none;

@@ -39,6 +39,7 @@ final class PasswordPolicy
             return new WP_Error(
                 'password_too_short',
                 sprintf(
+                    /* translators: %d: minimum number of characters */
                     __('Password must be at least %d characters long.', 'starwishx'),
                     self::MIN_LENGTH
                 )

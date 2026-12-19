@@ -1,5 +1,10 @@
 <?php
-// File: inc/chat/Services/ActivityService.php
+
+/**
+ * A user's notifications as the feed shows them.
+ *
+ * File: inc/chat/Services/ActivityService.php
+ */
 
 declare(strict_types=1);
 
@@ -7,69 +12,90 @@ namespace Chat\Services;
 
 use Notifications\Services\NotificationService;
 
-class ActivityService
+final class ActivityService
 {
-    private NotificationService $notificationService;
-    private const PER_PAGE = 15;
+    /** Notifications at a time: the first ones with the page, the next over REST. */
+    public const int PER_PAGE = 15;
 
-    public function __construct(NotificationService $notificationService)
-    {
-        $this->notificationService = $notificationService;
-    }
+    /** @var array<int, int> Unread counts by user: several badges ask for the same one. */
+    private array $unreadCounts = [];
+
+    public function __construct(private readonly NotificationService $notifications) {}
 
     /**
-     * Get paginated activity feed for a user.
+     * The user's notifications, newest first.
+     *
+     * @param int $before Only those older than the one with this id ("Load more").
+     * @return array{items: list<array<string, int|string|bool>>, hasMore: bool}
      */
-    public function getActivity(int $userId, int $page = 1, int $perPage = self::PER_PAGE): array
+    public function getActivity(int $userId, int $before = PHP_INT_MAX, int $limit = self::PER_PAGE): array
     {
-        $offset = ($page - 1) * $perPage;
-        $rows   = $this->notificationService->getForRecipient($userId, $perPage, $offset);
-        $total  = $this->notificationService->countForRecipient($userId);
+        // One more than asked for tells whether there are more, without counting them.
+        $rows    = $this->notifications->getForRecipient($userId, $limit + 1, $before);
+        $hasMore = count($rows) > $limit;
+        $rows    = array_slice($rows, 0, $limit);
+
+        // All the avatars' users at once, not a query for each.
+        cache_users(array_unique(array_filter(array_map(intval(...), array_column($rows, 'actor_id')))));
 
         return [
-            'items'      => array_map([$this, 'formatItem'], $rows),
-            'total'      => $total,
-            'page'       => $page,
-            'totalPages' => $total > 0 ? (int) ceil($total / $perPage) : 0,
-            'hasMore'    => ($page * $perPage) < $total,
+            'items'   => array_map(self::formatItem(...), $rows),
+            'hasMore' => $hasMore,
         ];
     }
 
     public function getUnreadCount(int $userId): int
     {
-        return $this->notificationService->countUnreadForRecipient($userId);
+        return $this->unreadCounts[$userId] ??= $this->notifications->countUnreadForRecipient($userId);
     }
 
     public function markRead(int $notificationId, int $userId): bool
     {
-        return $this->notificationService->markRead($notificationId, $userId);
+        unset($this->unreadCounts[$userId]);
+
+        return $this->notifications->markRead($notificationId, $userId);
     }
 
     public function markAllRead(int $userId): int
     {
-        return $this->notificationService->markAllRead($userId);
+        unset($this->unreadCounts[$userId]);
+
+        return $this->notifications->markAllRead($userId);
     }
 
     /**
-     * Format a notification row for the activity feed UI.
-     * Context JSON is captured at enqueue time by NotificationService::handleCommentPosted.
+     * One notification: inc/chat/Assets/types.ts, ActivityItem. Its texts are
+     * plain, as they were when it happened (NotificationService).
+     *
+     * @return array<string, int|string|bool>
      */
-    private function formatItem(object $row): array
+    private static function formatItem(object $row): array
     {
-        $context = json_decode($row->context, true) ?: [];
-        $actorId = (int) $row->actor_id;
+        $context = json_decode($row->context ?? '', true) ?: [];
 
         return [
             'id'             => (int) $row->id,
-            'type'           => $row->type,
-            'isRead'         => (bool) ($row->is_read ?? false),
+            'isRead'         => (bool) $row->is_read,
             'actorName'      => $context['actor_display_name'] ?? '',
-            'actorAvatar'    => get_avatar_url($actorId, ['size' => 40]) ?: '',
+            'actorAvatar'    => get_avatar_url((int) $row->actor_id, ['size' => 40]) ?: '',
+            'action'         => self::action($row->type),
             'postTitle'      => $context['post_title'] ?? '',
             'postUrl'        => $context['post_url'] ?? '',
             'commentExcerpt' => $context['comment_excerpt'] ?? '',
-            'rating'         => (int) ($context['rating'] ?? 0),
-            'createdAt'      => $row->created_at,
+            // Stored in the site's timezone; sent with a zone, as visitors can be in another.
+            'createdAt'      => get_gmt_from_date($row->created_at, DATE_ATOM),
         ];
+    }
+
+    /** What happened, between the actor's name (if it is told) and the post's title. */
+    private static function action(string $type): string
+    {
+        return match ($type) {
+            'comment_reply'                 => __('replied to your review on', 'starwishx'),
+            'opportunity_pending'           => __('submitted a new opportunity for review:', 'starwishx'),
+            'opportunity_published'         => __('Your opportunity has been published:', 'starwishx'),
+            'opportunity_returned_to_draft' => __('Your opportunity needs revisions:', 'starwishx'),
+            default                         => __('left a review on', 'starwishx'),
+        };
     }
 }

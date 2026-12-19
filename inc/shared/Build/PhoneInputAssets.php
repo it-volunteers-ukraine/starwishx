@@ -3,8 +3,9 @@
 /**
  * intl-tel-input, the phone field widget, from jsDelivr at a pinned version.
  *
- * Used by the contact form (ContactCore) and the Launchpad profile
- * (LaunchpadCore). The stores' types for it are in
+ * The Launchpad profile (LaunchpadCore) enqueues it. The contact form
+ * (ContactCore) hands urls() to its store, which loads them once the visitor
+ * is near the form. The stores' types for it, and that loader, are in
  * inc/shared/Assets/phone-widget.ts: check them when changing VERSION.
  *
  * Pinned, not @latest: 27.0 moved the build/ files (they 404 from 27 on),
@@ -23,20 +24,35 @@ final class PhoneInputAssets
 
     private const string HANDLE = 'intl-tel-input';
 
-    /** Register (once) and enqueue the widget's CSS and its all-in-one JS (with utils). */
-    public static function enqueue(): void
+    /**
+     * The widget's all-in-one script (with utils) and its stylesheet.
+     *
+     * @return array{script: string, style: string}
+     */
+    public static function urls(): array
     {
         $base = 'https://cdn.jsdelivr.net/npm/intl-tel-input@' . self::VERSION . '/build';
 
+        return [
+            'script' => "{$base}/js/intlTelInputWithUtils.min.js",
+            'style'  => "{$base}/css/intlTelInput.min.css",
+        ];
+    }
+
+    /** Register (once) and enqueue both. */
+    public static function enqueue(): void
+    {
+        $urls = self::urls();
+
         if (! wp_style_is(self::HANDLE, 'registered')) {
-            wp_register_style(self::HANDLE, "{$base}/css/intlTelInput.min.css", [], self::VERSION);
+            wp_register_style(self::HANDLE, $urls['style'], [], self::VERSION);
         }
         wp_enqueue_style(self::HANDLE);
 
         if (! wp_script_is(self::HANDLE, 'registered')) {
             wp_register_script(
                 self::HANDLE,
-                "{$base}/js/intlTelInputWithUtils.min.js",
+                $urls['script'],
                 [],
                 self::VERSION,
                 [

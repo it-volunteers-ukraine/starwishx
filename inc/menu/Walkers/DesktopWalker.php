@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Desktop header menu walker.
+ * Desktop header menu: the top level, and submenus of picture tiles that open
+ * on hover and keyboard focus (src/scss/components/header/_menu.scss).
  *
- * Renders the main navigation with submenu background images (ACF)
- * and chevron icons for parent items.
+ * Two levels: header.php passes 'depth' => 2.
  *
  * File: inc/menu/Walkers/DesktopWalker.php
  */
@@ -13,64 +13,29 @@ declare(strict_types=1);
 
 namespace Menu\Walkers;
 
-class DesktopWalker extends \Walker_Nav_Menu
+final class DesktopWalker extends HeaderWalker
 {
-    public function start_lvl(&$output, $depth = 0, $args = null)
+    #[\Override]
+    public function start_lvl(&$output, $depth = 0, $args = null): void
     {
-        if ($depth === 0) {
-            $output .= '<ul class="sub-menu">';
-        }
+        $output .= '<ul class="sub-menu">';
     }
 
-    public function end_lvl(&$output, $depth = 0, $args = null)
+    #[\Override]
+    public function start_el(&$output, $data_object, $depth = 0, $args = null, $current_object_id = 0): void
     {
-        if ($depth === 0) {
-            $output .= '</ul>';
-        }
-    }
+        $output .= $this->openItem($data_object, $depth, $args)
+            . $this->openLink($data_object, 'submenu-link');
 
-    public function start_el(&$output, $item, $depth = 0, $args = null, $id = 0)
-    {
-        $classes = empty($item->classes) ? [] : (array) $item->classes;
-        $classes = apply_filters('nav_menu_css_class', array_filter($classes), $item, $args);
-
-        $class_names = implode(' ', $classes);
-
-        $output .= '<li class="' . esc_attr($class_names) . '">';
-
-        $auth_attr = '';
-        if (!empty($item->menu_auth_gate) && !is_user_logged_in()) {
-            $auth_attr = ' data-menu-auth data-wp-on--click="actions.handleAuthGate"';
-        }
-
-        $output .= '<a class="submenu-link" href="' . esc_url($item->url) . '"' . $auth_attr . '>';
-
-        if ($depth === 1 && ($img_id = get_field('images', $item))) {
-            // Semantic: figure > picture > img + figcaption
-            // alt="" because figcaption provides the accessible name (avoids double announcement)
-            $output .= '<figure class="submenu-figure">';
-            $output .= '<picture>';
-            $output .= wp_get_attachment_image($img_id, 'medium_large', false, [
-                'class'   => 'submenu-bg-image',
-                'loading' => 'lazy',
-                'alt'     => '',
-            ]);
-            $output .= '</picture>';
-            $output .= '<figcaption class="submenu-text">' . esc_html($item->title) . '</figcaption>';
-            $output .= '</figure>';
+        if ($depth > 0) {
+            $output .= $this->tile($data_object);
         } else {
-            $output .= '<span class="submenu-text">' . $item->title . '</span>';
-        }
-
-        if ($depth === 0 && in_array('has-children', $classes, true)) {
-            $output .= sw_svg('icon-arrows', 24, class: 'arrow-icon');
+            $output .= '<span class="submenu-text">' . esc_html($data_object->title) . '</span>';
+            if ($this->has_children) {
+                $output .= sw_svg('icon-arrows', 24, class: 'arrow-icon');
+            }
         }
 
         $output .= '</a>';
-    }
-
-    public function end_el(&$output, $item, $depth = 0, $args = null)
-    {
-        $output .= '</li>';
     }
 }

@@ -7,13 +7,13 @@
  * facade is a real <button>, so Enter/Space need no handler. No Interactivity
  * API, no imports — a few hundred bytes for a single interaction.
  *
- * File: inc/blocks/video-text/view.js
+ * File: inc/blocks/video-text/view.ts
  */
 
 const ROOT = ".video-text";
 const FACADE = ".video-text__facade";
 
-function play(facade) {
+function play(facade: HTMLElement): void {
   const src = facade.dataset.embedUrl;
   if (!src) return;
 
@@ -33,7 +33,8 @@ function play(facade) {
 
 document.querySelectorAll(ROOT).forEach((root) => {
   root.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
     const facade = event.target.closest(FACADE);
-    if (facade && root.contains(facade)) play(facade);
+    if (facade instanceof HTMLElement && root.contains(facade)) play(facade);
   });
 });

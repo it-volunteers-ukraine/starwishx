@@ -69,10 +69,6 @@
                             align-items: flex-end;
                         }
 
-                        &__share {
-                            @extend %single-share;
-                        }
-
                         .opportunity-badges {
                             display: flex;
                             flex-flow: column wrap;

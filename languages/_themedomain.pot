@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T13:15:46+00:00\n"
+"POT-Creation-Date: 2026-12-19T12:53:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: starwishx\n"
@@ -119,14 +119,14 @@ msgid "Search by keyword..."
 msgstr ""
 
 #: archive-opportunity.php:204
-#: header.php:103
-#: inc/launchpad/Panels/OpportunitiesPanel.php:965
+#: header.php:102
+#: inc/launchpad/Panels/OpportunitiesPanel.php:978
 #: template-parts/element-popup.php:52
 msgid "Close"
 msgstr ""
 
 #: archive-opportunity.php:221
-#: header.php:111
+#: header.php:110
 #: templates/single-opportunity.php:230
 #: templates/single-project.php:175
 msgid "Hi!"
@@ -153,6 +153,10 @@ msgstr ""
 
 #: archive-project.php:107
 msgid "No projects found."
+msgstr ""
+
+#: footer.php:42
+msgid "Footer menu"
 msgstr ""
 
 #: footer.php:90
@@ -190,7 +194,7 @@ msgid "Footer"
 msgstr ""
 
 #: functions.php:204
-#: functions.php:231
+#: functions.php:216
 #: inc/listing/Api/MainController.php:70
 #: inc/listing/Api/MainController.php:137
 #: inc/shared/Breadcrumbs/Trail.php:80
@@ -198,22 +202,30 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: functions.php:215
-#: template-parts/control-header-translate.php:32
-msgid "Language"
+#: header.php:29
+msgid "Menu"
 msgstr ""
 
-#: header.php:114
+#: header.php:34
+msgid "Close menu"
+msgstr ""
+
+#: header.php:41
+#: header.php:61
+msgid "Main menu"
+msgstr ""
+
+#: header.php:113
 msgid "Register or log in to your account to add an opportunity."
 msgstr ""
 
-#: header.php:120
+#: header.php:119
 #: template-parts/control-header-auth.php:38
 #: template-parts/element-popup.php:69
 msgid "Login"
 msgstr ""
 
-#: header.php:123
+#: header.php:122
 #: inc/gateway/Forms/RegisterForm.php:78
 #: template-parts/element-popup.php:72
 msgid "Register"
@@ -405,112 +417,96 @@ msgstr ""
 msgid "Play video"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:55
-#: inc/favorites/Services/FavoritesService.php:139
-#: inc/listing/Api/MainController.php:49
-msgid "Page"
+#: inc/chat/Api/ActivityController.php:47
+msgid "Notification ID"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:64
+#: inc/chat/Api/ActivityController.php:59
 #: inc/favorites/Api/FavoritesController.php:69
 msgid "Per page"
 msgstr ""
 
-#: inc/chat/Api/ActivityController.php:79
-msgid "Notification ID"
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:127
-msgid "Notification not found."
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:162
-msgid "Notification changes"
-msgstr ""
-
-#: inc/chat/Api/ActivityController.php:177
+#: inc/chat/Api/ActivityController.php:87
 msgid "Activity feed"
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:96
+#: inc/chat/Api/ActivityController.php:115
+msgid "Notification not found."
+msgstr ""
+
+#: inc/chat/Api/ActivityController.php:144
+msgid "Notification changes"
+msgstr ""
+
+#: inc/chat/Core/ChatCore.php:83
 msgid "Failed to load activity."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:97
+#: inc/chat/Core/ChatCore.php:84
 msgid "Failed to mark as read."
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:98
-msgid "left a review on"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:99
-msgid "replied to your review on"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:100
-msgid "submitted a new opportunity for review:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:101
-msgid "Your opportunity has been published:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:102
-msgid "Your opportunity needs revisions:"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:103
-msgid "No notifications yet."
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:105
+#: inc/chat/Core/ChatCore.php:85
 msgid "just now"
 msgstr ""
 
-#: inc/chat/Core/ChatCore.php:106
-#, php-format
-msgid "%d min ago"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:107
-#, php-format
-msgid "%d hr ago"
-msgstr ""
-
-#: inc/chat/Core/ChatCore.php:108
-#, php-format
-msgid "%d days ago"
-msgstr ""
-
-#: inc/chat/Panels/ChatPanel.php:27
+#: inc/chat/Panels/ChatPanel.php:30
 msgid "Chat"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:57
+#: inc/chat/Panels/ChatPanel.php:54
 msgid "Activity"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:63
+#: inc/chat/Panels/ChatPanel.php:61
 msgid "Mark all read"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:68
+#: inc/chat/Panels/ChatPanel.php:66
 msgid "Refresh"
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:80
+#: inc/chat/Panels/ChatPanel.php:79
 #: inc/launchpad/Panels/FavoritesPanel.php:77
-#: inc/launchpad/Panels/OpportunitiesPanel.php:377
+#: inc/launchpad/Panels/OpportunitiesPanel.php:380
 #: template-parts/comments-interactive.php:371
 msgid "Loading..."
 msgstr ""
 
-#: inc/chat/Panels/ChatPanel.php:134
+#: inc/chat/Panels/ChatPanel.php:86
+msgid "No notifications yet."
+msgstr ""
+
+#: inc/chat/Panels/ChatPanel.php:121
+#: inc/chat/Panels/ChatPanel.php:125
+msgid "Mark as read"
+msgstr ""
+
+#: inc/chat/Panels/ChatPanel.php:139
 #: inc/launchpad/Panels/FavoritesPanel.php:149
-#: inc/launchpad/Panels/OpportunitiesPanel.php:495
+#: inc/launchpad/Panels/OpportunitiesPanel.php:498
 #: inc/listing/Core/ResultsGrid.php:93
 msgid "Load More"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:94
+msgid "replied to your review on"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:95
+msgid "submitted a new opportunity for review:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:96
+msgid "Your opportunity has been published:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:97
+msgid "Your opportunity needs revisions:"
+msgstr ""
+
+#: inc/chat/Services/ActivityService.php:98
+msgid "left a review on"
 msgstr ""
 
 #: inc/comments/Api/CommentsController.php:58
@@ -528,9 +524,7 @@ msgstr ""
 msgid "Post not found."
 msgstr ""
 
-#. translators: 1: action name, 2: human-readable wait duration
-#. translators: 1: action name (e.g., "Password change"), 2: human-readable wait duration
-#. translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration
+#. translators: 1: action name (e.g. "Password change"), 2: human-readable wait duration
 #: inc/comments/Api/CommentsController.php:232
 #: inc/launchpad/Api/SecurityController.php:124
 #: inc/shared/Core/AbstractApiController.php:332
@@ -640,8 +634,8 @@ msgstr ""
 #: inc/contact/Channels/TelegramChannel.php:82
 #: inc/gateway/Api/RegisterController.php:56
 #: inc/launchpad/Api/ProfileController.php:166
-#: inc/launchpad/Panels/ProfilePanel.php:143
-#: inc/launchpad/Panels/ProfilePanel.php:221
+#: inc/launchpad/Panels/ProfilePanel.php:145
+#: inc/launchpad/Panels/ProfilePanel.php:223
 #: template-parts/contact-section.php:84
 msgid "Email"
 msgstr ""
@@ -650,8 +644,8 @@ msgstr ""
 #: inc/contact/Channels/EmailChannel.php:60
 #: inc/contact/Channels/TelegramChannel.php:80
 #: inc/launchpad/Api/ProfileController.php:124
-#: inc/launchpad/Panels/ProfilePanel.php:159
-#: inc/launchpad/Panels/ProfilePanel.php:213
+#: inc/launchpad/Panels/ProfilePanel.php:161
+#: inc/launchpad/Panels/ProfilePanel.php:215
 #: template-parts/contact-section.php:76
 msgid "Phone"
 msgstr ""
@@ -689,7 +683,7 @@ msgid "Message sent successfully!"
 msgstr ""
 
 #: inc/contact/Api/ContactController.php:231
-#: inc/shared/Policy/PasswordPolicy.php:115
+#: inc/shared/Policy/PasswordPolicy.php:116
 msgid "Please enter a valid email address"
 msgstr ""
 
@@ -787,6 +781,11 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
+#: inc/favorites/Services/FavoritesService.php:139
+#: inc/listing/Api/MainController.php:49
+msgid "Page"
+msgstr ""
+
 #: inc/gateway/Api/AuthController.php:39
 #: inc/gateway/Api/PasswordController.php:67
 #: inc/gateway/Api/RegisterController.php:45
@@ -850,7 +849,7 @@ msgid "Password"
 msgstr ""
 
 #: inc/gateway/Forms/LoginForm.php:115
-#: inc/launchpad/Panels/ProfilePanel.php:476
+#: inc/launchpad/Panels/ProfilePanel.php:478
 msgid "Log In"
 msgstr ""
 
@@ -962,7 +961,7 @@ msgid "Your new password has been pre-generated. You can modify it or generate a
 msgstr ""
 
 #: inc/gateway/Forms/ResetPasswordForm.php:60
-#: inc/launchpad/Panels/ProfilePanel.php:425
+#: inc/launchpad/Panels/ProfilePanel.php:427
 msgid "New Password"
 msgstr ""
 
@@ -971,7 +970,7 @@ msgid "Generate New Password"
 msgstr ""
 
 #: inc/gateway/Forms/ResetPasswordForm.php:91
-#: inc/launchpad/Panels/ProfilePanel.php:441
+#: inc/launchpad/Panels/ProfilePanel.php:443
 msgid "Generating..."
 msgstr ""
 
@@ -980,7 +979,7 @@ msgid "Save Password"
 msgstr ""
 
 #: inc/gateway/Forms/ResetPasswordForm.php:102
-#: inc/launchpad/Panels/ProfilePanel.php:396
+#: inc/launchpad/Panels/ProfilePanel.php:398
 msgid "Saving..."
 msgstr ""
 
@@ -1008,30 +1007,33 @@ msgstr ""
 msgid "Someone has requested a password reset for the following account:"
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:62
+#. translators: %s: site name
+#: inc/gateway/Services/PasswordResetService.php:63
 #, php-format
 msgid "Site Name: %s"
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:63
+#. translators: %s: username
+#: inc/gateway/Services/PasswordResetService.php:65
 #, php-format
 msgid "Username: %s"
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:64
+#: inc/gateway/Services/PasswordResetService.php:66
 msgid "If this was a mistake, ignore this email and nothing will happen."
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:65
+#: inc/gateway/Services/PasswordResetService.php:67
 msgid "To reset your password, visit the following address:"
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:68
+#. translators: %s: site name
+#: inc/gateway/Services/PasswordResetService.php:71
 #, php-format
 msgid "[%s] Password Reset"
 msgstr ""
 
-#: inc/gateway/Services/PasswordResetService.php:96
+#: inc/gateway/Services/PasswordResetService.php:99
 msgid "This link is invalid or expired. Please request a new one."
 msgstr ""
 
@@ -1048,21 +1050,23 @@ msgstr ""
 msgid "This email is already registered."
 msgstr ""
 
-#: inc/gateway/Services/RegisterService.php:128
+#. translators: %s: site name
+#: inc/gateway/Services/RegisterService.php:129
 #, php-format
 msgid "[%s] Activate Your Account"
 msgstr ""
 
-#: inc/gateway/Services/RegisterService.php:130
+#. translators: %s: username
+#: inc/gateway/Services/RegisterService.php:132
 #, php-format
 msgid "Welcome, %s!"
 msgstr ""
 
-#: inc/gateway/Services/RegisterService.php:131
+#: inc/gateway/Services/RegisterService.php:133
 msgid "To complete your registration and set your password, click the link below:"
 msgstr ""
 
-#: inc/gateway/Services/RegisterService.php:133
+#: inc/gateway/Services/RegisterService.php:135
 msgid "If you did not request this, please ignore this email."
 msgstr ""
 
@@ -1088,12 +1092,12 @@ msgid "File upload"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:72
-#: inc/launchpad/Panels/OpportunitiesPanel.php:521
+#: inc/launchpad/Panels/OpportunitiesPanel.php:524
 msgid "Opportunity Title"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:82
-#: inc/launchpad/Panels/OpportunitiesPanel.php:546
+#: inc/launchpad/Panels/OpportunitiesPanel.php:554
 msgid "Company"
 msgstr ""
 
@@ -1106,7 +1110,7 @@ msgid "End date"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:101
-#: inc/launchpad/Panels/OpportunitiesPanel.php:173
+#: inc/launchpad/Panels/OpportunitiesPanel.php:176
 #: inc/tour/Scenarios/OpportunityFormScenario.php:99
 msgid "Categories"
 msgstr ""
@@ -1120,15 +1124,15 @@ msgid "Locations"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:140
-#: inc/launchpad/Panels/OpportunitiesPanel.php:583
+#: inc/launchpad/Panels/OpportunitiesPanel.php:591
 #: templates/single-opportunity.php:172
 #: templates/single-opportunity.php:181
 msgid "Link"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:147
-#: inc/launchpad/Panels/OpportunitiesPanel.php:179
-#: inc/launchpad/Panels/OpportunitiesPanel.php:784
+#: inc/launchpad/Panels/OpportunitiesPanel.php:182
+#: inc/launchpad/Panels/OpportunitiesPanel.php:792
 #: inc/listing/Enums/Taxonomy.php:38
 #: inc/listing/Filters/BeneficiariesFilter.php:26
 #: inc/tour/Scenarios/OpportunityFormScenario.php:109
@@ -1137,26 +1141,26 @@ msgid "Beneficiaries"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:156
-#: inc/launchpad/Panels/OpportunitiesPanel.php:809
-#: inc/launchpad/Panels/ProfilePanel.php:360
+#: inc/launchpad/Panels/OpportunitiesPanel.php:817
+#: inc/launchpad/Panels/ProfilePanel.php:362
 #: inc/tour/Scenarios/OpportunityFormScenario.php:119
 #: inc/blocks/accordion-opportunities/editor/item.js:96
 msgid "Description"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:164
-#: inc/launchpad/Panels/OpportunitiesPanel.php:826
+#: inc/launchpad/Panels/OpportunitiesPanel.php:839
 #: templates/single-opportunity.php:161
 msgid "Requirements"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:172
-#: inc/launchpad/Panels/OpportunitiesPanel.php:839
+#: inc/launchpad/Panels/OpportunitiesPanel.php:852
 msgid "Details"
 msgstr ""
 
 #: inc/launchpad/Api/OpportunitiesController.php:183
-#: inc/launchpad/Panels/OpportunitiesPanel.php:592
+#: inc/launchpad/Panels/OpportunitiesPanel.php:600
 msgid "Application Form URL"
 msgstr ""
 
@@ -1211,7 +1215,7 @@ msgid "Last name"
 msgstr ""
 
 #: inc/launchpad/Api/ProfileController.php:91
-#: inc/launchpad/Panels/ProfilePanel.php:273
+#: inc/launchpad/Panels/ProfilePanel.php:275
 msgid "Nickname"
 msgstr ""
 
@@ -1224,7 +1228,7 @@ msgid "Website URL"
 msgstr ""
 
 #: inc/launchpad/Api/ProfileController.php:115
-#: inc/launchpad/Panels/ProfilePanel.php:173
+#: inc/launchpad/Panels/ProfilePanel.php:175
 msgid "Bio"
 msgstr ""
 
@@ -1233,16 +1237,14 @@ msgid "Phone country"
 msgstr ""
 
 #: inc/launchpad/Api/ProfileController.php:140
-#: inc/launchpad/Panels/ProfilePanel.php:163
-#: inc/launchpad/Panels/ProfilePanel.php:336
-#: template-parts/social-share.php:81
-#: template-parts/social-share.php:83
+#: inc/launchpad/Panels/ProfilePanel.php:165
+#: inc/launchpad/Panels/ProfilePanel.php:338
 msgid "Telegram"
 msgstr ""
 
 #: inc/launchpad/Api/ProfileController.php:148
-#: inc/launchpad/Panels/ProfilePanel.php:167
-#: inc/launchpad/Panels/ProfilePanel.php:285
+#: inc/launchpad/Panels/ProfilePanel.php:169
+#: inc/launchpad/Panels/ProfilePanel.php:287
 #: inc/tour/Scenarios/OpportunityFormScenario.php:79
 msgid "Organization"
 msgstr ""
@@ -1361,8 +1363,8 @@ msgid "View"
 msgstr ""
 
 #: inc/launchpad/Panels/FavoritesPanel.php:133
-#: inc/launchpad/Panels/OpportunitiesPanel.php:683
-#: inc/launchpad/Panels/OpportunitiesPanel.php:913
+#: inc/launchpad/Panels/OpportunitiesPanel.php:691
+#: inc/launchpad/Panels/OpportunitiesPanel.php:926
 msgid "Remove"
 msgstr ""
 
@@ -1375,324 +1377,329 @@ msgstr ""
 msgid "Title is required."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:153
+#. translators: %d: minimum number of characters
+#: inc/launchpad/Panels/OpportunitiesPanel.php:154
 #: inc/launchpad/Services/OpportunitiesService.php:787
 #, php-format
 msgid "Title must be at least %d characters."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:156
-#: inc/launchpad/Services/OpportunitiesService.php:809
+#: inc/launchpad/Panels/OpportunitiesPanel.php:157
+#: inc/launchpad/Services/OpportunitiesService.php:810
 msgid "Company is required."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:158
-#: inc/launchpad/Services/OpportunitiesService.php:812
+#. translators: %d: minimum number of characters
+#: inc/launchpad/Panels/OpportunitiesPanel.php:160
+#: inc/launchpad/Services/OpportunitiesService.php:813
 #, php-format
 msgid "Company must be at least %d characters."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:161
-#: inc/launchpad/Services/OpportunitiesService.php:817
+#: inc/launchpad/Panels/OpportunitiesPanel.php:163
+#: inc/launchpad/Services/OpportunitiesService.php:818
 msgid "Source link is required."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:162
-#: inc/launchpad/Services/OpportunitiesService.php:798
+#: inc/launchpad/Panels/OpportunitiesPanel.php:164
+#: inc/launchpad/Services/OpportunitiesService.php:799
 msgid "Description is required."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:164
-#: inc/launchpad/Services/OpportunitiesService.php:801
+#. translators: %d: minimum number of characters
+#: inc/launchpad/Panels/OpportunitiesPanel.php:167
+#: inc/launchpad/Services/OpportunitiesService.php:802
 #, php-format
 msgid "Description must be at least %d characters."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:167
-#: inc/launchpad/Services/OpportunitiesService.php:823
+#: inc/launchpad/Panels/OpportunitiesPanel.php:170
+#: inc/launchpad/Services/OpportunitiesService.php:824
 msgid "At least one category is required."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:168
-#: inc/launchpad/Services/OpportunitiesService.php:829
+#: inc/launchpad/Panels/OpportunitiesPanel.php:171
+#: inc/launchpad/Services/OpportunitiesService.php:830
 msgid "At least one beneficiary type is required."
 msgstr ""
 
 #. translators: 1: field name, 2: maximum allowed item count
-#: inc/launchpad/Panels/OpportunitiesPanel.php:172
-#: inc/launchpad/Panels/OpportunitiesPanel.php:178
+#: inc/launchpad/Panels/OpportunitiesPanel.php:175
+#: inc/launchpad/Panels/OpportunitiesPanel.php:181
 #: inc/shared/Validation/RestArg.php:59
 #, php-format
 msgid "%1$s: maximum %2$d items allowed."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:182
+#: inc/launchpad/Panels/OpportunitiesPanel.php:185
 msgid "End date cannot be before start date."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:183
+#: inc/launchpad/Panels/OpportunitiesPanel.php:186
 #: inc/launchpad/Services/MediaService.php:34
 msgid "File is too large. Max 5MB."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:196
+#: inc/launchpad/Panels/OpportunitiesPanel.php:199
 msgid "New Opportunity"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:197
+#: inc/launchpad/Panels/OpportunitiesPanel.php:200
 msgid "Edit Opportunity"
 msgstr ""
 
 #. translators: %d: number of selected categories in one category group
-#: inc/launchpad/Panels/OpportunitiesPanel.php:201
+#: inc/launchpad/Panels/OpportunitiesPanel.php:204
 #, php-format
 msgid "%d selected"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:237
+#: inc/launchpad/Panels/OpportunitiesPanel.php:240
 msgid "if opportynity for Oblast"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:238
+#: inc/launchpad/Panels/OpportunitiesPanel.php:241
 msgid "Kyivska, Lvivska..."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:241
+#: inc/launchpad/Panels/OpportunitiesPanel.php:244
 msgid "if for Raion, District, Hromada"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:242
+#: inc/launchpad/Panels/OpportunitiesPanel.php:245
 msgid "Buchanskyi r-n, Dolynska tg.."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:245
+#: inc/launchpad/Panels/OpportunitiesPanel.php:248
 msgid "if for City, Settlement, City district"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:246
+#: inc/launchpad/Panels/OpportunitiesPanel.php:249
 msgid "Bucha c., Vesele v., Obolon..."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:252
+#: inc/launchpad/Panels/OpportunitiesPanel.php:255
 msgid "Compact list"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:253
+#: inc/launchpad/Panels/OpportunitiesPanel.php:256
 msgid "Cards"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:254
+#: inc/launchpad/Panels/OpportunitiesPanel.php:257
 msgid "Grid"
 msgstr ""
 
 #. translators: %d: maximum number of options that can be selected
-#: inc/launchpad/Panels/OpportunitiesPanel.php:260
+#: inc/launchpad/Panels/OpportunitiesPanel.php:263
 #, php-format
 msgid "(max. %d)"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:278
+#: inc/launchpad/Panels/OpportunitiesPanel.php:281
 msgid "Post an Opportunity"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:280
+#: inc/launchpad/Panels/OpportunitiesPanel.php:283
 msgid "To publish an opportunity, we need a bit more information about you. Please complete your profile with your name and contact phone number."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:281
+#: inc/launchpad/Panels/OpportunitiesPanel.php:284
 msgid "This helps keep the platform safe and easy to use for everyone, and it makes it easier for interested people to reach out to you about your opportunity."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:282
+#: inc/launchpad/Panels/OpportunitiesPanel.php:285
 msgid "When you publish opportunities, you are doing more than sharing information — you are helping others find support, new chances, and a way through difficult times. Every action you take here can make a real difference for someone."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:283
+#: inc/launchpad/Panels/OpportunitiesPanel.php:286
 msgid "It only takes a few minutes to complete your profile, but it can greatly increase trust in your opportunities and make them more effective."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:288
+#: inc/launchpad/Panels/OpportunitiesPanel.php:291
 msgid "Fill Profile"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:308
+#: inc/launchpad/Panels/OpportunitiesPanel.php:311
 msgid "Opportunities List"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:309
+#: inc/launchpad/Panels/OpportunitiesPanel.php:312
 msgid "You can add new opportunities, edit existing ones, and submit them for review. All opportunity data is reviewed and moderated by the site administration team before being approved for publication or rejected. Please contact the site staff if you have any questions."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:326
+#: inc/launchpad/Panels/OpportunitiesPanel.php:329
 msgid "Filter by status:"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:341
+#: inc/launchpad/Panels/OpportunitiesPanel.php:344
 msgid "Layout"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:367
+#: inc/launchpad/Panels/OpportunitiesPanel.php:370
 msgid "Add New"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:382
+#: inc/launchpad/Panels/OpportunitiesPanel.php:385
 msgid "No opportunities yet."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:387
+#: inc/launchpad/Panels/OpportunitiesPanel.php:390
 msgid "No opportunities match the selected statuses."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:420
 #: inc/launchpad/Panels/OpportunitiesPanel.php:423
+#: inc/launchpad/Panels/OpportunitiesPanel.php:426
 #: templates/single-opportunity.php:90
 msgid "Lasts"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:421
+#: inc/launchpad/Panels/OpportunitiesPanel.php:424
 #: templates/single-opportunity.php:92
 msgid "from"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:423
+#: inc/launchpad/Panels/OpportunitiesPanel.php:426
 #: templates/single-opportunity.php:98
 msgid "to"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:429
+#: inc/launchpad/Panels/OpportunitiesPanel.php:432
 msgid "Finished"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:440
+#: inc/launchpad/Panels/OpportunitiesPanel.php:443
 msgid "Created"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:460
+#: inc/launchpad/Panels/OpportunitiesPanel.php:463
 #: inc/launchpad/Panels/StatsPanel.php:68
 #: inc/listing/Core/ResultsGrid.php:213
 msgid "Comments"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:475
-#: inc/launchpad/Panels/OpportunitiesPanel.php:944
-#: inc/launchpad/Panels/OpportunitiesPanel.php:973
+#: inc/launchpad/Panels/OpportunitiesPanel.php:478
+#: inc/launchpad/Panels/OpportunitiesPanel.php:957
+#: inc/launchpad/Panels/OpportunitiesPanel.php:986
 msgid "Submit for Review"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:483
+#: inc/launchpad/Panels/OpportunitiesPanel.php:486
 #: template-parts/comments-interactive.php:182
 #: template-parts/comments-interactive.php:276
 msgid "Edit"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:513
-#: inc/launchpad/Panels/OpportunitiesPanel.php:949
+#: inc/launchpad/Panels/OpportunitiesPanel.php:516
+#: inc/launchpad/Panels/OpportunitiesPanel.php:962
 #: inc/tour/Core/TourCore.php:160
 msgid "Back"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:524
+#. translators: 1: minimum, 2: maximum number of characters
+#: inc/launchpad/Panels/OpportunitiesPanel.php:529
 #, php-format
 msgid "Add title min %1$d, max %2$d characters"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:542
+#: inc/launchpad/Panels/OpportunitiesPanel.php:550
 msgid "Opportunity Info"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:556
+#: inc/launchpad/Panels/OpportunitiesPanel.php:564
 msgid "Start Date"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:561
-#: inc/launchpad/Panels/OpportunitiesPanel.php:573
+#: inc/launchpad/Panels/OpportunitiesPanel.php:569
+#: inc/launchpad/Panels/OpportunitiesPanel.php:581
 msgid "Open calendar"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:567
+#: inc/launchpad/Panels/OpportunitiesPanel.php:575
 msgid "End Date"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:602
+#: inc/launchpad/Panels/OpportunitiesPanel.php:610
 #: inc/listing/Filters/CountryFilter.php:35
 msgid "Country"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:617
+#: inc/launchpad/Panels/OpportunitiesPanel.php:625
 msgid "Select Country"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:628
+#: inc/launchpad/Panels/OpportunitiesPanel.php:636
 msgid "Search country..."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:629
+#: inc/launchpad/Panels/OpportunitiesPanel.php:637
 msgid "Search country"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:646
+#: inc/launchpad/Panels/OpportunitiesPanel.php:654
 msgid "No countries match your search."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:668
+#: inc/launchpad/Panels/OpportunitiesPanel.php:676
 msgid "Not necessary. Only if you want to point that your opportunity is available for particular locations: City, District, Hromada, etc."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:732
+#: inc/launchpad/Panels/OpportunitiesPanel.php:740
 msgid "If you want you coud to select the required administrative level. If the opportunity is provided throughout the Oblast - select from (1) Oblast, if the opportunity is for a district or community - select from (2) District, if the opportunity concerns a city or village select the required City or Village from (3)."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:736
+#: inc/launchpad/Panels/OpportunitiesPanel.php:744
 msgid "Opportunity Category"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:812
+#: inc/launchpad/Panels/OpportunitiesPanel.php:820
 msgid "Describe the opportunity"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:815
+#. translators: 1: minimum, 2: maximum number of characters
+#: inc/launchpad/Panels/OpportunitiesPanel.php:825
 #, php-format
 msgid "Add information about the opportunity. Describe the essence. Min %1$d, max %2$d characters"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:851
+#: inc/launchpad/Panels/OpportunitiesPanel.php:864
 msgid "required fields"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:857
+#: inc/launchpad/Panels/OpportunitiesPanel.php:870
 #: templates/single-opportunity.php:200
 msgid "Document"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:872
+#: inc/launchpad/Panels/OpportunitiesPanel.php:885
 msgid "Attach File"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:900
+#: inc/launchpad/Panels/OpportunitiesPanel.php:913
 msgid "Pending Save"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:921
+#: inc/launchpad/Panels/OpportunitiesPanel.php:934
 msgid "Format (PDF, DOCX). Max size 5Mb."
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:935
+#: inc/launchpad/Panels/OpportunitiesPanel.php:948
 msgid "Save Draft"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:976
+#: inc/launchpad/Panels/OpportunitiesPanel.php:989
 msgid "Submit your changes and request a review from the moderation team?"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:984
+#: inc/launchpad/Panels/OpportunitiesPanel.php:997
 msgid "Submit"
 msgstr ""
 
-#: inc/launchpad/Panels/OpportunitiesPanel.php:988
-#: inc/launchpad/Panels/ProfilePanel.php:401
-#: inc/launchpad/Panels/ProfilePanel.php:451
-#: inc/launchpad/Panels/ProfilePanel.php:540
-#: inc/launchpad/Panels/ProfilePanel.php:594
+#: inc/launchpad/Panels/OpportunitiesPanel.php:1001
+#: inc/launchpad/Panels/ProfilePanel.php:403
+#: inc/launchpad/Panels/ProfilePanel.php:453
+#: inc/launchpad/Panels/ProfilePanel.php:542
+#: inc/launchpad/Panels/ProfilePanel.php:596
 #: template-parts/comments-interactive.php:114
 #: template-parts/comments-interactive.php:226
 #: template-parts/comments-interactive.php:304
@@ -1708,186 +1715,188 @@ msgstr ""
 msgid "Only letters, spaces, hyphens, and apostrophes allowed."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:66
+#. translators: %d: minimum number of characters
+#: inc/launchpad/Panels/ProfilePanel.php:67
 #: inc/shared/Policy/UsernamePolicy.php:88
 #, php-format
 msgid "Must be at least %d characters."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:70
+#. translators: %d: maximum number of characters
+#: inc/launchpad/Panels/ProfilePanel.php:72
 #: inc/shared/Policy/UsernamePolicy.php:96
 #, php-format
 msgid "Must not exceed %d characters."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:118
+#: inc/launchpad/Panels/ProfilePanel.php:120
 msgid "Profile Information"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:119
+#: inc/launchpad/Panels/ProfilePanel.php:121
 msgid "View/edit personal information, change password"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:147
+#: inc/launchpad/Panels/ProfilePanel.php:149
 msgid "Login name"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:170
-#: inc/launchpad/Panels/ProfilePanel.php:347
+#: inc/launchpad/Panels/ProfilePanel.php:172
+#: inc/launchpad/Panels/ProfilePanel.php:349
 msgid "Website"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:181
+#: inc/launchpad/Panels/ProfilePanel.php:183
 msgid "Edit Profile"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:185
+#: inc/launchpad/Panels/ProfilePanel.php:187
 msgid "Change Password"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:200
+#: inc/launchpad/Panels/ProfilePanel.php:202
 msgid "First Name"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:202
+#: inc/launchpad/Panels/ProfilePanel.php:204
 msgid "e.g. Jane"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:226
-#: inc/launchpad/Panels/ProfilePanel.php:229
-#: inc/launchpad/Panels/ProfilePanel.php:492
-#: inc/launchpad/Panels/ProfilePanel.php:532
+#: inc/launchpad/Panels/ProfilePanel.php:228
+#: inc/launchpad/Panels/ProfilePanel.php:231
+#: inc/launchpad/Panels/ProfilePanel.php:494
+#: inc/launchpad/Panels/ProfilePanel.php:534
 msgid "Change Email"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:237
+#: inc/launchpad/Panels/ProfilePanel.php:239
 msgid "If you want to be an active part of the StarwishX community, sharing opportunities with others and receive Contributor status, the First Name and Phone fields in your profile must be filled in. We want real people to post and receive real opportunities."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:239
+#: inc/launchpad/Panels/ProfilePanel.php:241
 msgid "Note: The information in your profile is not publicly available."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:248
+#: inc/launchpad/Panels/ProfilePanel.php:250
 msgid "Show More"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:251
+#: inc/launchpad/Panels/ProfilePanel.php:253
 msgid "Show Less"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:260
+#: inc/launchpad/Panels/ProfilePanel.php:262
 msgid "Last Name"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:262
+#: inc/launchpad/Panels/ProfilePanel.php:264
 msgid "e.g. Dow"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:276
+#: inc/launchpad/Panels/ProfilePanel.php:278
 msgid "e.g. Janie, kat25"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:287
+#: inc/launchpad/Panels/ProfilePanel.php:289
 msgid "If you represent any organization"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:299
+#: inc/launchpad/Panels/ProfilePanel.php:301
 msgid "Display name publicly as"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:349
+#: inc/launchpad/Panels/ProfilePanel.php:351
 msgid "dou.ua, https://me.ua"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:362
+#: inc/launchpad/Panels/ProfilePanel.php:364
 msgid "Biographical Info"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:370
+#: inc/launchpad/Panels/ProfilePanel.php:372
 msgid "Delete profile"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:382
+#: inc/launchpad/Panels/ProfilePanel.php:384
 msgid "Receive email notifications"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:385
+#: inc/launchpad/Panels/ProfilePanel.php:387
 msgid "Get notified by email when someone comments on your content."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:393
+#: inc/launchpad/Panels/ProfilePanel.php:395
 #: template-parts/comments-interactive.php:230
 #: template-parts/comments-interactive.php:308
 msgid "Save"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:411
+#: inc/launchpad/Panels/ProfilePanel.php:413
 msgid "Update Security Credentials"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:414
-#: inc/launchpad/Panels/ProfilePanel.php:514
+#: inc/launchpad/Panels/ProfilePanel.php:416
+#: inc/launchpad/Panels/ProfilePanel.php:516
 msgid "Current Password"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:438
+#: inc/launchpad/Panels/ProfilePanel.php:440
 msgid "Generate Strong Password"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:448
+#: inc/launchpad/Panels/ProfilePanel.php:450
 msgid "Update Password"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:466
+#: inc/launchpad/Panels/ProfilePanel.php:468
 msgid "Password Changed"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:469
+#: inc/launchpad/Panels/ProfilePanel.php:471
 msgid "Your password has been changed successfully. You will need to log in again with your new password."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:495
+#: inc/launchpad/Panels/ProfilePanel.php:497
 msgid "Enter your new email address and current password to confirm the change."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:504
+#: inc/launchpad/Panels/ProfilePanel.php:506
 msgid "New Email"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:535
+#: inc/launchpad/Panels/ProfilePanel.php:537
 msgid "Changing..."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:556
+#: inc/launchpad/Panels/ProfilePanel.php:558
 msgid "Delete Account"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:559
+#: inc/launchpad/Panels/ProfilePanel.php:561
 msgid "This action is permanent and cannot be undone. All your personal data will be removed. Your published content will be preserved."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:568
+#: inc/launchpad/Panels/ProfilePanel.php:570
 msgid "Enter your password to confirm"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:586
+#: inc/launchpad/Panels/ProfilePanel.php:588
 msgid "Delete my account"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:589
+#: inc/launchpad/Panels/ProfilePanel.php:591
 msgid "Deleting..."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:610
+#: inc/launchpad/Panels/ProfilePanel.php:612
 msgid "Account Deleted"
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:613
+#: inc/launchpad/Panels/ProfilePanel.php:615
 msgid "Your account has been successfully deleted. You will be redirected to the home page."
 msgstr ""
 
-#: inc/launchpad/Panels/ProfilePanel.php:620
+#: inc/launchpad/Panels/ProfilePanel.php:622
 msgid "OK"
 msgstr ""
 
@@ -1935,12 +1944,13 @@ msgstr ""
 msgid "Only drafts can be submitted for review."
 msgstr ""
 
-#: inc/launchpad/Services/OpportunitiesService.php:792
+#. translators: %d: maximum number of characters
+#: inc/launchpad/Services/OpportunitiesService.php:793
 #, php-format
 msgid "Title must not exceed %d characters."
 msgstr ""
 
-#: inc/launchpad/Services/OpportunitiesService.php:835
+#: inc/launchpad/Services/OpportunitiesService.php:836
 msgid "Please fill in all required fields before submitting for review."
 msgstr ""
 
@@ -2095,9 +2105,9 @@ msgid "an opportunity"
 msgstr ""
 
 #: inc/notifications/Channels/EmailChannel.php:28
-#: inc/notifications/Services/NotificationService.php:110
-#: inc/notifications/Services/NotificationService.php:206
-#: inc/notifications/Services/NotificationService.php:354
+#: inc/notifications/Services/NotificationService.php:111
+#: inc/notifications/Services/NotificationService.php:207
+#: inc/notifications/Services/NotificationService.php:355
 msgid "Someone"
 msgstr ""
 
@@ -2225,35 +2235,36 @@ msgstr ""
 msgid "Must be %1$d–%2$d characters, start with a letter, and use only latin letters, digits, and underscores."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:42
-#: inc/shared/Policy/PasswordPolicy.php:93
+#. translators: %d: minimum number of characters
+#: inc/shared/Policy/PasswordPolicy.php:43
+#: inc/shared/Policy/PasswordPolicy.php:94
 #, php-format
 msgid "Password must be at least %d characters long."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:56
-#: inc/shared/Policy/PasswordPolicy.php:96
+#: inc/shared/Policy/PasswordPolicy.php:57
+#: inc/shared/Policy/PasswordPolicy.php:97
 msgid "Please use a mix of uppercase letters, numbers, and symbols."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:71
-#: inc/shared/Policy/PasswordPolicy.php:97
+#: inc/shared/Policy/PasswordPolicy.php:72
+#: inc/shared/Policy/PasswordPolicy.php:98
 msgid "Password cannot contain your username, email, or name."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:112
+#: inc/shared/Policy/PasswordPolicy.php:113
 msgid "Username is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:113
+#: inc/shared/Policy/PasswordPolicy.php:114
 msgid "Password is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:114
+#: inc/shared/Policy/PasswordPolicy.php:115
 msgid "Email is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:116
+#: inc/shared/Policy/PasswordPolicy.php:117
 msgid "Please enter your username or email"
 msgstr ""
 
@@ -2369,7 +2380,8 @@ msgstr ""
 msgid "Show 1 more"
 msgstr ""
 
-#: inc/shared/View/CollapsibleList.php:69
+#. translators: %d: number of hidden items
+#: inc/shared/View/CollapsibleList.php:70
 #: inc/theme-helpers.php:1003
 #, php-format
 msgid "Show %d more"
@@ -2377,7 +2389,7 @@ msgid_plural "Show %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/shared/View/CollapsibleList.php:72
+#: inc/shared/View/CollapsibleList.php:73
 msgid "Show less"
 msgstr ""
 
@@ -2389,11 +2401,11 @@ msgstr ""
 msgid "Hide password"
 msgstr ""
 
-#: inc/social-share/Core/SocialShareCore.php:92
+#: inc/social-share/Core/SocialShareCore.php:48
 msgid "Link copied!"
 msgstr ""
 
-#: inc/social-share/Core/SocialShareCore.php:93
+#: inc/social-share/Core/SocialShareCore.php:49
 msgid "Copy failed"
 msgstr ""
 
@@ -2694,8 +2706,17 @@ msgstr ""
 msgid "Cabinet"
 msgstr ""
 
-#: template-parts/control-header-auth.php:97
+#: template-parts/control-header-auth.php:93
 msgid "You have new notifications, please check them in your personal account"
+msgstr ""
+
+#: template-parts/control-header-auth.php:94
+#: templates/page-launchpad.php:117
+msgid "Unread notifications:"
+msgstr ""
+
+#: template-parts/control-header-translate.php:32
+msgid "Language"
 msgstr ""
 
 #: template-parts/news-card.php:92
@@ -2723,53 +2744,22 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: template-parts/social-share.php:39
+#: template-parts/social-share.php:64
 msgid "Social share"
 msgstr ""
 
-#: template-parts/social-share.php:40
-msgid "Copy link"
-msgstr ""
-
-#: template-parts/social-share.php:41
+#: template-parts/social-share.php:75
 msgid "Share via"
 msgstr ""
 
-#: template-parts/social-share.php:57
-#: template-parts/social-share.php:59
-msgid "Facebook"
+#: template-parts/social-share.php:80
+msgid "Copy link"
 msgstr ""
 
-#. translators: %s: network name (X).
-#: template-parts/social-share.php:59
-#: template-parts/social-share.php:65
-#: template-parts/social-share.php:71
-#: template-parts/social-share.php:77
-#: template-parts/social-share.php:83
-#: template-parts/social-share.php:90
+#. translators: %s: network name, e.g. Facebook
+#: template-parts/social-share.php:87
 #, php-format
 msgid "Share on %s"
-msgstr ""
-
-#: template-parts/social-share.php:63
-#: template-parts/social-share.php:65
-msgid "LinkedIn"
-msgstr ""
-
-#: template-parts/social-share.php:69
-#: template-parts/social-share.php:71
-msgid "WhatsApp"
-msgstr ""
-
-#: template-parts/social-share.php:75
-#: template-parts/social-share.php:77
-msgid "Viber"
-msgstr ""
-
-#. translators: %s: network name (X).
-#: template-parts/social-share.php:87
-#: template-parts/social-share.php:90
-msgid "X"
 msgstr ""
 
 #: template-parts/sortby-and-result-posts.php:28
@@ -2835,6 +2825,7 @@ msgstr ""
 msgid "Policy document download"
 msgstr ""
 
+#. translators: 1: file type label (e.g. PDF), 2: file size (e.g. 1.2 MB)
 #: templates/page-policy.php:125
 #, php-format
 msgid "%1$s, %2$s"

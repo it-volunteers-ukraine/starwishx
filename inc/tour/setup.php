@@ -7,7 +7,7 @@
  * Injectable scenario system — external modules can register
  * their own tour definitions via the tour_register_scenarios action.
  *
- * Version: 0.1.0
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

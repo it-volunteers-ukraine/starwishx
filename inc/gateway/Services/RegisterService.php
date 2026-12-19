@@ -125,8 +125,10 @@ final class RegisterService
         $activation_url = GatewayView::resetUrl($key, $user->user_login);
 
         $site_name = wp_specialchars_decode(get_option('blogname'), ENT_QUOTES);
+        /* translators: %s: site name */
         $subject   = sprintf(__('[%s] Activate Your Account', 'starwishx'), $site_name);
 
+        /* translators: %s: username */
         $message  = sprintf(__('Welcome, %s!', 'starwishx'), $user->user_login) . "\r\n\r\n";
         $message .= __('To complete your registration and set your password, click the link below:', 'starwishx') . "\r\n";
         $message .= $activation_url . "\r\n\r\n";

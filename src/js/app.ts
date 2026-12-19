@@ -8,6 +8,7 @@
  */
 
 import "./_mobile-menu.ts";
+import "./_submenu.ts";
 import "./_search-dialog.ts";
 import "./_translate.ts";
 import "./_scroll-top.ts";

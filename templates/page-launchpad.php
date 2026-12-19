@@ -109,14 +109,14 @@ sw_breadcrumbs();
                         </span>
                         <span class="tab-text"><?php echo esc_html($panel->getLabel()); ?></span>
                         <?php if ($id === 'chat') :
-                            $unread_count = chat()->activityService()->getUnreadCount($user_id);
-                            $badge_text   = $unread_count > 99 ? '99+' : ($unread_count > 0 ? (string) $unread_count : '');
-                        ?>
+                            $unread = chat()->unreadBadge(); ?>
                             <span class="launchpad-tab__badge"
                                 data-wp-interactive="chat"
-                                data-wp-text="state.badgeText"
                                 data-wp-bind--hidden="!state.hasUnread"
-                                <?= $unread_count === 0 ? 'hidden' : '' ?>><?= esc_html($badge_text) ?></span>
+                                <?= $unread === '' ? 'hidden' : '' ?>>
+                                <span class="screen-reader-text"><?php esc_html_e('Unread notifications:', 'starwishx'); ?></span>
+                                <span data-wp-text="state.badgeText"><?= esc_html($unread) ?></span>
+                            </span>
                         <?php endif; ?>
                     </button>
                 <?php endforeach; ?>

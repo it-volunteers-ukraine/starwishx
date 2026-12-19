@@ -79,12 +79,10 @@ export const lanes: Lane[] = [
   {
     id: "stores",
     type: "js",
-    // Entry points follow the *-store convention, one bundle per module:
-    // TypeScript (inc/tsconfig.json lists the modules migrated
-    // so far) or plain JS until migrated. Everything else under Assets/ (utils,
-    // tour-manager.js, and all of inc/shared/Assets) is imported by a store
-    // and bundled into it.
-    include: ["inc/*/Assets/*-store.{js,mjs,ts}"],
+    // Entry points follow the *-store convention, one bundle per module
+    // (inc/tsconfig.json). Everything else under Assets/, and all of
+    // inc/shared/Assets, is imported by a store and bundled into it.
+    include: ["inc/*/Assets/*-store.ts"],
     exclude: ["inc/shared/Assets/**"],
     out: (file) => `assets/js/${name(file)}.module.js`,
     format: "es",
@@ -96,10 +94,9 @@ export const lanes: Lane[] = [
   {
     id: "scripts",
     type: "js",
-    // Classic deferred scripts, TypeScript (src/js/tsconfig.json) or plain JS
-    // until migrated. `_*` are partials that app.ts imports (one feature
-    // each), the same convention as Sass partials.
-    include: ["src/js/*.{ts,js}"],
+    // Classic deferred scripts (src/js/tsconfig.json). `_*` are partials that
+    // app.ts imports (one feature each), the same convention as Sass partials.
+    include: ["src/js/*.ts"],
     exclude: ["src/js/_*", "src/js/*.d.ts"],
     out: (file) => `assets/js/${name(file)}.js`,
     format: "iife",
@@ -108,11 +105,12 @@ export const lanes: Lane[] = [
   {
     id: "block-view",
     type: "js",
-    // block.json "viewScriptModule": file:./build/view.js. Without the
-    // .asset.php core registers the module with no dependencies, and a bare
-    // `import "@wordpress/interactivity"` only works when some other store
-    // happened to put the runtime into the import map.
-    include: ["inc/blocks/*/view.js"],
+    // view.ts (inc/tsconfig.json), block.json "viewScriptModule":
+    // file:./build/view.js. Without the .asset.php core registers the module
+    // with no dependencies, and a bare `import "@wordpress/interactivity"`
+    // only works when some other store happened to put the runtime into the
+    // import map.
+    include: ["inc/blocks/*/view.ts"],
     out: (file) => `inc/blocks/${slug(file)}/build/view.js`,
     format: "es",
     wp: "modules",

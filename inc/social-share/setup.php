@@ -3,34 +3,28 @@
 /**
  * Social Share module — bootstrap
  *
- * Frontend-only module: renders a share popover on single CPT pages
- * (opportunity, news, project) via the Interactivity API.
- * No REST, no DB.
+ * The Share popover on the single opportunity, news and project pages:
+ * template-parts/social-share.php, with its Interactivity API store. No REST,
+ * no DB, no hooks: the template part asks for what it needs.
  *
  * File: inc/social-share/setup.php
  */
+
+declare(strict_types=1);
 
 namespace SocialShare;
 
 require_once __DIR__ . '/helpers.php';
 
-spl_autoload_register(function ($class) {
-    $prefix   = 'SocialShare\\';
-    $base_dir = __DIR__ . '/';
-    $len      = strlen($prefix);
-
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for SocialShare\*: SocialShare\Enums\Network is Enums/Network.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file           = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
-        require_once $file;
+    if (is_file($file)) {
+        require $file;
     }
 });
-
-add_action('after_setup_theme', function () {
-    \social_share();
-}, 15);

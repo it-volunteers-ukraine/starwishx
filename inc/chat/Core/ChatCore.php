@@ -1,12 +1,11 @@
 <?php
 
 /**
- * Chat module
- * Notification center & support messaging panel for Launchpad.
- * Reads from sw_notifications (owned by Notifications module)
- * and renders an activity feed inside the user dashboard.
+ * Chat module — Core Singleton
+ * The notification feed in the Launchpad (Chat\Panels\ChatPanel), its REST
+ * routes and store, and the unread badges.
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later
@@ -18,41 +17,27 @@ declare(strict_types=1);
 
 namespace Chat\Core;
 
-use Chat\Services\ActivityService;
 use Chat\Api\ActivityController;
 use Chat\Panels\ChatPanel;
+use Chat\Services\ActivityService;
+use Launchpad\Core\PanelRegistry;
 use Shared\Build\AssetFile;
 
 final class ChatCore
 {
     private static ?self $instance = null;
-    private ActivityService $activityService;
+
+    private readonly ActivityService $activityService;
 
     public static function instance(): self
     {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
-    }
-
-    public static function reset(): void
-    {
-        self::$instance = null;
+        return self::$instance ??= new self();
     }
 
     private function __construct()
     {
-        $this->activityService = new ActivityService(
-            \notifications()->service()
-        );
+        $this->activityService = new ActivityService(\notifications()->service());
 
-        $this->bootstrap();
-    }
-
-    private function bootstrap(): void
-    {
         add_action('rest_api_init', [$this, 'registerRestRoutes']);
         add_action('launchpad_register_panels', [$this, 'registerPanels']);
         add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
@@ -60,53 +45,44 @@ final class ChatCore
 
     public function registerRestRoutes(): void
     {
-        $controller = new ActivityController($this->activityService);
-        $controller->registerRoutes();
+        new ActivityController($this->activityService)->registerRoutes();
     }
 
-    public function registerPanels(\Launchpad\Core\PanelRegistry $registry): void
+    public function registerPanels(PanelRegistry $registry): void
     {
         $registry->register('chat', new ChatPanel($this->activityService), 25);
     }
 
+    /**
+     * The store, for the feed and the badge on its tab: the Launchpad only.
+     * The badge in the header of the other pages never changes after it is
+     * printed, so it needs no script (template-parts/control-header-auth.php).
+     */
     public function enqueueAssets(): void
     {
-        if (! is_user_logged_in()) {
+        if (!is_page('launchpad') || !is_user_logged_in()) {
             return;
         }
 
-        // Badge tier: all pages for logged-in users
-        if (function_exists('wp_register_script_module')) {
-            $asset = AssetFile::read('assets/js/chat-store.module.js', ['@wordpress/interactivity']);
-            wp_register_script_module(
-                '@starwishx/chat',
-                $asset['url'],
-                $asset['dependencies'],
-                $asset['version']
-            );
-            wp_enqueue_script_module('@starwishx/chat');
-        }
+        $asset = AssetFile::read('assets/js/chat-store.module.js', ['@wordpress/interactivity']);
+        wp_register_script_module(
+            '@starwishx/chat',
+            $asset['url'],
+            $asset['dependencies'],
+            $asset['version']
+        );
+        wp_enqueue_script_module('@starwishx/chat');
 
+        // inc/chat/Assets/types.ts: ChatServerState
         wp_interactivity_state('chat', [
             'unreadCount' => $this->activityService->getUnreadCount(get_current_user_id()),
-            'config' => [
-                'nonce'   => wp_create_nonce('wp_rest'),
-                'restUrl' => rest_url('chat/v1/'),
+            'config'      => [
+                'nonce'    => wp_create_nonce('wp_rest'),
+                'restUrl'  => rest_url('chat/v1/'),
                 'messages' => [
-                    'loadError'                  => __('Failed to load activity.', 'starwishx'),
-                    'markError'                  => __('Failed to mark as read.', 'starwishx'),
-                    'newComment'                 => __('left a review on', 'starwishx'),
-                    'commentReply'               => __('replied to your review on', 'starwishx'),
-                    'opportunityPending'         => __('submitted a new opportunity for review:', 'starwishx'),
-                    'opportunityPublished'       => __('Your opportunity has been published:', 'starwishx'),
-                    'opportunityReturnedToDraft' => __('Your opportunity needs revisions:', 'starwishx'),
-                    'noActivity'                 => __('No notifications yet.', 'starwishx'),
-                    'timeAgo'      => [
-                        'justNow'  => __('just now', 'starwishx'),
-                        'minutes'  => __('%d min ago', 'starwishx'),
-                        'hours'    => __('%d hr ago', 'starwishx'),
-                        'days'     => __('%d days ago', 'starwishx'),
-                    ],
+                    'loadError' => __('Failed to load activity.', 'starwishx'),
+                    'markError' => __('Failed to mark as read.', 'starwishx'),
+                    'justNow'   => __('just now', 'starwishx'),
                 ],
             ],
         ]);
@@ -115,5 +91,20 @@ final class ChatCore
     public function activityService(): ActivityService
     {
         return $this->activityService;
+    }
+
+    /**
+     * The current user's unread count as the badges show it: "3", "99+", or ""
+     * when all is read. The store does the same (chat/getters.ts: badgeText).
+     */
+    public function unreadBadge(): string
+    {
+        $count = $this->activityService->getUnreadCount(get_current_user_id());
+
+        return match (true) {
+            $count > 99 => '99+',
+            $count > 0  => (string) $count,
+            default     => '',
+        };
     }
 }

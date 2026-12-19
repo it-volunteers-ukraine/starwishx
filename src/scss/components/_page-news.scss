@@ -48,7 +48,7 @@
 
 // One card per category, rendered once (archive-news.php). Phones: a native
 // scroll-snap row, one full-width card per view, with position dots below
-// (src/js/scroll-dots.js). From 768px the list dissolves into the
+// (src/js/scroll-dots.ts). From 768px the list dissolves into the
 // .lastnews-content grid (display: contents, further down).
 .newscards {
     display: flex;
@@ -76,7 +76,7 @@
     scroll-snap-align: start;
 }
 
-// Shipped `hidden`; scroll-dots.js reveals them, so no dead controls without JS.
+// Shipped `hidden`; scroll-dots.ts reveals them, so no dead controls without JS.
 .newscards__dots {
     display: flex;
     justify-content: center;

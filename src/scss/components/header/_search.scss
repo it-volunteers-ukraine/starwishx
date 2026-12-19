@@ -1,0 +1,63 @@
+@use "../../variables" as *;
+
+// The site search's form, in its <dialog> (template-parts/search-modal.php).
+// .search-input also styles the filters of the /opportunities/ listing.
+
+.search-form {
+    position: relative;
+}
+
+.search-input {
+    transition: box-shadow $animations-long;
+    border: none;
+    border-radius: $radius-input;
+    background-color: $text-white;
+    padding: 12px;
+    padding-right: 94px;
+    width: 100%;
+    height: 47px;
+
+    &:focus {
+        outline: none;
+        box-shadow: inset 2px 4px 8px -3px #6c6087;
+    }
+}
+
+.search-submit-bth {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 0;
+    justify-content: center;
+    align-items: center;
+    transition: all $animations;
+    border: none;
+    border-radius: 0 10px 10px 0;
+    background-color: $buttons-color-background-primary-default;
+    width: 47px;
+    height: 100%;
+
+    &:hover {
+        background-color: $buttons-color-background-primary-hover;
+    }
+}
+
+.form-clear-btn {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 47px;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    width: 47px;
+    height: 100%;
+}
+
+.search-submit-icon {
+    border: none;
+    width: 20px;
+    height: 20px;
+}

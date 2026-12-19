@@ -1,6 +1,6 @@
 @use "../../variables" as *;
 
-// The Chat panel's activity feed.
+// The Chat panel's activity feed (inc/chat/Panels/ChatPanel.php).
 
 .chat-panel-header {
     display: flex;
@@ -9,10 +9,6 @@
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 1rem;
-
-    .panel-title {
-        margin: 0;
-    }
 }
 
 .chat-panel-actions {
@@ -26,26 +22,23 @@
     flex-direction: column;
     align-items: center;
     padding: 3rem 1rem;
-    color: $text-light;
     text-align: center;
 
     svg {
         opacity: 0.4;
         margin-bottom: 0.75rem;
-    }
-
-    p {
-        margin: 0;
+        color: $text-light;
     }
 }
 
+// A list: no bullets or indent.
 .chat-activity-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    border: 1px solid $input-color-border-default;
+    margin: 0;
+    border: 1px solid $stroke-default;
     border-radius: 12px;
+    padding: 0;
     overflow: hidden;
+    list-style: none;
 }
 
 .activity-item {
@@ -53,41 +46,42 @@
     grid-template-columns: 40px 1fr auto;
     align-items: start;
     gap: 0.75rem;
-    transition: background $animations;
-    cursor: pointer;
-    background: $surface-primary;
+    transition: background-color $animations;
     padding: 0.875rem 1rem;
 
-    &:hover {
-        background: $element-block-fill;
+    & + & {
+        border-top: 1px solid $stroke-default;
     }
 
+    // Only these do something when clicked.
     &--unread {
-        background: rgba($surface-violet, 52%);
+        cursor: pointer;
+        background-color: $surface-violet;
 
         &:hover {
-            background: rgba($surface-violet, 48%);
+            background-color: $dropdown-surface-color-hover;
         }
     }
 
     &__avatar {
-        img {
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            object-fit: cover;
-        }
+        border-radius: 50%;
+        object-fit: cover;
     }
 
+    // Lets the excerpt be narrower than its text.
     &__content {
         min-width: 0;
     }
 
-    &__text {
+    // Nested in the item to win over `.panel-content p`.
+    .activity-item__text,
+    .activity-item__excerpt {
         margin: 0 0 0.25rem;
-        color: $text-basic;
-        font-size: 0.875rem;
         line-height: 1.4;
+    }
+
+    .activity-item__text {
+        font-size: 1rem;
 
         strong {
             font-weight: 600;
@@ -104,28 +98,48 @@
         }
     }
 
-    &__excerpt {
-        margin: 0 0 0.25rem;
+    .activity-item__excerpt {
         overflow: hidden;
-        color: $text-light;
-        font-size: 0.8rem;
-        line-height: 1.4;
+        font-size: 0.875rem;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     &__time {
-        color: $text-light;
-        font-size: 0.75rem;
+        color: $text-basic;
+        font-size: 0.875rem;
     }
 
-    &__dot {
-        flex-shrink: 0;
-        margin-top: 0.5rem;
+    // An 8px dot with 24px to click. The margin keeps the dot, not its button,
+    // in line with the item's padding.
+    &__read {
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        margin-right: -8px;
+        border: 0;
         border-radius: 50%;
-        background: $text-accent;
-        width: 8px;
-        height: 8px;
+        background: none;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+
+        &::before {
+            transition: transform $animations;
+            border-radius: 50%;
+            background: $text-accent;
+            width: 8px;
+            height: 8px;
+            content: "";
+        }
+
+        &:hover::before {
+            transform: scale(1.5);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-hover;
+        }
     }
 }
 
@@ -133,4 +147,8 @@
     display: flex;
     justify-content: center;
     margin-top: 1rem;
+
+    [aria-disabled="true"] {
+        cursor: progress;
+    }
 }

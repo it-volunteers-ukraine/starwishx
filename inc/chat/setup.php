@@ -1,45 +1,39 @@
 <?php
 
 /**
- * Setup for Chat module
+ * Chat module — bootstrap
  *
- * Notification center & support messaging panel for Launchpad.
- * Reads from sw_notifications (owned by Notifications module)
- * and renders an activity feed inside the user dashboard.
+ * The notification feed in the Launchpad and the unread badges. It reads
+ * sw_notifications, which the Notifications module fills.
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later
  *
- * Include from functions.php:
- * require_once get_template_directory() . '/inc/chat/setup.php';
+ * File: inc/chat/setup.php
  */
+
+declare(strict_types=1);
 
 namespace Chat;
 
-// Load helper functions first
 require_once __DIR__ . '/helpers.php';
 
-// Autoloader
-spl_autoload_register(function ($class) {
-    $prefix   = 'Chat\\';
-    $base_dir = __DIR__ . '/';
-
-    $len = strlen($prefix);
-    if (strncmp($prefix, $class, $len) !== 0) {
+// PSR-4 for Chat\*: Chat\Panels\ChatPanel is Panels/ChatPanel.php
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, __NAMESPACE__ . '\\')) {
         return;
     }
 
-    $relative_class = substr($class, $len);
-    $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    $file = __DIR__ . '/' . str_replace('\\', '/', substr($class, strlen(__NAMESPACE__) + 1)) . '.php';
 
-    if (file_exists($file)) {
+    if (is_file($file)) {
         require $file;
     }
 });
 
-// Initialize Chat (after notifications=12, before launchpad=20)
-add_action('after_setup_theme', function () {
+// After Notifications (12), before the Launchpad (20), which asks for panels.
+add_action('after_setup_theme', static function (): void {
     \chat();
 }, 18);

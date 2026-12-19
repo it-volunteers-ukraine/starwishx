@@ -19,63 +19,55 @@
     <header class="header" data-wp-interactive="menu">
         <div class="container">
             <div class="header-inner">
-                <!-- Logo -->
                 <div class="header-left">
                     <div class="header-logo">
                         <?php if (has_custom_logo()) echo get_custom_logo(); ?>
                     </div>
                 </div>
-                <!-- Checkbox for mobile menu (hidden) -->
-                <input type="checkbox" id="mobile-menu-toggle" class="mobile-menu-toggle" />
-                <!-- Menu button (burger) -->
-                <label for="mobile-menu-toggle" class="burger-menu-button">
-                    <span>Меню</span>
+                <?php // The burger menu's buttons (src/js/_mobile-menu.ts): one shows at a time. ?>
+                <button type="button" class="burger-menu-button" aria-expanded="false" aria-controls="mobile-menu">
+                    <span><?php esc_html_e('Menu', 'starwishx'); ?></span>
                     <?php sw_svg_e('icon-burger', 16, class: 'burger-icon'); ?>
-                </label>
-                <!-- Mobile buttons (search, arrow, cross) -->
+                </button>
                 <div class="mobile-header-buttons">
                     <?php yourtheme_mobile_search_lang(); ?>
-                    <label for="mobile-menu-toggle" class="close-menu-button">
+                    <button type="button" class="close-menu-button" aria-label="<?php esc_attr_e('Close menu', 'starwishx'); ?>">
                         <?php sw_svg_e('icon-x', 16, class: 'close-icon'); ?>
-                    </label>
+                    </button>
                 </div>
-                <!-- Center: menu + add. elements (search, language) -->
+                <?php // Desktop: the menu, search and languages in one pill. ?>
                 <div class="header-center">
                     <div class="menu-container">
-                        <nav class="site-head-nav">
+                        <nav class="site-head-nav" aria-label="<?php esc_attr_e('Main menu', 'starwishx'); ?>">
                             <?php wp_nav_menu([
                                 'theme_location' => 'menu-header',
                                 'container'      => '',
-                                'menu_class'     => 'menu',
-                                'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
                                 'walker'         => new \Menu\Walkers\DesktopWalker(),
                                 'fallback_cb'    => false,
+                                'depth'          => 2,
                             ]); ?>
                         </nav>
                         <div class="header-addons">
                             <?php yourtheme_search_trigger(); ?>
-                            <!-- < ?php yourtheme_language_switcher(); ?> -->
                             <?php get_template_part('template-parts/control-header-translate', null, ['variant' => 'desktop']); ?>
                         </div>
                     </div>
                 </div>
-                <!-- 3-state Button Login / Cabinet / Logout -->
+                <?php // Login / Cabinet / Logout ?>
                 <div class="header-right">
                     <?php get_template_part('template-parts/control-header-auth', null, ['variant' => 'desktop']); ?>
                 </div>
-                <!-- Mobile menu -->
-                <div class="burger-menu">
-                    <?php
-                    wp_nav_menu([
-                        'theme_location' => 'menu-header',
-                        'container'      => '',
-                        'menu_class'     => 'mobile-menu-list',
-                        'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
-                        'walker'         => new \Menu\Walkers\MobileWalker(),
-                        'fallback_cb'    => false,
-                        'depth'          => 2,
-                    ]);
-                    ?>
+                <div id="mobile-menu" class="burger-menu">
+                    <nav aria-label="<?php esc_attr_e('Main menu', 'starwishx'); ?>">
+                        <?php wp_nav_menu([
+                            'theme_location' => 'menu-header',
+                            'container'      => '',
+                            'menu_class'     => 'mobile-menu-list',
+                            'walker'         => new \Menu\Walkers\MobileWalker(),
+                            'fallback_cb'    => false,
+                            'depth'          => 2,
+                        ]); ?>
+                    </nav>
                     <?php get_template_part('template-parts/control-header-auth', null, ['variant' => 'mobile']); ?>
                 </div>
             </div>
@@ -90,11 +82,18 @@
             <div
                 class="popup menu-auth-popup"
                 data-wp-bind--hidden="!state.showAuthPopup"
+                data-wp-watch="callbacks.syncFocus"
+                data-wp-on-document--keydown="actions.closeOnEscape"
                 hidden>
 
                 <div class="popup__backdrop" data-wp-on--click="actions.closeAuthPopup"></div>
 
-                <div class="popup__dialog" role="dialog" aria-modal="true" aria-labelledby="menu-auth-popup-title">
+                <div
+                    class="popup__dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="menu-auth-popup-title"
+                    data-wp-on--keydown="actions.trapFocus">
 
                     <button
                         type="button"

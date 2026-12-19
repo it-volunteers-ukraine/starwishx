@@ -122,19 +122,6 @@
     }
 }
 
-// The "Share" link with its icon.
-%single-share {
-    display: inline-flex;
-    column-gap: 9px;
-    align-items: center;
-
-    .icon-share {
-        width: 18px;
-        height: 18px;
-        color: $icon-color-accent;
-    }
-}
-
 // An info card's label, e.g. a date with its calendar icon.
 %info-card-title {
     display: inline-flex;

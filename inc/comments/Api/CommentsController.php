@@ -228,7 +228,7 @@ final class CommentsController extends AbstractApiController
         $key = RateLimitPolicy::key('comment_write', (string) $userId);
 
         $message = sprintf(
-            /* translators: 1: action name, 2: human-readable wait duration */
+            /* translators: 1: action name (e.g. "Password change"), 2: human-readable wait duration */
             __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
             __('Comment posting', 'starwishx'),
             human_time_diff(time(), time() + self::RATE_LIMIT_WINDOW)
