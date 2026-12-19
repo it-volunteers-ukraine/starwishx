@@ -328,7 +328,7 @@ abstract class AbstractApiController extends WP_REST_Controller
         $key = RateLimitPolicy::key($action, (string) $subject);
 
         $message = sprintf(
-            /* translators: 1: action name (e.g., "Profile changes"), 2: human-readable wait duration */
+            /* translators: 1: action name (e.g. "Password change"), 2: human-readable wait duration */
             __('%1$s limit reached. Please wait %2$s before trying again.', 'starwishx'),
             $actionLabel,
             human_time_diff(time(), time() + $window)

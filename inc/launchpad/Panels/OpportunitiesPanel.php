@@ -150,17 +150,20 @@ final class OpportunitiesPanel extends AbstractPanel
             'validationMessages' => [
                 'title'          => __('Title is required.', 'starwishx'),
                 'titleMinLength' => sprintf(
+                    /* translators: %d: minimum number of characters */
                     __('Title must be at least %d characters.', 'starwishx'),
                     OpportunitiesService::TITLE_MIN_LENGTH
                 ),
                 'company'           => __('Company is required.', 'starwishx'),
                 'companyMinLength'  => sprintf(
+                    /* translators: %d: minimum number of characters */
                     __('Company must be at least %d characters.', 'starwishx'),
                     OpportunitiesService::COMPANY_MIN_LENGTH
                 ),
                 'sourcelink'  => __('Source link is required.', 'starwishx'),
                 'description'          => __('Description is required.', 'starwishx'),
                 'descriptionMinLength' => sprintf(
+                    /* translators: %d: minimum number of characters */
                     __('Description must be at least %d characters.', 'starwishx'),
                     OpportunitiesService::DESCRIPTION_MIN_LENGTH
                 ),
@@ -521,7 +524,12 @@ final class OpportunitiesPanel extends AbstractPanel
                         <label for="opportunity-title" class="label-required"><?php echo esc_html($labels['title'] ?? __('Opportunity Title', 'starwishx')); ?></label>
                         <input id="opportunity-title" type="text" required class="large-text"
                             maxlength="<?= OpportunitiesService::TITLE_MAX_LENGTH ?>"
-                            placeholder="<?= esc_attr(sprintf(__('Add title min %1$d, max %2$d characters', 'starwishx'), OpportunitiesService::TITLE_MIN_LENGTH, OpportunitiesService::TITLE_MAX_LENGTH)); ?>"
+                            placeholder="<?= esc_attr(sprintf(
+                                /* translators: 1: minimum, 2: maximum number of characters */
+                                __('Add title min %1$d, max %2$d characters', 'starwishx'),
+                                OpportunitiesService::TITLE_MIN_LENGTH,
+                                OpportunitiesService::TITLE_MAX_LENGTH
+                            )) ?>"
                             data-wp-bind--value="<?= $formPath ?>.title"
                             data-wp-on--input="actions.opportunities.updateForm"
                             data-wp-bind--disabled="<?= $isLoadingPath ?>"
@@ -812,7 +820,12 @@ final class OpportunitiesPanel extends AbstractPanel
                                     <label for="opportunity-description" class="label-required"><?php esc_html_e('Describe the opportunity', 'starwishx'); ?></label>
                                     <textarea id="opportunity-description" rows="6" required class="widefat"
                                         maxlength="<?= OpportunitiesService::DESCRIPTION_MAX_LENGTH ?>"
-                                        placeholder="<?= esc_attr(sprintf(__('Add information about the opportunity. Describe the essence. Min %1$d, max %2$d characters', 'starwishx'), OpportunitiesService::DESCRIPTION_MIN_LENGTH, OpportunitiesService::DESCRIPTION_MAX_LENGTH)); ?>"
+                                        placeholder="<?= esc_attr(sprintf(
+                                            /* translators: 1: minimum, 2: maximum number of characters */
+                                            __('Add information about the opportunity. Describe the essence. Min %1$d, max %2$d characters', 'starwishx'),
+                                            OpportunitiesService::DESCRIPTION_MIN_LENGTH,
+                                            OpportunitiesService::DESCRIPTION_MAX_LENGTH
+                                        )) ?>"
                                         data-wp-bind--value="<?= $formPath ?>.description" data-wp-on--input="actions.opportunities.updateForm" data-field="description"
                                         <?= $this->invalidAttributes('opportunity-description', 'description') ?>></textarea>
                                     <div class="form-field__footer">

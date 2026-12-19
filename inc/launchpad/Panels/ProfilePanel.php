@@ -63,10 +63,12 @@ final class ProfilePanel extends AbstractPanel
             'validationMessages' => [
                 'nameInvalid'   => __('Only letters, spaces, hyphens, and apostrophes allowed.', 'starwishx'),
                 'nameMinLength' => sprintf(
+                    /* translators: %d: minimum number of characters */
                     __('Must be at least %d characters.', 'starwishx'),
                     ProfileService::NAME_MIN_LENGTH
                 ),
                 'nameMaxLength' => sprintf(
+                    /* translators: %d: maximum number of characters */
                     __('Must not exceed %d characters.', 'starwishx'),
                     ProfileService::NAME_MAX_LENGTH
                 ),

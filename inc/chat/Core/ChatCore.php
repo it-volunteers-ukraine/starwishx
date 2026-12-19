@@ -103,8 +103,11 @@ final class ChatCore
                     'noActivity'                 => __('No notifications yet.', 'starwishx'),
                     'timeAgo'      => [
                         'justNow'  => __('just now', 'starwishx'),
+                        /* translators: %d: number of minutes */
                         'minutes'  => __('%d min ago', 'starwishx'),
+                        /* translators: %d: number of hours */
                         'hours'    => __('%d hr ago', 'starwishx'),
+                        /* translators: %d: number of days */
                         'days'     => __('%d days ago', 'starwishx'),
                     ],
                 ],

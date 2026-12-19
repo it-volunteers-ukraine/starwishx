@@ -66,6 +66,7 @@ class CollapsibleList
         $labelMore = $remaining === 1
             ? __('Show 1 more', 'starwishx')
             : sprintf(
+                /* translators: %d: number of hidden items */
                 _n('Show %d more', 'Show %d more', $remaining, 'starwishx'),
                 $remaining
             );

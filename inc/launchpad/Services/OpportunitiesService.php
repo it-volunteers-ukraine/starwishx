@@ -789,6 +789,7 @@ final readonly class OpportunitiesService
             );
         } elseif ($titleLen > self::TITLE_MAX_LENGTH) {
             $errors['title'] = sprintf(
+                /* translators: %d: maximum number of characters */
                 __('Title must not exceed %d characters.', 'starwishx'),
                 self::TITLE_MAX_LENGTH
             );

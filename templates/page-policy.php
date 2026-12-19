@@ -120,8 +120,8 @@ sw_breadcrumbs();
                             <span class="policy-pdf-meta text-small">
                                 <?php
                                 if ($doc['filesize']) {
-                                    /* translators: 1: file type label (e.g. PDF), 2: file size (e.g. 1.2 MB) */
                                     echo esc_html(sprintf(
+                                        /* translators: 1: file type label (e.g. PDF), 2: file size (e.g. 1.2 MB) */
                                         __('%1$s, %2$s', 'starwishx'),
                                         'PDF',
                                         size_format($doc['filesize'])
