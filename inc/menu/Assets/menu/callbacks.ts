@@ -4,7 +4,7 @@
  * File: inc/menu/Assets/menu/callbacks.ts
  */
 import { getElement } from "@wordpress/interactivity";
-import { createFocusSync } from "../../../shared/Assets/shared-utils.js";
+import { createFocusSync } from "../../../shared/Assets/focus.ts";
 import { menuStore } from "../stores.ts";
 
 const followPopup = createFocusSync();

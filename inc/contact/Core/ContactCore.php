@@ -4,7 +4,7 @@
  * Contact module — Core Singleton
  * Orchestrates: REST endpoint, Interactivity API assets & state, shortcode.
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

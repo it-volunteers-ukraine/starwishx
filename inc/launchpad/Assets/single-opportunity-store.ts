@@ -9,8 +9,8 @@
  * File: inc/launchpad/Assets/single-opportunity-store.ts
  */
 import { store } from "@wordpress/interactivity";
-import "../../shared/Assets/popup-store.js";
-import "../../shared/Assets/collapsible-store.js";
+import "../../shared/Assets/popup-store.ts";
+import "../../shared/Assets/collapsible-store.ts";
 import {
   singleOpportunityActions,
   type SingleOpportunityStore,

@@ -11,8 +11,8 @@ import {
   store,
   withSyncEvent,
 } from "@wordpress/interactivity";
-import { keepTabInside } from "../../shared/Assets/shared-utils.js";
-import "../../shared/Assets/popup-store.js";
+import { keepTabInside } from "../../shared/Assets/focus.ts";
+import "../../shared/Assets/popup-store.ts";
 import { filterActions } from "./filters/actions.ts";
 import { filterGetters } from "./filters/getters.ts";
 import { gridActions } from "./grid/actions.ts";

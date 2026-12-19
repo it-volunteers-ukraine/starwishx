@@ -4,7 +4,7 @@
  * Tour module
  * Guided onboarding tours for Launchpad using shepherd.js.
  *
- * Version: 0.1.0
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

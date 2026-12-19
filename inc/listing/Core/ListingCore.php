@@ -3,7 +3,7 @@
 /**
  * Listing - Public Opportunities Discovery App
  * Architecture: Singleton with Dependency Injection
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

@@ -1,14 +1,12 @@
 /**
- * Shared utilities for Interactivity API stores.
- * Imported by the listing, menu and popup stores.
+ * Keyboard focus in popups and drawers.
+ * Used by the listing, menu and popup stores.
  *
- * File: inc/shared/Assets/shared-utils.js
+ * File: inc/shared/Assets/focus.ts
  */
 
-/**
- * Controls Tab can land on (keepTabInside).
- */
-export const FOCUSABLE = [
+/** Controls Tab can land on. */
+const FOCUSABLE = [
   "a[href]",
   "button:not([disabled])",
   "input:not([disabled])",
@@ -22,19 +20,17 @@ export const FOCUSABLE = [
  * Keeps Tab inside an open drawer or modal: past its last visible control
  * Tab wraps to the first, Shift+Tab the other way round, and focus that is
  * outside comes back in. The page behind sits under a backdrop, so focus that
- * got there would be invisible. Call it from a withSyncEvent action - it
- * preventDefault()s the keystroke it redirects.
- *
- * @param {KeyboardEvent} event - A Tab keydown.
- * @param {Element} container - The drawer or dialog.
+ * got there would be invisible. Call it for a Tab keydown, from a
+ * withSyncEvent action - it preventDefault()s the keystroke it redirects.
  */
-export function keepTabInside(event, container) {
-  const candidates = [...container.querySelectorAll(FOCUSABLE)];
-  const focusable = candidates.filter((el) => el.checkVisibility());
-  if (focusable.length === 0) return;
-
+export function keepTabInside(event: KeyboardEvent, container: Element): void {
+  const focusable = [
+    ...container.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ].filter((el) => el.checkVisibility());
   const first = focusable[0];
-  const last = focusable[focusable.length - 1];
+  const last = focusable.at(-1);
+  if (!first || !last) return;
+
   const current = document.activeElement;
   const outside = !container.contains(current);
 
@@ -56,12 +52,10 @@ export function keepTabInside(event, container) {
  * come after the next frame, so the open popup is visible, and therefore
  * focusable, by then. The first run, at hydration, sees no change and leaves
  * focus alone.
- *
- * @returns {(isOpen: boolean, popup: Element) => void}
  */
-export function createFocusSync() {
+export function createFocusSync(): (isOpen: boolean, popup: Element) => void {
   /** What had focus when the popup opened. */
-  let opener = null;
+  let opener: Element | null = null;
   /** The open state last acted on. */
   let wasOpen = false;
 
@@ -71,13 +65,17 @@ export function createFocusSync() {
 
     if (isOpen) {
       opener = document.activeElement;
-      popup.querySelector(".popup__close")?.focus();
+      popup.querySelector<HTMLElement>(".popup__close")?.focus();
       return;
     }
 
     const current = document.activeElement;
     const lost = !current || current === document.body;
-    if (opener?.isConnected && (lost || popup.contains(current))) {
+    if (
+      opener instanceof HTMLElement &&
+      opener.isConnected &&
+      (lost || popup.contains(current))
+    ) {
       opener.focus();
     }
     opener = null;

@@ -9,6 +9,8 @@
  * File: inc/shared/Assets/stores.ts
  */
 import { store } from "@wordpress/interactivity";
+import type { popupActions } from "./popup/actions.ts";
+import type { popupCallbacks } from "./popup/callbacks.ts";
 
 /** inc/favorites/Assets/favorites-store.ts, hydrated by FavoritesCore. */
 export interface FavoritesStore {
@@ -23,11 +25,11 @@ export interface FavoritesStore {
   };
 }
 
-/** The shared login popup (inc/shared/Assets/popup-store.js). */
+/** The shared login popup (inc/shared/Assets/popup-store.ts). */
 export interface PopupStore {
-  actions: {
-    open(): void;
-  };
+  state: { isOpen: boolean };
+  actions: typeof popupActions;
+  callbacks: typeof popupCallbacks;
 }
 
 export const favoritesStore = () => store<FavoritesStore>("favorites");

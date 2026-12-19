@@ -6,7 +6,7 @@
  * The notification feed in the Launchpad and the unread badges. It reads
  * sw_notifications, which the Notifications module fills.
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

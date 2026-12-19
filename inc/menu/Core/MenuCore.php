@@ -5,7 +5,7 @@
  * The header navigation's editor field and the login popup's store. The menus
  * themselves are rendered by Menu\Walkers (header.php).
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later

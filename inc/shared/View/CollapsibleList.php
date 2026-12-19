@@ -6,8 +6,8 @@
  * Renders a "Show N more / Show less" toggle powered by data-wp-context.
  * Each instance is self-contained (own data-wp-interactive="shared" wrapper).
  *
- * Consumer stores must import collapsible-store.js to register the "shared" namespace:
- *   import "../../shared/Assets/collapsible-store.js";
+ * Consumer stores must import collapsible-store.ts to register the "shared" namespace:
+ *   import "../../shared/Assets/collapsible-store.ts";
  *
  * File: inc/shared/View/CollapsibleList.php
  */

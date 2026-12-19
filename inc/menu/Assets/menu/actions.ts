@@ -4,7 +4,7 @@
  * File: inc/menu/Assets/menu/actions.ts
  */
 import { getElement, withSyncEvent } from "@wordpress/interactivity";
-import { keepTabInside } from "../../../shared/Assets/shared-utils.js";
+import { keepTabInside } from "../../../shared/Assets/focus.ts";
 import type { SyncAwareAction } from "../../../shared/Assets/store-utils.ts";
 import { menuStore } from "../stores.ts";
 

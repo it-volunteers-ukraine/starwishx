@@ -79,12 +79,10 @@ export const lanes: Lane[] = [
   {
     id: "stores",
     type: "js",
-    // Entry points follow the *-store convention, one bundle per module:
-    // TypeScript (inc/tsconfig.json lists the modules migrated
-    // so far) or plain JS until migrated. Everything else under Assets/ (utils,
-    // tour-manager.js, and all of inc/shared/Assets) is imported by a store
-    // and bundled into it.
-    include: ["inc/*/Assets/*-store.{js,mjs,ts}"],
+    // Entry points follow the *-store convention, one bundle per module
+    // (inc/tsconfig.json). Everything else under Assets/, and all of
+    // inc/shared/Assets, is imported by a store and bundled into it.
+    include: ["inc/*/Assets/*-store.ts"],
     exclude: ["inc/shared/Assets/**"],
     out: (file) => `assets/js/${name(file)}.module.js`,
     format: "es",

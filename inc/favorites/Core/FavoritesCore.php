@@ -8,7 +8,7 @@
  * Consumed by: Launchpad (dashboard panel), Listing (grid), Projects (cards),
  *              single-opportunity & single-project templates.
  *
- * Version: 0.7.5
+ * Version: 0.7.6
  * Author: DevFrappe
  * Email: dev.frappe@proton.me
  * License: GPL v2 or later
