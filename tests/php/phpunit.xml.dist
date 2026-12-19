@@ -45,6 +45,9 @@
         <testsuite name="news">
             <directory suffix="Test.php">News</directory>
         </testsuite>
+        <testsuite name="social-share">
+            <directory suffix="Test.php">SocialShare</directory>
+        </testsuite>
         <testsuite name="shared">
             <directory suffix="Test.php">Shared</directory>
         </testsuite>

@@ -22,20 +22,15 @@ const inside = {};
 
 const press = (key: string) =>
   shareActions.handleKeydown({ key } as KeyboardEvent);
-const clickOn = (target: object) =>
-  shareActions.handleOutsideClick({ target } as unknown as MouseEvent);
+/** A click on `target`, or the focus arriving there. */
+const goTo = (target: object) =>
+  shareActions.closeFromOutside({ target } as unknown as FocusEvent);
 
 beforeEach(() => {
-  ctx = {
-    isOpen: false,
-    showStatus: false,
-    statusText: "",
-    shareUrl: URL,
-    _timeoutId: null,
-  };
+  // As template-parts/social-share.php writes it.
+  ctx = { isOpen: false, statusText: "", shareUrl: URL };
   fake.context = ctx;
   const state: SocialShareState = {
-    config: { statusTimeoutMs: 2500 },
     i18n: { copiedLabel: "Copied", copyFailed: "Failed" },
   };
   fake.stores.set("social-share", state);
@@ -74,11 +69,11 @@ describe("opening and closing", () => {
     expect(focus).not.toHaveBeenCalled();
   });
 
-  it("closes on a click outside, not inside", () => {
+  it("closes on a click or the focus outside, not inside", () => {
     ctx.isOpen = true;
-    clickOn(inside);
+    goTo(inside);
     expect(ctx.isOpen).toBe(true);
-    clickOn({});
+    goTo({});
     expect(ctx.isOpen).toBe(false);
   });
 
@@ -86,44 +81,34 @@ describe("opening and closing", () => {
     ctx.isOpen = true;
     await shareActions.copyLink();
     shareActions.closeOnLink();
-    expect(ctx).toMatchObject({
-      isOpen: false,
-      showStatus: false,
-      statusText: "",
-    });
+    expect(ctx).toMatchObject({ isOpen: false, statusText: "" });
     expect(vi.getTimerCount()).toBe(0);
   });
 });
 
 describe("copyLink", () => {
-  /** The page for the hidden-field fallback. */
-  const stubDocument = () => {
-    const active = Object.assign(new HTMLElement(), { focus });
-    const field = {
-      style: {},
-      select: vi.fn<() => void>(),
-      remove: vi.fn<() => void>(),
+  /** The page for the fallback: what it selects and then removes. */
+  const stubPage = () => {
+    const holder = { style: {}, remove: vi.fn<() => void>() };
+    const selection = {
+      selectAllChildren: vi.fn<(node: object) => void>(),
+      removeAllRanges: vi.fn<() => void>(),
     };
+    vi.stubGlobal("getSelection", () => selection);
     vi.stubGlobal("document", {
-      activeElement: active,
       body: { append: vi.fn<() => void>() },
-      createElement: () => field,
+      createElement: () => holder,
       execCommand,
     });
-    return field;
+    return { holder, selection };
   };
 
   it("copies the link and clears the status after the timeout", async () => {
     await shareActions.copyLink();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(URL);
-    expect(ctx).toMatchObject({ showStatus: true, statusText: "Copied" });
-
+    expect(ctx.statusText).toBe("Copied");
     vi.advanceTimersByTime(2500);
-    expect(ctx).toMatchObject({
-      showStatus: false,
-      statusText: "",
-      _timeoutId: null,
-    });
+    expect(ctx.statusText).toBe("");
   });
 
   it("restarts the timer on a second copy", async () => {
@@ -131,27 +116,29 @@ describe("copyLink", () => {
     vi.advanceTimersByTime(2000);
     await shareActions.copyLink();
     vi.advanceTimersByTime(2000);
-    expect(ctx.showStatus).toBe(true);
+    expect(ctx.statusText).toBe("Copied");
     vi.advanceTimersByTime(500);
-    expect(ctx.showStatus).toBe(false);
+    expect(ctx.statusText).toBe("");
   });
 
-  it("copies from a field without HTTPS and gives focus back", async () => {
+  it("copies from the page without HTTPS and cleans up", async () => {
     vi.stubGlobal("window", { isSecureContext: false });
-    const field = stubDocument();
+    const { holder, selection } = stubPage();
     await shareActions.copyLink();
     expect(writeText).not.toHaveBeenCalled();
-    expect(field).toMatchObject({ value: URL });
-    expect(field.remove).toHaveBeenCalledOnce();
-    expect(focus).toHaveBeenCalledOnce();
+    expect(holder).toMatchObject({ textContent: URL });
+    expect(selection.selectAllChildren).toHaveBeenCalledWith(holder);
+    expect(execCommand).toHaveBeenCalledExactlyOnceWith("copy");
+    expect(selection.removeAllRanges).toHaveBeenCalledOnce();
+    expect(holder.remove).toHaveBeenCalledOnce();
     expect(ctx.statusText).toBe("Copied");
   });
 
   it("says so when both ways fail", async () => {
     writeText.mockRejectedValue(new Error("denied"));
     execCommand.mockReturnValue(false);
-    stubDocument();
+    stubPage();
     await shareActions.copyLink();
-    expect(ctx).toMatchObject({ showStatus: true, statusText: "Failed" });
+    expect(ctx.statusText).toBe("Failed");
   });
 });

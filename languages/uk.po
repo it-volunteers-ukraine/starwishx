@@ -924,11 +924,11 @@ msgstr "Учасник"
 msgid "Cookie check failed."
 msgstr "Перевірка файлів cookie не вдалася."
 
-#: inc/social-share/Core/SocialShareCore.php:93
+#: inc/social-share/Core/SocialShareCore.php:49
 msgid "Copy failed"
 msgstr "Не вдалося скопіювати"
 
-#: template-parts/social-share.php:40
+#: template-parts/social-share.php:80
 msgid "Copy link"
 msgstr "Копіювати посилання"
 
@@ -1197,11 +1197,6 @@ msgstr "Номер телефону"
 #: inc/notifications/Core/NotificationsCore.php:90
 msgid "Every Five Minutes"
 msgstr "Кожні п'ять хвилин"
-
-#: template-parts/social-share.php:57
-#: template-parts/social-share.php:59
-msgid "Facebook"
-msgstr ""
 
 #: inc/contact/Support/ContactLinks.php:116
 msgid "Facebook:"
@@ -1588,14 +1583,9 @@ msgstr "Фільтр рівнів"
 msgid "Link"
 msgstr "Посилання"
 
-#: inc/social-share/Core/SocialShareCore.php:92
+#: inc/social-share/Core/SocialShareCore.php:48
 msgid "Link copied!"
 msgstr "Посилання скопійовано!"
-
-#: template-parts/social-share.php:63
-#: template-parts/social-share.php:65
-msgid "LinkedIn"
-msgstr ""
 
 #: inc/contact/Support/ContactLinks.php:103
 msgid "LinkedIn:"
@@ -2453,18 +2443,13 @@ msgstr "Встановити новий пароль"
 msgid "Share an Opportunity"
 msgstr "Поділіться можливістю"
 
-#. translators: %s: network name (X).
-#: template-parts/social-share.php:59
-#: template-parts/social-share.php:65
-#: template-parts/social-share.php:71
-#: template-parts/social-share.php:77
-#: template-parts/social-share.php:83
-#: template-parts/social-share.php:90
+#. translators: %s: network name, e.g. Facebook
+#: template-parts/social-share.php:87
 #, php-format
 msgid "Share on %s"
 msgstr "Поділитися у %s"
 
-#: template-parts/social-share.php:41
+#: template-parts/social-share.php:75
 msgid "Share via"
 msgstr "Поділитися через"
 
@@ -2533,7 +2518,7 @@ msgstr "Назва сайту: %s"
 msgid "Skip tour"
 msgstr "Пропустити тур"
 
-#: template-parts/social-share.php:39
+#: template-parts/social-share.php:64
 msgid "Social share"
 msgstr "Поділитися"
 
@@ -2637,8 +2622,6 @@ msgstr "Здійсніть тур"
 #: inc/launchpad/Api/ProfileController.php:140
 #: inc/launchpad/Panels/ProfilePanel.php:165
 #: inc/launchpad/Panels/ProfilePanel.php:338
-#: template-parts/social-share.php:81
-#: template-parts/social-share.php:83
 msgid "Telegram"
 msgstr "Telegram"
 
@@ -2879,11 +2862,6 @@ msgstr "Потрібний логін (унікальне ім'я для вхо�
 msgid "Username: %s"
 msgstr "Ім'я користувача: %s"
 
-#: template-parts/social-share.php:75
-#: template-parts/social-share.php:77
-msgid "Viber"
-msgstr ""
-
 #: inc/blocks/video-text/render.php:41
 msgid "Video"
 msgstr ""
@@ -2947,11 +2925,6 @@ msgstr "Вітальний тур"
 msgid "Welcome, %s!"
 msgstr "Ласкаво просимо, %s!"
 
-#: template-parts/social-share.php:69
-#: template-parts/social-share.php:71
-msgid "WhatsApp"
-msgstr ""
-
 #: inc/launchpad/Panels/OpportunitiesPanel.php:285
 msgid "When you publish opportunities, you are doing more than sharing information — you are helping others find support, new chances, and a way through difficult times. Every action you take here can make a real difference for someone."
 msgstr "Публікуючи можливості, ви не просто ділитеся інформацією — ви реально допомагаєте іншим людям знаходити підтримку, нові шанси та вихід у складних ситуаціях. Кожна ваша дія тут може стати для когось важливим кроком вперед."
@@ -2967,12 +2940,6 @@ msgstr "Напишіть відповідь..."
 #: template-parts/comments-interactive.php:107
 msgid "Write your review here..."
 msgstr "Напишіть тут свій відгук..."
-
-#. translators: %s: network name (X).
-#: template-parts/social-share.php:87
-#: template-parts/social-share.php:90
-msgid "X"
-msgstr ""
 
 #: inc/shared/Core/AbstractApiController.php:174
 msgid "You are already logged in."

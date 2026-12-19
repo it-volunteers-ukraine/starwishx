@@ -7,10 +7,11 @@ import { getContext, getElement } from "@wordpress/interactivity";
 import { type ShareContext, socialShareStore } from "../stores.ts";
 import { copyText } from "./clipboard.ts";
 
+/** How long the status text stays. */
+const STATUS_MS = 2500;
+
 function clearStatus(ctx: ShareContext): void {
-  if (ctx._timeoutId !== null) clearTimeout(ctx._timeoutId);
-  ctx._timeoutId = null;
-  ctx.showStatus = false;
+  clearTimeout(ctx._timeoutId);
   ctx.statusText = "";
 }
 
@@ -30,7 +31,7 @@ export const shareActions = {
   async copyLink(): Promise<void> {
     // Read before the await: the element's scope is gone after it.
     const ctx = getContext<ShareContext>();
-    const { config, i18n } = socialShareStore().state;
+    const { i18n } = socialShareStore().state;
 
     let label: string;
     try {
@@ -42,8 +43,7 @@ export const shareActions = {
 
     clearStatus(ctx);
     ctx.statusText = label;
-    ctx.showStatus = true;
-    ctx._timeoutId = setTimeout(() => clearStatus(ctx), config.statusTimeoutMs);
+    ctx._timeoutId = setTimeout(() => clearStatus(ctx), STATUS_MS);
   },
 
   closeOnLink(): void {
@@ -61,12 +61,13 @@ export const shareActions = {
       ?.focus();
   },
 
-  handleOutsideClick(event: MouseEvent): void {
+  /** A click, or the focus, outside the open popover closes it. */
+  closeFromOutside(event: MouseEvent | FocusEvent): void {
     const ctx = getContext<ShareContext>();
     if (!ctx.isOpen) return;
 
     const { ref } = getElement();
-    // A click's target is always a node.
+    // The target of a click or a focus is always a node.
     if (ref && !ref.contains(event.target as Node)) closePanel(ctx);
   },
 };

@@ -5,22 +5,25 @@
  */
 
 /**
- * Copies from a hidden field, for where the Clipboard API is missing (pages
- * without HTTPS) or refused. Selecting the field takes the focus, so it is
- * given back.
+ * Copies from the page, for where the Clipboard API is missing (pages
+ * without HTTPS) or refused. Selects plain text, not a field: a field would
+ * take the focus, and the popover closes when the focus leaves it.
  */
-function copyFromField(text: string): void {
-  const focused = document.activeElement;
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.readOnly = true;
-  field.style.position = "absolute";
-  field.style.left = "-9999px";
-  document.body.append(field);
-  field.select();
+function copyFromPage(text: string): void {
+  const holder = document.createElement("span");
+  holder.textContent = text;
+  holder.style.position = "fixed";
+  holder.style.insetBlockStart = "0";
+  holder.style.opacity = "0";
+  holder.style.userSelect = "text";
+  document.body.append(holder);
+
+  const selection = getSelection();
+  selection?.selectAllChildren(holder);
   const copied = document.execCommand("copy");
-  field.remove();
-  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  selection?.removeAllRanges();
+  holder.remove();
+
   if (!copied) throw new Error("Fallback clipboard copy failed.");
 }
 
@@ -32,8 +35,8 @@ export async function copyText(text: string): Promise<void> {
       await navigator.clipboard.writeText(text);
       return;
     } catch {
-      // Refused: try the field.
+      // Refused: copy from the page.
     }
   }
-  copyFromField(text);
+  copyFromPage(text);
 }

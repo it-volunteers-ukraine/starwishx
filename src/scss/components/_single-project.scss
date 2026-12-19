@@ -147,10 +147,6 @@
                     flex: 0 0 auto;
                     flex-direction: row;
                     justify-content: space-between;
-
-                    &__share {
-                        @extend %single-share;
-                    }
                 }
 
                 // A tab's panel fades in when its tab is chosen.
