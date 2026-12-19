@@ -1,6 +1,10 @@
 @use "variables" as *;
 @use "mixins/media" as *;
 
+// The mobile burger menu's fade.
+$menu-open: 0.3s;
+$menu-close: 0.2s;
+
 .burger-menu-button,
 .mobile-header-buttons,
 .burger-menu {
@@ -356,19 +360,49 @@
         display: none;
     }
 
+    /*
+     * Opening the burger menu: one background (.header::before) fades in over
+     * the page, which is hidden only once it is covered, while the panel
+     * (.burger-menu) fades in and slides down. The header row and the panel
+     * have no background of their own: two half-transparent layers would show
+     * a line where they overlap. Closing plays back faster, with the page
+     * already there. The header stays in the flow (sticky, not fixed), so the
+     * page doesn't jump under the fade.
+     */
+    .header::before {
+        position: fixed;
+        opacity: 0;
+        visibility: hidden;
+        z-index: -1;
+        transition:
+            opacity $menu-close,
+            visibility $menu-close;
+        inset: 0;
+        background: $surface-violet;
+        pointer-events: none;
+        content: "";
+    }
+
+    .header:has(#mobile-menu-toggle:checked)::before {
+        opacity: 1;
+        visibility: visible;
+        transition-duration: $menu-open;
+    }
+
     body.menu-open {
         overflow: hidden;
 
-        > *:not(.header) {
-            display: none;
+        // visibility, not display: keeps the page's height and scroll position,
+        // and Tab still can't reach it. The delay is the panel's fade.
+        > *:not(.header, #wpadminbar) {
+            visibility: hidden;
+            transition: visibility 0s $menu-open;
         }
 
         .header {
-            position: fixed;
+            position: sticky;
+            top: var(--wp-admin--admin-bar--height, 0);
             z-index: 9999;
-            inset: 0;
-            background: $surface-violet;
-            overflow-y: auto;
         }
     }
 
@@ -388,6 +422,16 @@
         margin-right: auto;
         max-width: 64px;
         max-height: 64px;
+    }
+
+    // The button sets swap at once, as they share the place; the new one fades in.
+    .burger-menu-button,
+    .mobile-header-buttons {
+        transition: opacity $menu-open;
+
+        @starting-style {
+            opacity: 0;
+        }
     }
 
     .burger-menu-button {
@@ -462,17 +506,41 @@
         left: 0;
         flex-direction: column;
         gap: 10px;
+        transform: translateY(-8px);
+        opacity: 0;
         z-index: 1000;
-        box-shadow: 0 4px 8px rgb(0 0 0 / 10%);
-        background: $surface-violet;
+        transition:
+            opacity $menu-close,
+            transform $menu-close,
+            display $menu-close allow-discrete;
         padding: 20px 40px;
         width: 100%;
-        height: calc(100vh - 88px);
+        height: calc(100dvh - 88px - var(--wp-admin--admin-bar--height, 0px));
         overflow-y: auto;
     }
 
     #mobile-menu-toggle:checked ~ .burger-menu {
         display: flex;
+        transform: none;
+        opacity: 1;
+        transition-duration: $menu-open;
+
+        @starting-style {
+            transform: translateY(-8px);
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .header::before,
+        .header:has(#mobile-menu-toggle:checked)::before,
+        .burger-menu,
+        .burger-menu-button,
+        .mobile-header-buttons,
+        #mobile-menu-toggle:checked ~ .burger-menu,
+        body.menu-open > *:not(.header, #wpadminbar) {
+            transition: none;
+        }
     }
 
     .mobile-menu-list .menu-item a {
