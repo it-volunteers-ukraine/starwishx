@@ -54,6 +54,9 @@
         <testsuite name="social-share">
             <directory suffix="Test.php">SocialShare</directory>
         </testsuite>
+        <testsuite name="users">
+            <directory suffix="Test.php">Users</directory>
+        </testsuite>
         <testsuite name="shared">
             <directory suffix="Test.php">Shared</directory>
         </testsuite>

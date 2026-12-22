@@ -4,9 +4,10 @@
  * UsersCore — singleton bootstrap for the Users module.
  *
  * Registers:
- *   - user_register           → flag new users as unactivated, detect admin-created
+ *   - user_register           → flag new users as unactivated, detect trusted creators
  *   - after_password_reset    → flip is_activated=true after reset_password() commits
  *   - sw_users_daily_cleanup  → cron handler (finds + wipes inactive subscribers)
+ *   - switch_theme            → unschedule the cron when the theme is switched away
  *
  * Log retention is handled by Monolog's RotatingFileHandler — no custom prune cron.
  *
@@ -23,25 +24,18 @@ use WP_User;
 
 final class UsersCore
 {
-    public const CRON_CLEANUP = 'sw_users_daily_cleanup';
+    public const string CRON_CLEANUP = 'sw_users_daily_cleanup';
 
     private static ?self $instance = null;
-
-    private UserStateService $stateService;
-    private UserCleanupService $cleanupService;
 
     public static function instance(
         ?UserStateService $stateService = null,
         ?UserCleanupService $cleanupService = null
     ): self {
-        if (!self::$instance) {
-            $stateService   = $stateService   ?? new UserStateService();
-            $cleanupService = $cleanupService ?? new UserCleanupService();
-
-            self::$instance = new self($stateService, $cleanupService);
-        }
-
-        return self::$instance;
+        return self::$instance ??= new self(
+            $stateService ?? new UserStateService(),
+            $cleanupService ?? new UserCleanupService(),
+        );
     }
 
     public static function reset(): void
@@ -50,26 +44,27 @@ final class UsersCore
     }
 
     private function __construct(
-        UserStateService $stateService,
-        UserCleanupService $cleanupService
+        private readonly UserStateService $stateService,
+        private readonly UserCleanupService $cleanupService
     ) {
-        $this->stateService   = $stateService;
-        $this->cleanupService = $cleanupService;
-
         $this->bootstrap();
     }
 
     private function bootstrap(): void
     {
-        // Lifecycle hooks
-        add_action('user_register',         [$this, 'onUserRegister'], 10, 1);
-        add_action('after_password_reset',  [$this, 'onPasswordReset'], 10, 2);
+        // Lifecycle hooks. The new password is never read, so only the user
+        // is accepted: the plain-text password never enters this module.
+        add_action('user_register', [$this, 'onUserRegister'], 10, 1);
+        add_action('after_password_reset', [$this, 'onPasswordReset'], 10, 1);
 
         // Cron handler
         add_action(self::CRON_CLEANUP, [$this->cleanupService, 'runCleanup']);
 
         // Schedule cron on init (runs after WP-Cron has parsed existing schedules)
         add_action('init', [$this, 'ensureCronSchedules'], 20);
+
+        // switch_theme fires in the request that switches, with this theme still loaded.
+        add_action('switch_theme', [$this, 'clearCronSchedules']);
     }
 
     public function ensureCronSchedules(): void
@@ -79,16 +74,21 @@ final class UsersCore
         }
     }
 
+    public function clearCronSchedules(): void
+    {
+        wp_clear_scheduled_hook(self::CRON_CLEANUP);
+    }
+
     /**
-     * Fires after wp_insert_user() succeeds in any context (Gateway, wp-admin, WP-CLI).
-     * New users start as unactivated. If an administrator triggered the creation
-     * (via wp-admin/user-new.php), mark the account so the cleanup cron skips it.
+     * Fires after wp_insert_user() succeeds in any context (Gateway, wp-admin,
+     * REST, WP-CLI). New users start as unactivated. Accounts made by a trusted
+     * creator are marked so the cleanup cron never wipes them.
      */
     public function onUserRegister(int $userId): void
     {
         $this->stateService->initAsUnactivated($userId);
 
-        if (function_exists('current_user_can') && current_user_can('create_users')) {
+        if ($this->isTrustedCreator()) {
             $this->stateService->markAdminCreated($userId);
         }
     }
@@ -99,11 +99,21 @@ final class UsersCore
      * Clicking the emailed link and successfully setting a password proves
      * email-address ownership — that's the activation signal.
      */
-    public function onPasswordReset(WP_User $user, string $newPass): void
+    public function onPasswordReset(WP_User $user): void
     {
         if (!$this->stateService->isActivated($user->ID)) {
             $this->stateService->activate($user->ID, ['trigger' => 'password_reset_link']);
         }
+    }
+
+    /**
+     * An administrator (wp-admin/user-new.php, REST) or a WP-CLI command.
+     * `wp user create` runs as user 0 unless --user is given, so the
+     * capability check alone would leave CLI-made subscribers to the cleanup.
+     */
+    private function isTrustedCreator(): bool
+    {
+        return (defined('WP_CLI') && WP_CLI) || current_user_can('create_users');
     }
 
     // --- Public accessors ---
