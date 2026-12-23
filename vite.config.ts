@@ -38,6 +38,11 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: notOurs,
     env: { browser: true, es2024: true },
+    rules: {
+      // Flags @deprecated APIs (ours, dependencies', the DOM's). A warning,
+      // so a dependency bump that deprecates something never blocks a commit.
+      "typescript/no-deprecated": "warn",
+    },
     overrides: [
       {
         files: ["tools/**", "vite.config.ts"],

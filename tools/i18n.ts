@@ -54,7 +54,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve, sep } from "node:path";
-import { transformSync } from "rolldown/experimental";
+import { transformSync } from "rolldown/utils";
 import { ROOT } from "./build/files.ts";
 
 const LANG = "languages";

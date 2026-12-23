@@ -20,6 +20,9 @@ function copyFromPage(text: string): void {
 
   const selection = getSelection();
   selection?.selectAllChildren(holder);
+  // Deprecated, but the only way to copy where navigator.clipboard is
+  // undefined (no HTTPS); nothing replaces it there.
+  // oxlint-disable-next-line typescript/no-deprecated
   const copied = document.execCommand("copy");
   selection?.removeAllRanges();
   holder.remove();
