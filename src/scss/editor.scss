@@ -19,3 +19,17 @@
 *::after {
     box-sizing: border-box;
 }
+
+// Core caps every block at 840px (`html :where(.wp-block)` in
+// wp-includes/css/dist/edit-post/classic.css, loaded into the canvas only for
+// themes without a theme.json). Our blocks are full-width sections whose own
+// .container sets the width, so the cap only squeezes them; lift it for them
+// and the blocks nested inside. Core blocks at the top level (plain paragraphs
+// in news posts) keep the readable 840px. The .editor-styles-wrapper prefix
+// outranks core's zero-specificity rule without !important.
+.wp-block[data-type^="starwishx/"],
+.wp-block[data-type^="starwishx/"] .wp-block,
+.wp-block[data-type^="acf/"],
+.wp-block[data-type^="acf/"] .wp-block {
+    max-width: none;
+}
