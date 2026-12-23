@@ -135,7 +135,8 @@ export const lanes: Lane[] = [
     // The editor helper every block shares: Media and Category sidebar
     // panels for block.json attributes with a "control" marker. Enqueued by
     // BlocksCore::enqueueEditorAssets(), which reads the .asset.php through
-    // Shared\Build\AssetFile.
+    // Shared\Build\AssetFile. Assets/lib/ holds modules the block editors
+    // import (bundled into each), not entries.
     include: ["inc/blocks/Assets/*.tsx"],
     out: (file) => `inc/blocks/Assets/build/${name(file)}.js`,
     format: "iife",

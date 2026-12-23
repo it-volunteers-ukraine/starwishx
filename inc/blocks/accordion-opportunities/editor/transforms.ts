@@ -15,19 +15,9 @@
 import { createBlock } from "@wordpress/blocks";
 import type { BlockSettings } from "@wordpress/blocks";
 
+import { acfData, str, int, bool } from "../../Assets/lib/acf-data.ts";
 import { ITEM, PARENT } from "./names.ts";
 import type { ItemAttributes, ParentAttributes } from "./names.ts";
-
-/** The ACF block's flat field data; every value arrives untyped. */
-type AcfData = Record<string, unknown>;
-
-const str = (value: unknown) =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
-const int = (value: unknown) => {
-  const n = parseInt(str(value), 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-const bool = (value: unknown) => value === true || value === 1 || value === "1";
 
 const transforms: BlockSettings<ParentAttributes>["transforms"] = {
   from: [
@@ -35,7 +25,7 @@ const transforms: BlockSettings<ParentAttributes>["transforms"] = {
       type: "block",
       blocks: ["acf/accordion-opportunities"],
       transform: (attributes) => {
-        const data = (attributes.data ?? {}) as AcfData;
+        const data = acfData(attributes);
         const items = Array.from({ length: int(data.accordion) }, (_, i) =>
           createBlock(ITEM, {
             termId: int(data[`accordion_${i}_accordion_opportunity_category`]),

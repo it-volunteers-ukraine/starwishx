@@ -13,18 +13,9 @@
 import { createBlock } from "@wordpress/blocks";
 import type { BlockInstance, BlockSettings } from "@wordpress/blocks";
 
+import { acfData, str, int } from "../../Assets/lib/acf-data.ts";
 import { ITEM, PARENT } from "./names.ts";
 import type { ItemAttributes, ParentAttributes } from "./names.ts";
-
-/** The ACF block's flat field data; every value arrives untyped. */
-type AcfData = Record<string, unknown>;
-
-const str = (value: unknown) =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
-const int = (value: unknown) => {
-  const n = parseInt(str(value), 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
 
 function answerBlocks(text: unknown): BlockInstance[] {
   const chunks = str(text)
@@ -44,7 +35,7 @@ const transforms: BlockSettings<ParentAttributes>["transforms"] = {
       type: "block",
       blocks: ["acf/faq"],
       transform: (attributes) => {
-        const data = (attributes.data ?? {}) as AcfData;
+        const data = acfData(attributes);
         const items = Array.from({ length: int(data.questions) }, (_, i) =>
           createBlock(
             ITEM,

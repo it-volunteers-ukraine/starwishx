@@ -13,18 +13,9 @@
 import { createBlock } from "@wordpress/blocks";
 import type { BlockSettings } from "@wordpress/blocks";
 
+import { acfData, str, int } from "../../Assets/lib/acf-data.ts";
 import { ITEM, PARENT } from "./names.ts";
 import type { ItemAttributes } from "./names.ts";
-
-/** The ACF block's flat field data; every value arrives untyped. */
-type AcfData = Record<string, unknown>;
-
-const str = (value: unknown) =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
-const int = (value: unknown) => {
-  const n = parseInt(str(value), 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
 
 const transforms: BlockSettings<object>["transforms"] = {
   from: [
@@ -32,7 +23,7 @@ const transforms: BlockSettings<object>["transforms"] = {
       type: "block",
       blocks: ["acf/accordion-two-photo-compact", "acf/accordion-two-photo"],
       transform: (attributes) => {
-        const data = (attributes.data ?? {}) as AcfData;
+        const data = acfData(attributes);
         const items = Array.from({ length: int(data.accordion) }, (_, i) =>
           createBlock(ITEM, {
             title: str(data[`accordion_${i}_title`]),
