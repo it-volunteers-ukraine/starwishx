@@ -69,12 +69,22 @@ final class RestArg
     }
 
     /**
-     * Validate value is numeric and within an inclusive integer range.
+     * Validate value is a whole number within an inclusive integer range.
+     *
+     * An int, or a string that is exactly one ("12", " 12", "-3"). Not
+     * is_numeric(): that let "1.9" through as 1 and "1e3" as 1000. Not
+     * filter_var() on any type: it reads JSON `true` as 1.
      */
     public static function intRange(int $min, int $max, string $fieldLabel): Closure
     {
-        return static function ($value) use ($min, $max, $fieldLabel) {
-            if (!is_numeric($value)) {
+        return static function (mixed $value) use ($min, $max, $fieldLabel): true|WP_Error {
+            $int = match (true) {
+                is_int($value)    => $value,
+                is_string($value) => filter_var($value, FILTER_VALIDATE_INT),
+                default           => false,
+            };
+
+            if ($int === false) {
                 return new WP_Error(
                     'invalid_type',
                     sprintf(
@@ -86,7 +96,6 @@ final class RestArg
                 );
             }
 
-            $int = (int) $value;
             if ($int < $min || $int > $max) {
                 return new WP_Error(
                     'out_of_range',

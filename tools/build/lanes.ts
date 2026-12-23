@@ -120,9 +120,25 @@ export const lanes: Lane[] = [
     id: "block-editor",
     type: "js",
     // block.json "editorScript": file:./build/editor.js (JSX, InnerBlocks,
-    // RichText). Imports from editor/*.js are bundled in.
-    include: ["inc/blocks/*/editor.js"],
+    // RichText). Imports from editor/*.ts(x) are bundled in; all of it is
+    // checked by `tsc -p inc/blocks` (inc/blocks/tsconfig.json).
+    include: ["inc/blocks/*/editor.tsx"],
     out: (file) => `inc/blocks/${slug(file)}/build/editor.js`,
+    format: "iife",
+    wp: "scripts",
+    jsx: true,
+    asset: true,
+  },
+  {
+    id: "block-editor-controls",
+    type: "js",
+    // The editor helper every block shares: Media and Category sidebar
+    // panels for block.json attributes with a "control" marker. Enqueued by
+    // BlocksCore::enqueueEditorAssets(), which reads the .asset.php through
+    // Shared\Build\AssetFile. Assets/lib/ holds modules the block editors
+    // import (bundled into each), not entries.
+    include: ["inc/blocks/Assets/*.tsx"],
+    out: (file) => `inc/blocks/Assets/build/${name(file)}.js`,
     format: "iife",
     wp: "scripts",
     jsx: true,

@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: StarWishX 0.7.5\n"
+"Project-Id-Version: StarWishX 0.7.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/starwishx\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T12:53:43+00:00\n"
+"POT-Creation-Date: 2026-12-23T01:52:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: starwishx\n"
@@ -78,7 +78,7 @@ msgid "Opportunities"
 msgstr ""
 
 #: archive-opportunity.php:65
-#: inc/blocks/Core/BlocksCore.php:266
+#: inc/blocks/Core/BlocksCore.php:273
 #: inc/listing/Enums/Taxonomy.php:37
 #: inc/listing/Filters/CategoryFilter.php:34
 #: templates/single-opportunity.php:40
@@ -285,35 +285,35 @@ msgstr ""
 msgid "Add a title, a text or a photo."
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:123
+#: inc/blocks/Core/BlocksCore.php:131
 msgid "Custom Blocks"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:261
+#: inc/blocks/Core/BlocksCore.php:268
 msgid "Media"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:262
+#: inc/blocks/Core/BlocksCore.php:269
 msgid "Select image"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:263
+#: inc/blocks/Core/BlocksCore.php:270
 msgid "Replace image"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:264
+#: inc/blocks/Core/BlocksCore.php:271
 msgid "Remove image"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:265
+#: inc/blocks/Core/BlocksCore.php:272
 msgid "You do not have permission to upload media."
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:267
+#: inc/blocks/Core/BlocksCore.php:274
 msgid "— Select —"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:268
+#: inc/blocks/Core/BlocksCore.php:275
 msgid "No terms available."
 msgstr ""
 
@@ -683,7 +683,7 @@ msgid "Message sent successfully!"
 msgstr ""
 
 #: inc/contact/Api/ContactController.php:231
-#: inc/shared/Policy/PasswordPolicy.php:116
+#: inc/shared/Policy/PasswordPolicy.php:121
 msgid "Please enter a valid email address"
 msgstr ""
 
@@ -1144,7 +1144,7 @@ msgstr ""
 #: inc/launchpad/Panels/OpportunitiesPanel.php:817
 #: inc/launchpad/Panels/ProfilePanel.php:362
 #: inc/tour/Scenarios/OpportunityFormScenario.php:119
-#: inc/blocks/accordion-opportunities/editor/item.js:96
+#: inc/blocks/accordion-opportunities/editor/item.tsx:41
 msgid "Description"
 msgstr ""
 
@@ -2230,41 +2230,41 @@ msgid "This email domain doesn't appear to accept mail."
 msgstr ""
 
 #. translators: %1$d = minimum length, %2$d = maximum length.
-#: inc/shared/Policy/MessengerPolicy.php:74
+#: inc/shared/Policy/MessengerPolicy.php:81
 #, php-format
 msgid "Must be %1$d–%2$d characters, start with a letter, and use only latin letters, digits, and underscores."
 msgstr ""
 
 #. translators: %d: minimum number of characters
 #: inc/shared/Policy/PasswordPolicy.php:43
-#: inc/shared/Policy/PasswordPolicy.php:94
+#: inc/shared/Policy/PasswordPolicy.php:99
 #, php-format
 msgid "Password must be at least %d characters long."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:57
-#: inc/shared/Policy/PasswordPolicy.php:97
+#: inc/shared/Policy/PasswordPolicy.php:61
+#: inc/shared/Policy/PasswordPolicy.php:102
 msgid "Please use a mix of uppercase letters, numbers, and symbols."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:72
-#: inc/shared/Policy/PasswordPolicy.php:98
+#: inc/shared/Policy/PasswordPolicy.php:77
+#: inc/shared/Policy/PasswordPolicy.php:103
 msgid "Password cannot contain your username, email, or name."
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:113
+#: inc/shared/Policy/PasswordPolicy.php:118
 msgid "Username is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:114
+#: inc/shared/Policy/PasswordPolicy.php:119
 msgid "Password is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:115
+#: inc/shared/Policy/PasswordPolicy.php:120
 msgid "Email is required"
 msgstr ""
 
-#: inc/shared/Policy/PasswordPolicy.php:117
+#: inc/shared/Policy/PasswordPolicy.php:122
 msgid "Please enter your username or email"
 msgstr ""
 
@@ -2333,55 +2333,55 @@ msgid "%s: expected an array."
 msgstr ""
 
 #. translators: %s: name of the field that received an invalid value
-#: inc/shared/Validation/RestArg.php:82
+#: inc/shared/Validation/RestArg.php:92
 #, php-format
 msgid "%s: expected a number."
 msgstr ""
 
 #. translators: 1: field name, 2: minimum value, 3: maximum value
-#: inc/shared/Validation/RestArg.php:95
+#: inc/shared/Validation/RestArg.php:104
 #, php-format
 msgid "%1$s: must be between %2$d and %3$d."
 msgstr ""
 
 #. translators: %s: name of the date field
-#: inc/shared/Validation/RestArg.php:132
+#: inc/shared/Validation/RestArg.php:141
 #, php-format
 msgid "%s: expected YYYY-MM-DD format."
 msgstr ""
 
 #. translators: %s: name of the date field
-#: inc/shared/Validation/RestArg.php:144
+#: inc/shared/Validation/RestArg.php:153
 #, php-format
 msgid "%s: not a valid calendar date."
 msgstr ""
 
 #. translators: %s: name of the field that received an invalid value
-#: inc/shared/Validation/RestArg.php:170
-#: inc/shared/Validation/RestArg.php:225
+#: inc/shared/Validation/RestArg.php:179
+#: inc/shared/Validation/RestArg.php:234
 #, php-format
 msgid "%s: expected a string."
 msgstr ""
 
 #. translators: 1: field name, 2: minimum character count
-#: inc/shared/Validation/RestArg.php:182
+#: inc/shared/Validation/RestArg.php:191
 #, php-format
 msgid "%1$s: at least %2$d characters required."
 msgstr ""
 
 #. translators: 1: field name, 2: maximum character count
-#: inc/shared/Validation/RestArg.php:195
+#: inc/shared/Validation/RestArg.php:204
 #, php-format
 msgid "%1$s: maximum %2$d characters allowed."
 msgstr ""
 
-#: inc/shared/View/CollapsibleList.php:67
+#: inc/shared/View/CollapsibleList.php:68
 #: inc/theme-helpers.php:1002
 msgid "Show 1 more"
 msgstr ""
 
 #. translators: %d: number of hidden items
-#: inc/shared/View/CollapsibleList.php:70
+#: inc/shared/View/CollapsibleList.php:71
 #: inc/theme-helpers.php:1003
 #, php-format
 msgid "Show %d more"
@@ -2389,7 +2389,7 @@ msgid_plural "Show %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/shared/View/CollapsibleList.php:73
+#: inc/shared/View/CollapsibleList.php:74
 msgid "Show less"
 msgstr ""
 
@@ -2518,9 +2518,9 @@ msgid "Ready to help? Click this button to create a new opportunity and share it
 msgstr ""
 
 #: inc/tour/Scenarios/OpportunityFormScenario.php:69
-#: inc/blocks/accordion-opportunities/editor.js:99
-#: inc/blocks/accordion-two-photo/editor/item.js:81
-#: inc/blocks/faq/editor.js:79
+#: inc/blocks/accordion-opportunities/editor.tsx:43
+#: inc/blocks/accordion-two-photo/editor/item.tsx:28
+#: inc/blocks/faq/editor.tsx:40
 msgid "Title"
 msgstr ""
 
@@ -2887,79 +2887,6 @@ msgstr ""
 msgid "This feature is only available for registered users."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:44
-msgid "Button"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:49
-#: inc/blocks/faq/editor.js:46
-msgid "Settings"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:53
-msgid "Button text"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:61
-msgid "Button URL"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:62
-msgid "Empty: the opportunities archive."
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:68
-msgid "Click for touch"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:69
-msgid "On: on touch screens an item opens when its number is tapped. Off: items open as they scroll into view."
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor.js:89
-#: inc/blocks/faq/editor.js:70
-msgid "Label"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor/item.js:43
-msgid "Photo"
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor/item.js:44
-#: inc/blocks/accordion-two-photo/editor/item.js:35
-msgid "Portrait photo, 3:4 works best."
-msgstr ""
-
-#: inc/blocks/accordion-opportunities/editor/item.js:84
-msgid "Choose a category in the sidebar"
-msgstr ""
-
-#. translators: %d: photo slot number
-#: inc/blocks/accordion-two-photo/editor/item.js:34
-#, js-format
-msgid "Photo %d"
-msgstr ""
-
-#: inc/blocks/accordion-two-photo/editor/item.js:91
-msgid "Text"
-msgstr ""
-
-#: inc/blocks/faq/editor.js:49
-msgid "Open the first question"
-msgstr ""
-
-#: inc/blocks/faq/editor.js:50
-msgid "The first answer is visible when the page loads; the others open one at a time."
-msgstr ""
-
-#: inc/blocks/faq/editor/item.js:30
-msgid "Answer"
-msgstr ""
-
-#: inc/blocks/faq/editor/item.js:49
-msgid "Question"
-msgstr ""
-
 #: inc/blocks/accordion-opportunities-item/block.json
 msgctxt "block title"
 msgid "Opportunity category"
@@ -3232,4 +3159,77 @@ msgstr ""
 #: inc/blocks/video-text/block.json
 msgctxt "block keyword"
 msgid "vimeo"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:28
+msgid "Button"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:31
+#: inc/blocks/faq/editor.tsx:31
+msgid "Settings"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:32
+msgid "Button text"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:33
+msgid "Button URL"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:33
+msgid "Empty: the opportunities archive."
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:34
+msgid "Click for touch"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:34
+msgid "On: on touch screens an item opens when its number is tapped. Off: items open as they scroll into view."
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor.tsx:41
+#: inc/blocks/faq/editor.tsx:39
+msgid "Label"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor/item.tsx:32
+msgid "Choose a category in the sidebar"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor/item.tsx:43
+msgid "Photo"
+msgstr ""
+
+#: inc/blocks/accordion-opportunities/editor/item.tsx:43
+#: inc/blocks/accordion-two-photo/editor/item.tsx:25
+msgid "Portrait photo, 3:4 works best."
+msgstr ""
+
+#. translators: %d: photo slot number
+#: inc/blocks/accordion-two-photo/editor/item.tsx:23
+#, js-format
+msgid "Photo %d"
+msgstr ""
+
+#: inc/blocks/accordion-two-photo/editor/item.tsx:35
+msgid "Text"
+msgstr ""
+
+#: inc/blocks/faq/editor.tsx:32
+msgid "Open the first question"
+msgstr ""
+
+#: inc/blocks/faq/editor.tsx:32
+msgid "The first answer is visible when the page loads; the others open one at a time."
+msgstr ""
+
+#: inc/blocks/faq/editor/item.tsx:19
+msgid "Answer"
+msgstr ""
+
+#: inc/blocks/faq/editor/item.tsx:27
+msgid "Question"
 msgstr ""

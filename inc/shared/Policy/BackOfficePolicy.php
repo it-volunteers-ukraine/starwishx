@@ -34,7 +34,7 @@ namespace Shared\Policy;
  */
 final class BackOfficePolicy
 {
-    public const CAPABILITY = 'edit_others_posts';
+    public const string CAPABILITY = 'edit_others_posts';
 
     /**
      * Whether the user (default: the current one) is editorial staff.

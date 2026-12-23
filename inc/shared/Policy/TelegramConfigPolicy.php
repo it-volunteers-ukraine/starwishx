@@ -20,29 +20,29 @@ use WP_Error;
 final class TelegramConfigPolicy
 {
     /** Optional getMe API call to verify the token is live. */
-    public const REMOTE_CHECK_ENABLED = false;
+    public const bool REMOTE_CHECK_ENABLED = false;
 
     /**
      * Telegram bot tokens: 8–12 digit bot id, colon, then 30+ alphanumeric/_/- chars.
      * Example: 123456789:AAH8m9XnZ-pkqVfXmcRsLY9xPb6T7mEhU1A
      */
-    private const TOKEN_PATTERN = '/^\d{8,12}:[A-Za-z0-9_-]{30,}$/';
+    private const string TOKEN_PATTERN = '/^\d{8,12}:[A-Za-z0-9_-]{30,}$/';
 
     /** Numeric chat ID (positive for users, negative for groups/channels). */
-    private const CHAT_ID_NUMERIC_PATTERN = '/^-?\d+$/';
+    private const string CHAT_ID_NUMERIC_PATTERN = '/^-?\d+$/';
 
     /** @channel handle (5–32 chars, letter-led, letters/digits/underscore). */
-    private const CHAT_ID_HANDLE_PATTERN  = '/^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/';
+    private const string CHAT_ID_HANDLE_PATTERN  = '/^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/';
 
-    private const API_BASE = 'https://api.telegram.org/bot';
-    private const API_TIMEOUT = 5;
+    private const string API_BASE = 'https://api.telegram.org/bot';
+    private const int API_TIMEOUT = 5;
 
     /**
      * Validate the bot token format.
      *
      * @return true|WP_Error
      */
-    public static function validateToken(string $token): bool|WP_Error
+    public static function validateToken(#[\SensitiveParameter] string $token): true|WP_Error
     {
         $token = trim($token);
         if ($token === '') {
@@ -67,7 +67,7 @@ final class TelegramConfigPolicy
      *
      * @return true|WP_Error
      */
-    public static function validateChatId(string $chatId): bool|WP_Error
+    public static function validateChatId(string $chatId): true|WP_Error
     {
         $chatId = trim($chatId);
         if ($chatId === '') {
@@ -98,7 +98,7 @@ final class TelegramConfigPolicy
      *
      * @return true|WP_Error
      */
-    public static function validate(string $token, string $chatId): bool|WP_Error
+    public static function validate(#[\SensitiveParameter] string $token, string $chatId): true|WP_Error
     {
         $tokenResult = self::validateToken($token);
         if (is_wp_error($tokenResult)) {
@@ -120,7 +120,7 @@ final class TelegramConfigPolicy
     /**
      * Optional live probe — calls Telegram's getMe to verify the token.
      */
-    private static function probeBot(string $token): bool|WP_Error
+    private static function probeBot(#[\SensitiveParameter] string $token): true|WP_Error
     {
         $response = wp_remote_get(
             self::API_BASE . $token . '/getMe',

@@ -9,10 +9,11 @@
  *                                                   by this module; legacy users safe
  *   - sw_user_source != 'admin'                   admin-created accounts permanently skipped
  *   - user_registered < now - $olderThanDays days
- *   - number = $batchSize                         next cron picks up the rest
+ *   - number = $batchSize, oldest ID first        next cron picks up the rest
  *
- * Idempotency: runCleanup() is guarded by a transient lock so overlapping
- * WP-Cron fires cannot double-wipe.
+ * Idempotency: runCleanup() holds a lock row in the options table, taken with
+ * one INSERT IGNORE, so overlapping WP-Cron fires cannot both run. (A transient
+ * is a read then a write: two fires could both see it missing.)
  *
  * File: inc/users/Services/UserCleanupService.php
  */
@@ -24,17 +25,18 @@ namespace Users\Services;
 use Shared\Log\Logger;
 use WP_User_Query;
 
-final class UserCleanupService
+final readonly class UserCleanupService
 {
-    public const LOCK_KEY = 'sw_users_cleanup_running';
-    public const LOCK_TTL = 10 * MINUTE_IN_SECONDS;
+    public const string LOCK_KEY = 'sw_users_cleanup_running';
+    public const int LOCK_TTL    = 10 * MINUTE_IN_SECONDS;
 
-    public const DEFAULT_THRESHOLD_DAYS = 2;
-    public const DEFAULT_BATCH_SIZE     = 50;
+    public const int DEFAULT_THRESHOLD_DAYS = 2;
+    public const int DEFAULT_BATCH_SIZE     = 50;
 
     /**
      * @return int[] User IDs that match the inactive-account criteria.
      */
+    #[\NoDiscard]
     public function findInactiveAccounts(
         int $olderThanDays = self::DEFAULT_THRESHOLD_DAYS,
         int $batchSize = self::DEFAULT_BATCH_SIZE
@@ -45,6 +47,10 @@ final class UserCleanupService
             'role__in'    => ['subscriber'],
             'number'      => $batchSize,
             'fields'      => 'ID',
+            'orderby'     => 'ID',
+            'order'       => 'ASC',
+            // No SQL_CALC_FOUND_ROWS / FOUND_ROWS(): the total is never read.
+            'count_total' => false,
             'date_query'  => [
                 [
                     'column' => 'user_registered',
@@ -74,13 +80,16 @@ final class UserCleanupService
             ],
         ]);
 
-        return array_map('intval', (array) $query->get_results());
+        return array_map(intval(...), (array) $query->get_results());
     }
 
     /**
      * Delete a user account. WordPress fires the `delete_user` action,
      * which cascades to favorites + notifications cleanup via their
      * existing listeners — no extra work here.
+     *
+     * The log outlives the account, so it keeps no email or login: a keyed
+     * hash of the email still lets a support request be matched to an entry.
      */
     public function wipeAccount(int $userId, string $reason): bool
     {
@@ -101,8 +110,7 @@ final class UserCleanupService
 
         $context = [
             'userId'     => $userId,
-            'email'      => $user->user_email,
-            'login'      => $user->user_login,
+            'emailHash'  => wp_hash(strtolower($user->user_email)),
             'registered' => $user->user_registered,
             'reason'     => $reason,
         ];
@@ -119,24 +127,25 @@ final class UserCleanupService
     }
 
     /**
-     * Cron entry point — transient-locked, batch-limited.
+     * Cron entry point — locked, batch-limited.
      */
     public function runCleanup(): void
     {
-        if (get_transient(self::LOCK_KEY)) {
+        if (!$this->acquireLock()) {
             return;
         }
-        set_transient(self::LOCK_KEY, 1, self::LOCK_TTL);
 
         try {
-            $ids = $this->findInactiveAccounts();
-            if (empty($ids)) {
+            $days = self::DEFAULT_THRESHOLD_DAYS;
+            $ids  = $this->findInactiveAccounts($days);
+            if ($ids === []) {
                 return;
             }
 
-            $wiped = 0;
+            $reason = "inactive_over_{$days}_days";
+            $wiped  = 0;
             foreach ($ids as $userId) {
-                if ($this->wipeAccount($userId, 'inactive_over_2_days')) {
+                if ($this->wipeAccount($userId, $reason)) {
                     $wiped++;
                 }
             }
@@ -146,7 +155,40 @@ final class UserCleanupService
                 'wiped'      => $wiped,
             ]);
         } finally {
-            delete_transient(self::LOCK_KEY);
+            $this->releaseLock();
         }
+    }
+
+    /**
+     * One INSERT IGNORE against the unique option_name: of two racing fires,
+     * exactly one inserts the row. The value is the lock's expiry, so a lock
+     * left by a run that died (fatal error, time limit) is cleared once stale.
+     * Raw SQL on purpose: add_option() is ON DUPLICATE KEY UPDATE, which
+     * overwrites instead of failing, and the options caches are not involved.
+     */
+    private function acquireLock(): bool
+    {
+        global $wpdb;
+
+        $now = time();
+
+        $wpdb->query($wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name = %s AND CAST(option_value AS UNSIGNED) < %d",
+            self::LOCK_KEY,
+            $now
+        ));
+
+        return (bool) $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
+            self::LOCK_KEY,
+            (string) ($now + self::LOCK_TTL)
+        ));
+    }
+
+    private function releaseLock(): void
+    {
+        global $wpdb;
+
+        $wpdb->delete($wpdb->options, ['option_name' => self::LOCK_KEY]);
     }
 }

@@ -54,13 +54,13 @@ msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
 #. translators: 1: field name, 2: minimum character count
-#: inc/shared/Validation/RestArg.php:182
+#: inc/shared/Validation/RestArg.php:191
 #, php-format
 msgid "%1$s: at least %2$d characters required."
 msgstr "%1$s: потрібно щонайменше %2$d символів."
 
 #. translators: 1: field name, 2: maximum character count
-#: inc/shared/Validation/RestArg.php:195
+#: inc/shared/Validation/RestArg.php:204
 #, php-format
 msgid "%1$s: maximum %2$d characters allowed."
 msgstr "%1$s: дозволено максимум %2$d символів."
@@ -74,7 +74,7 @@ msgid "%1$s: maximum %2$d items allowed."
 msgstr "%1$s: дозволено максимум %2$d елементів."
 
 #. translators: 1: field name, 2: minimum value, 3: maximum value
-#: inc/shared/Validation/RestArg.php:95
+#: inc/shared/Validation/RestArg.php:104
 #, php-format
 msgid "%1$s: must be between %2$d and %3$d."
 msgstr "%1$s: має бути між %2$d та %3$d."
@@ -86,14 +86,14 @@ msgid "%d selected"
 msgstr "%d обрано"
 
 #. translators: %s: name of the field that received an invalid value
-#: inc/shared/Validation/RestArg.php:82
+#: inc/shared/Validation/RestArg.php:92
 #, php-format
 msgid "%s: expected a number."
 msgstr "%s: очікувалося число."
 
 #. translators: %s: name of the field that received an invalid value
-#: inc/shared/Validation/RestArg.php:170
-#: inc/shared/Validation/RestArg.php:225
+#: inc/shared/Validation/RestArg.php:179
+#: inc/shared/Validation/RestArg.php:234
 #, php-format
 msgid "%s: expected a string."
 msgstr "%s: очікувався рядок."
@@ -105,13 +105,13 @@ msgid "%s: expected an array."
 msgstr "%s: очікувався масив."
 
 #. translators: %s: name of the date field
-#: inc/shared/Validation/RestArg.php:132
+#: inc/shared/Validation/RestArg.php:141
 #, php-format
 msgid "%s: expected YYYY-MM-DD format."
 msgstr "%s: очікується формат РРРР-ММ-ДД."
 
 #. translators: %s: name of the date field
-#: inc/shared/Validation/RestArg.php:144
+#: inc/shared/Validation/RestArg.php:153
 #, php-format
 msgid "%s: not a valid calendar date."
 msgstr "%s: недійсна дата."
@@ -743,7 +743,7 @@ msgid "Categories"
 msgstr "Категорії"
 
 #: archive-opportunity.php:65
-#: inc/blocks/Core/BlocksCore.php:266
+#: inc/blocks/Core/BlocksCore.php:273
 #: inc/listing/Enums/Taxonomy.php:37
 #: inc/listing/Filters/CategoryFilter.php:34
 #: templates/single-opportunity.php:40
@@ -956,7 +956,7 @@ msgstr "Поточний пароль"
 msgid "Current password"
 msgstr "Поточний пароль"
 
-#: inc/blocks/Core/BlocksCore.php:123
+#: inc/blocks/Core/BlocksCore.php:131
 msgid "Custom Blocks"
 msgstr ""
 
@@ -992,7 +992,7 @@ msgstr "Детально опишіть можливість — що пропо
 #: inc/launchpad/Panels/OpportunitiesPanel.php:817
 #: inc/launchpad/Panels/ProfilePanel.php:362
 #: inc/tour/Scenarios/OpportunityFormScenario.php:119
-#: inc/blocks/accordion-opportunities/editor/item.js:96
+#: inc/blocks/accordion-opportunities/editor/item.tsx:41
 msgid "Description"
 msgstr "Опис"
 
@@ -1108,7 +1108,7 @@ msgstr "Електронна пошта"
 msgid "Email change"
 msgstr "Зміна електронної пошти"
 
-#: inc/shared/Policy/PasswordPolicy.php:115
+#: inc/shared/Policy/PasswordPolicy.php:120
 msgid "Email is required"
 msgstr "Потрібно вказати електронну пошту"
 
@@ -1645,7 +1645,7 @@ msgstr "Головний шаблон"
 msgid "Mark all read"
 msgstr "Позначити все як прочитане"
 
-#: inc/blocks/Core/BlocksCore.php:261
+#: inc/blocks/Core/BlocksCore.php:268
 msgid "Media"
 msgstr ""
 
@@ -1666,7 +1666,7 @@ msgid "Message sent successfully!"
 msgstr "Повідомлення успішно надіслано!"
 
 #. translators: %1$d = minimum length, %2$d = maximum length.
-#: inc/shared/Policy/MessengerPolicy.php:74
+#: inc/shared/Policy/MessengerPolicy.php:81
 #, php-format
 msgid "Must be %1$d–%2$d characters, start with a letter, and use only latin letters, digits, and underscores."
 msgstr "Має містити %1$d–%2$d символів, починатися з літери та використовувати лише латинські літери, цифри та символи підкреслення."
@@ -1812,7 +1812,7 @@ msgstr "Проєктів не знайдено."
 msgid "No projects to show yet."
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:268
+#: inc/blocks/Core/BlocksCore.php:275
 msgid "No terms available."
 msgstr ""
 
@@ -1980,8 +1980,8 @@ msgstr "Батьківський коментар не знайдено."
 msgid "Password"
 msgstr "Пароль"
 
-#: inc/shared/Policy/PasswordPolicy.php:72
-#: inc/shared/Policy/PasswordPolicy.php:98
+#: inc/shared/Policy/PasswordPolicy.php:77
+#: inc/shared/Policy/PasswordPolicy.php:103
 msgid "Password cannot contain your username, email, or name."
 msgstr "Пароль не має містити ваше ім'я користувача, електронну пошту чи ім'я."
 
@@ -1997,13 +1997,13 @@ msgstr "Пароль змінено"
 msgid "Password changed. Please log in again."
 msgstr "Пароль змінено. Будь ласка, увійдіть знову."
 
-#: inc/shared/Policy/PasswordPolicy.php:114
+#: inc/shared/Policy/PasswordPolicy.php:119
 msgid "Password is required"
 msgstr "Потрібен пароль"
 
 #. translators: %d: minimum number of characters
 #: inc/shared/Policy/PasswordPolicy.php:43
-#: inc/shared/Policy/PasswordPolicy.php:94
+#: inc/shared/Policy/PasswordPolicy.php:99
 #, php-format
 msgid "Password must be at least %d characters long."
 msgstr "Пароль має містити принаймні %d символів."
@@ -2080,7 +2080,7 @@ msgid "Please enter a username or email."
 msgstr "Введіть ім'я користувача або електронну пошту."
 
 #: inc/contact/Api/ContactController.php:231
-#: inc/shared/Policy/PasswordPolicy.php:116
+#: inc/shared/Policy/PasswordPolicy.php:121
 msgid "Please enter a valid email address"
 msgstr "Будь ласка, введіть дійсну адресу електронної пошти"
 
@@ -2105,7 +2105,7 @@ msgstr "Будь ласка, введіть дійсну URL-адресу (на�
 msgid "Please enter your password."
 msgstr "Будь ласка, введіть свій пароль."
 
-#: inc/shared/Policy/PasswordPolicy.php:117
+#: inc/shared/Policy/PasswordPolicy.php:122
 msgid "Please enter your username or email"
 msgstr "Будь ласка, введіть електронну пошту або логін (ім'я для входу латиницею)"
 
@@ -2130,8 +2130,8 @@ msgstr "Будь ласка, заповніть це поле"
 msgid "Please provide a valid username and email address."
 msgstr "Будь ласка, вкажіть дійсне ім'я користувача та електронну адресу."
 
-#: inc/shared/Policy/PasswordPolicy.php:57
-#: inc/shared/Policy/PasswordPolicy.php:97
+#: inc/shared/Policy/PasswordPolicy.php:61
+#: inc/shared/Policy/PasswordPolicy.php:102
 msgid "Please use a mix of uppercase letters, numbers, and symbols."
 msgstr "Будь ласка, використовуйте комбінацію великих літер, цифр та символів."
 
@@ -2281,11 +2281,11 @@ msgstr "Видалити"
 msgid "Remove filter"
 msgstr "Видалити фільтр"
 
-#: inc/blocks/Core/BlocksCore.php:264
+#: inc/blocks/Core/BlocksCore.php:271
 msgid "Remove image"
 msgstr ""
 
-#: inc/blocks/Core/BlocksCore.php:263
+#: inc/blocks/Core/BlocksCore.php:270
 msgid "Replace image"
 msgstr ""
 
@@ -2392,7 +2392,7 @@ msgstr "Пошук на сайті"
 msgid "Select Country"
 msgstr "Вибрати країну"
 
-#: inc/blocks/Core/BlocksCore.php:262
+#: inc/blocks/Core/BlocksCore.php:269
 msgid "Select image"
 msgstr ""
 
@@ -2435,7 +2435,7 @@ msgid "Share via"
 msgstr "Поділитися через"
 
 #. translators: %d: number of hidden items
-#: inc/shared/View/CollapsibleList.php:70
+#: inc/shared/View/CollapsibleList.php:71
 #: inc/theme-helpers.php:1003
 #, php-format
 msgid "Show %d more"
@@ -2444,7 +2444,7 @@ msgstr[0] "Показати ще %d"
 msgstr[1] "Показати ще %d"
 msgstr[2] "Показати ще %d"
 
-#: inc/shared/View/CollapsibleList.php:67
+#: inc/shared/View/CollapsibleList.php:68
 #: inc/theme-helpers.php:1002
 msgid "Show 1 more"
 msgstr "Показати ще 1"
@@ -2459,7 +2459,7 @@ msgstr "Показати деталі: %s"
 msgid "Show Less"
 msgstr "Показати менше"
 
-#: inc/shared/View/CollapsibleList.php:73
+#: inc/shared/View/CollapsibleList.php:74
 msgid "Show less"
 msgstr "Показати менше"
 
@@ -2701,9 +2701,9 @@ msgid "This username is already taken."
 msgstr "Це ім'я користувача вже зайняте."
 
 #: inc/tour/Scenarios/OpportunityFormScenario.php:69
-#: inc/blocks/accordion-opportunities/editor.js:99
-#: inc/blocks/accordion-two-photo/editor/item.js:81
-#: inc/blocks/faq/editor.js:79
+#: inc/blocks/accordion-opportunities/editor.tsx:43
+#: inc/blocks/accordion-two-photo/editor/item.tsx:28
+#: inc/blocks/faq/editor.tsx:40
 msgid "Title"
 msgstr "Назва можливості"
 
@@ -2833,7 +2833,7 @@ msgstr "Оновлення..."
 msgid "User not found."
 msgstr "Користувача не знайдено."
 
-#: inc/shared/Policy/PasswordPolicy.php:113
+#: inc/shared/Policy/PasswordPolicy.php:118
 msgid "Username is required"
 msgstr "Потрібний логін (унікальне ім'я для входу латиницею)"
 
@@ -2942,7 +2942,7 @@ msgstr "Ви не можете відповісти в цій темі."
 msgid "You cannot review your own post."
 msgstr "Ви не можете оцінювати власну публікацію."
 
-#: inc/blocks/Core/BlocksCore.php:265
+#: inc/blocks/Core/BlocksCore.php:272
 msgid "You do not have permission to upload media."
 msgstr "У вас немає дозволу на завантаження медіафайлів."
 
@@ -3043,7 +3043,7 @@ msgstr "Дата набуття чинності:"
 msgid "Назад"
 msgstr "Назад"
 
-#: inc/blocks/Core/BlocksCore.php:267
+#: inc/blocks/Core/BlocksCore.php:274
 msgid "— Select —"
 msgstr "— Select —"
 
@@ -3052,76 +3052,76 @@ msgstr "— Select —"
 msgid "_themeuri"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor/item.js:43
+#: inc/blocks/accordion-opportunities/editor/item.tsx:43
 msgid "Photo"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor/item.js:44
-#: inc/blocks/accordion-two-photo/editor/item.js:35
+#: inc/blocks/accordion-opportunities/editor/item.tsx:43
+#: inc/blocks/accordion-two-photo/editor/item.tsx:25
 msgid "Portrait photo, 3:4 works best."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor/item.js:84
+#: inc/blocks/accordion-opportunities/editor/item.tsx:32
 msgid "Choose a category in the sidebar"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:44
+#: inc/blocks/accordion-opportunities/editor.tsx:28
 msgid "Button"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:49
-#: inc/blocks/faq/editor.js:46
+#: inc/blocks/accordion-opportunities/editor.tsx:31
+#: inc/blocks/faq/editor.tsx:31
 msgid "Settings"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:53
+#: inc/blocks/accordion-opportunities/editor.tsx:32
 msgid "Button text"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:61
+#: inc/blocks/accordion-opportunities/editor.tsx:33
 msgid "Button URL"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:62
+#: inc/blocks/accordion-opportunities/editor.tsx:33
 msgid "Empty: the opportunities archive."
 msgstr "Порожньо: архів можливостей."
 
-#: inc/blocks/accordion-opportunities/editor.js:68
+#: inc/blocks/accordion-opportunities/editor.tsx:34
 msgid "Click for touch"
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:69
+#: inc/blocks/accordion-opportunities/editor.tsx:34
 msgid "On: on touch screens an item opens when its number is tapped. Off: items open as they scroll into view."
 msgstr ""
 
-#: inc/blocks/accordion-opportunities/editor.js:89
-#: inc/blocks/faq/editor.js:70
+#: inc/blocks/accordion-opportunities/editor.tsx:41
+#: inc/blocks/faq/editor.tsx:39
 msgid "Label"
 msgstr ""
 
 #. translators: %d: photo slot number
-#: inc/blocks/accordion-two-photo/editor/item.js:34
+#: inc/blocks/accordion-two-photo/editor/item.tsx:23
 #, js-format
 msgid "Photo %d"
 msgstr ""
 
-#: inc/blocks/accordion-two-photo/editor/item.js:91
+#: inc/blocks/accordion-two-photo/editor/item.tsx:35
 msgid "Text"
 msgstr "Текст"
 
-#: inc/blocks/faq/editor/item.js:30
+#: inc/blocks/faq/editor/item.tsx:19
 msgid "Answer"
 msgstr ""
 
-#: inc/blocks/faq/editor/item.js:49
+#: inc/blocks/faq/editor/item.tsx:27
 msgid "Question"
 msgstr "Питання"
 
-#: inc/blocks/faq/editor.js:49
+#: inc/blocks/faq/editor.tsx:32
 msgid "Open the first question"
 msgstr ""
 
-#: inc/blocks/faq/editor.js:50
+#: inc/blocks/faq/editor.tsx:32
 msgid "The first answer is visible when the page loads; the others open one at a time."
 msgstr ""
 

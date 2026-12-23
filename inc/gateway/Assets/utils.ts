@@ -168,7 +168,8 @@ export function validateUsername(
  * The PasswordPolicy message `value` breaks, or null. The character classes
  * are PasswordPolicy::validate()'s: change them together. The length is in
  * code points, as mb_strlen() counts on the server (`value.length` counts
- * UTF-16 units: an emoji would count twice).
+ * UTF-16 units: an emoji would count twice). The classes are Unicode, so a
+ * Cyrillic capital is uppercase and a Cyrillic letter is not a symbol.
  */
 export function validatePassword(
   value: string,
@@ -178,12 +179,17 @@ export function validatePassword(
   // Code points on purpose: mb_strlen()'s count (graphemes would be fewer).
   // eslint-disable-next-line typescript/no-misused-spread
   if ([...value].length < minLength) return policy?.messages.tooShort ?? "";
-  if (
-    !/[A-Z]/.test(value) ||
-    !/[0-9]/.test(value) ||
-    !/[^A-Za-z0-9]/.test(value)
-  ) {
-    return policy?.messages.tooWeak ?? "";
-  }
-  return null;
+  return isMixedPassword(value) ? null : (policy?.messages.tooWeak ?? "");
+}
+
+/**
+ * Uppercase + digit + symbol, in any script: PasswordPolicy::validate()'s
+ * \p{Lu}, \p{Nd} and [^\p{L}\p{N}]. Change them together.
+ */
+function isMixedPassword(value: string): boolean {
+  return (
+    /\p{Lu}/u.test(value) &&
+    /\p{Nd}/u.test(value) &&
+    /[^\p{L}\p{N}]/u.test(value)
+  );
 }

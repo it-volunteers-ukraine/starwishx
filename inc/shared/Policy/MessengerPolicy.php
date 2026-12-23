@@ -20,11 +20,17 @@ use WP_Error;
  */
 final class MessengerPolicy
 {
-    public const MIN_LENGTH = 5;
-    public const MAX_LENGTH = 32;
+    public const int MIN_LENGTH = 5;
+    public const int MAX_LENGTH = 32;
 
-    /** Optional "@" + handle (letter-led, letters/digits/underscore, 5-32). */
-    public const PATTERN = '/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/';
+    /**
+     * Optional "@" + handle: a letter, then MIN-1..MAX-1 letters/digits/underscores.
+     * Built from the length constants, and the bare source is what the
+     * client's RegExp gets (getClientRules()), so PHP and JS test one pattern.
+     */
+    public const string PATTERN_SOURCE = '^@?[a-zA-Z][a-zA-Z0-9_]{'
+        . (self::MIN_LENGTH - 1) . ',' . (self::MAX_LENGTH - 1) . '}$';
+    public const string PATTERN = '/' . self::PATTERN_SOURCE . '/';
 
     public static function getMinLength(): int
     {
@@ -42,7 +48,8 @@ final class MessengerPolicy
      *
      * Not called on empty input — callers decide whether the field is required.
      */
-    public static function validate(string $value): bool|WP_Error
+    #[\NoDiscard('a handle is only checked when the result is acted on')]
+    public static function validate(string $value): true|WP_Error
     {
         if (!preg_match(self::PATTERN, $value)) {
             return new WP_Error('invalid_messenger_format', self::messageInvalid());
@@ -58,7 +65,7 @@ final class MessengerPolicy
     public static function getClientRules(): array
     {
         return [
-            'pattern'   => '^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$', // no delimiters — JS RegExp takes bare source
+            'pattern'   => self::PATTERN_SOURCE, // no delimiters: JS RegExp takes the bare source
             'minLength' => self::MIN_LENGTH,
             'maxLength' => self::MAX_LENGTH,
             'messages'  => [

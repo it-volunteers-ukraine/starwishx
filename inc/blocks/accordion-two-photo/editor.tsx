@@ -13,7 +13,7 @@
  * makes the canvas WYSIWYG: section > .container > ol.accordion-two-photo__list
  * > li items.
  *
- * File: inc/blocks/accordion-two-photo/editor.js
+ * File: inc/blocks/accordion-two-photo/editor.tsx
  */
 
 import { registerBlockType } from "@wordpress/blocks";
@@ -23,9 +23,10 @@ import {
   useInnerBlocksProps,
 } from "@wordpress/block-editor";
 
-import { ITEM, PARENT } from "./editor/names.js";
-import ItemEdit from "./editor/item.js";
-import transforms from "./editor/transforms.js";
+import { ITEM, PARENT } from "./editor/names.ts";
+import type { ItemAttributes } from "./editor/names.ts";
+import ItemEdit from "./editor/item.tsx";
+import transforms from "./editor/transforms.ts";
 
 function ParentEdit() {
   const blockProps = useBlockProps({
@@ -49,14 +50,14 @@ function ParentEdit() {
   );
 }
 
-registerBlockType(PARENT, {
+registerBlockType<object>(PARENT, {
   edit: ParentEdit,
   // Dynamic block: render.php builds the markup, the post only stores the items.
   save: () => <InnerBlocks.Content />,
   transforms,
 });
 
-registerBlockType(ITEM, {
+registerBlockType<ItemAttributes>(ITEM, {
   edit: ItemEdit,
   save: () => null,
 });

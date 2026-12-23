@@ -23,7 +23,7 @@ final class PhonePolicy
      * @param string $country ISO 3166-1 alpha-2 country code (e.g. "ua")
      * @return true|WP_Error
      */
-    public static function validate(string $number, string $country = 'ua'): bool|WP_Error
+    public static function validate(string $number, string $country = 'ua'): true|WP_Error
     {
         if ($number === '') {
             return true;
@@ -65,13 +65,13 @@ final class PhonePolicy
     /**
      * Full validation via Google's libphonenumber.
      */
-    private static function validateWithLibphone(string $number, string $country): bool|WP_Error
+    private static function validateWithLibphone(string $number, string $country): true|WP_Error
     {
         $util = \libphonenumber\PhoneNumberUtil::getInstance();
 
         try {
             $parsed = $util->parse($number, strtoupper($country));
-        } catch (\libphonenumber\NumberParseException $e) {
+        } catch (\libphonenumber\NumberParseException) {
             return new WP_Error(
                 'phone_parse_error',
                 __('The phone number could not be recognized. Please check the format.', 'starwishx')
@@ -92,7 +92,7 @@ final class PhonePolicy
      * Fallback: E.164 format + length check.
      * Accepts + followed by 7–15 digits (ITU-T E.164 spec).
      */
-    private static function validateBasic(string $number): bool|WP_Error
+    private static function validateBasic(string $number): true|WP_Error
     {
         if (!preg_match('/^\+[1-9]\d{6,14}$/', $number)) {
             return new WP_Error(

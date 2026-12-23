@@ -31,8 +31,8 @@ use Monolog\Logger as MonologLogger;
 
 final class Logger
 {
-    private const DIR            = 'sw';
-    private const RETENTION_DAYS = 30;
+    private const string DIR         = 'sw';
+    private const int RETENTION_DAYS = 30;
 
     /** @var array<string, MonologLogger> */
     private static array $channels = [];

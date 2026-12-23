@@ -9,33 +9,29 @@
  * `btn_page` holds a page ID, not a URL, so the button falls back to the
  * opportunities archive — which is what the home page links to anyway.
  *
- * File: inc/blocks/accordion-opportunities/editor/transforms.js
+ * File: inc/blocks/accordion-opportunities/editor/transforms.ts
  */
 
 import { createBlock } from "@wordpress/blocks";
+import type { BlockSettings } from "@wordpress/blocks";
 
-import { ITEM, PARENT } from "./names.js";
+import { acfData, str, int, bool } from "../../Assets/lib/acf-data.ts";
+import { ITEM, PARENT } from "./names.ts";
+import type { ItemAttributes, ParentAttributes } from "./names.ts";
 
-const str = (value) => (value == null ? "" : String(value));
-const int = (value) => {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-const bool = (value) => value === true || value === 1 || value === "1";
-
-export default {
+const transforms: BlockSettings<ParentAttributes>["transforms"] = {
   from: [
     {
       type: "block",
       blocks: ["acf/accordion-opportunities"],
       transform: (attributes) => {
-        const data = attributes?.data || {};
+        const data = acfData(attributes);
         const items = Array.from({ length: int(data.accordion) }, (_, i) =>
           createBlock(ITEM, {
             termId: int(data[`accordion_${i}_accordion_opportunity_category`]),
             description: str(data[`accordion_${i}_description`]),
             photoId: int(data[`accordion_${i}_photo`]),
-          }),
+          } satisfies ItemAttributes),
         );
 
         return createBlock(
@@ -46,10 +42,12 @@ export default {
             buttonText: str(data.btn_text),
             buttonUrl: "",
             clickForTouch: bool(data.mode_click_for_touch),
-          },
+          } satisfies ParentAttributes,
           items,
         );
       },
     },
   ],
 };
+
+export default transforms;

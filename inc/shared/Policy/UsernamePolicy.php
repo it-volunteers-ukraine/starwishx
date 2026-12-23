@@ -44,7 +44,7 @@ final class UsernamePolicy
      * Not called on empty input — callers decide whether the field is required.
      */
     #[\NoDiscard('a username is only checked when the result is acted on')]
-    public static function validate(string $value): bool|WP_Error
+    public static function validate(string $value): true|WP_Error
     {
         $len = strlen($value);
 

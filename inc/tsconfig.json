@@ -16,5 +16,7 @@
     // time; the devDependency only provides its types.
     "types": []
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  // The blocks have their own project (JSX, editor types) that extends this one.
+  "exclude": ["blocks/**"]
 }

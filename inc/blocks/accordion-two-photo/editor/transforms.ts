@@ -7,33 +7,30 @@
  * is passed through untouched — the ACF template echoed it raw, and the new
  * render.php sanitises it with wp_kses.
  *
- * File: inc/blocks/accordion-two-photo/editor/transforms.js
+ * File: inc/blocks/accordion-two-photo/editor/transforms.ts
  */
 
 import { createBlock } from "@wordpress/blocks";
+import type { BlockSettings } from "@wordpress/blocks";
 
-import { ITEM, PARENT } from "./names.js";
+import { acfData, str, int } from "../../Assets/lib/acf-data.ts";
+import { ITEM, PARENT } from "./names.ts";
+import type { ItemAttributes } from "./names.ts";
 
-const str = (value) => (value == null ? "" : String(value));
-const int = (value) => {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-
-export default {
+const transforms: BlockSettings<object>["transforms"] = {
   from: [
     {
       type: "block",
       blocks: ["acf/accordion-two-photo-compact", "acf/accordion-two-photo"],
       transform: (attributes) => {
-        const data = attributes?.data || {};
+        const data = acfData(attributes);
         const items = Array.from({ length: int(data.accordion) }, (_, i) =>
           createBlock(ITEM, {
             title: str(data[`accordion_${i}_title`]),
             text: str(data[`accordion_${i}_text`]),
             photo1Id: int(data[`accordion_${i}_photo1`]),
             photo2Id: int(data[`accordion_${i}_photo2`]),
-          }),
+          } satisfies ItemAttributes),
         );
 
         return createBlock(PARENT, {}, items);
@@ -41,3 +38,5 @@ export default {
     },
   ],
 };
+
+export default transforms;

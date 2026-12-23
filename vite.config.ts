@@ -38,8 +38,11 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: notOurs,
     env: { browser: true, es2024: true },
-    // inc/blocks/Assets/editor-media-attributes.js is a plain script on wp.*.
-    globals: { wp: "readonly" },
+    rules: {
+      // Flags @deprecated APIs (ours, dependencies', the DOM's). A warning,
+      // so a dependency bump that deprecates something never blocks a commit.
+      "typescript/no-deprecated": "warn",
+    },
     overrides: [
       {
         files: ["tools/**", "vite.config.ts"],
@@ -49,17 +52,6 @@ export default defineConfig({
         // The Playwright runner (Node) plus the code it runs in the page.
         files: ["tests/e2e/**"],
         env: { browser: true, node: true },
-      },
-      {
-        // These read JSDoc as if it were real types, so in plain JS they
-        // report loose comments ({Object}, untyped packages), not bugs.
-        // TypeScript files have real types and keep them.
-        files: ["inc/**/*.{js,mjs}"],
-        rules: {
-          "typescript/no-misused-spread": "off",
-          "typescript/no-redundant-type-constituents": "off",
-          "typescript/no-useless-default-assignment": "off",
-        },
       },
     ],
   },

@@ -8,10 +8,11 @@
  * the transform from the legacy ACF block. The canvas mirrors render.php
  * (same BEM classes) so build/style.css + build/editor.css make it WYSIWYG.
  *
- * File: inc/blocks/accordion-opportunities/editor.js
+ * File: inc/blocks/accordion-opportunities/editor.tsx
  */
 
 import { registerBlockType } from "@wordpress/blocks";
+import type { BlockEditProps } from "@wordpress/blocks";
 import {
   InnerBlocks,
   InspectorControls,
@@ -22,11 +23,15 @@ import {
 import { PanelBody, TextControl, ToggleControl } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 
-import { ITEM, PARENT } from "./editor/names.js";
-import ItemEdit from "./editor/item.js";
-import transforms from "./editor/transforms.js";
+import { ITEM, PARENT } from "./editor/names.ts";
+import type { ItemAttributes, ParentAttributes } from "./editor/names.ts";
+import ItemEdit from "./editor/item.tsx";
+import transforms from "./editor/transforms.ts";
 
-function ParentEdit({ attributes, setAttributes }) {
+function ParentEdit({
+  attributes,
+  setAttributes,
+}: BlockEditProps<ParentAttributes>) {
   const { suptitle, header, buttonText, buttonUrl, clickForTouch } = attributes;
 
   const blockProps = useBlockProps({
@@ -70,8 +75,8 @@ function ParentEdit({ attributes, setAttributes }) {
               "On: on touch screens an item opens when its number is tapped. Off: items open as they scroll into view.",
               "starwishx",
             )}
-            checked={!!clickForTouch}
-            onChange={(value) => setAttributes({ clickForTouch: !!value })}
+            checked={clickForTouch}
+            onChange={(value) => setAttributes({ clickForTouch: value })}
           />
         </PanelBody>
       </InspectorControls>
@@ -113,14 +118,14 @@ function ParentEdit({ attributes, setAttributes }) {
   );
 }
 
-registerBlockType(PARENT, {
+registerBlockType<ParentAttributes>(PARENT, {
   edit: ParentEdit,
   // Dynamic block: render.php builds the markup, the post only stores the items.
   save: () => <InnerBlocks.Content />,
   transforms,
 });
 
-registerBlockType(ITEM, {
+registerBlockType<ItemAttributes>(ITEM, {
   edit: ItemEdit,
   save: () => null,
 });

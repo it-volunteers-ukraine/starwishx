@@ -20,21 +20,22 @@ namespace Users\Services;
 
 use Shared\Log\Logger;
 
-final class UserStateService
+final readonly class UserStateService
 {
-    public const META_ACTIVATED  = 'is_activated';
-    public const META_SOURCE     = 'sw_user_source';
-    public const META_MODERATION = 'moderation_status';
+    public const string META_ACTIVATED  = 'is_activated';
+    public const string META_SOURCE     = 'sw_user_source';
+    public const string META_MODERATION = 'moderation_status';
 
-    public const SOURCE_ADMIN = 'admin';
+    public const string SOURCE_ADMIN = 'admin';
 
-    public const MODERATION_DEFAULT = 'normal';
+    public const string MODERATION_DEFAULT = 'normal';
 
     /**
      * True when the user is either explicitly activated ('1') or grandfathered
      * in (no meta set — predates this module). Returns false only when the
      * meta is explicitly '0' (set by initAsUnactivated at registration).
      */
+    #[\NoDiscard]
     public function isActivated(int $userId): bool
     {
         if ($userId <= 0) {
@@ -57,10 +58,7 @@ final class UserStateService
 
         update_user_meta($userId, self::META_ACTIVATED, '1');
 
-        Logger::info('Users', 'Account activated', array_merge(
-            ['userId' => $userId],
-            $context
-        ));
+        Logger::info('Users', 'Account activated', ['userId' => $userId, ...$context]);
     }
 
     public function initAsUnactivated(int $userId): void
@@ -81,6 +79,7 @@ final class UserStateService
         update_user_meta($userId, self::META_SOURCE, self::SOURCE_ADMIN);
     }
 
+    #[\NoDiscard]
     public function isAdminCreated(int $userId): bool
     {
         if ($userId <= 0) {
@@ -93,8 +92,9 @@ final class UserStateService
     /**
      * Scaffolded for future moderation enforcement. Returns 'normal' when no
      * explicit status is set. Not consumed anywhere yet — Comments/Opportunities
-     * will call this in a later iteration.
+     * will call this in a later iteration (make the statuses an enum then).
      */
+    #[\NoDiscard]
     public function getModerationStatus(int $userId): string
     {
         if ($userId <= 0) {

@@ -33,55 +33,83 @@ namespace Shared\Http;
  * and evade rate limiting. Firewall the origin to the proxy's published IP
  * ranges to close that gap; this class does not verify proxy origin itself.
  *
+ * X-Forwarded-For is read from the RIGHT: nginx ($proxy_add_x_forwarded_for)
+ * and ALB append the peer they saw to whatever the client sent, so only the
+ * last entry was written by the trusted proxy - the first one is the client's
+ * own text. Every candidate must parse as an IP; anything else falls back to
+ * REMOTE_ADDR, so a garbage header can't mint a fresh rate-limit bucket.
+ *
  * The `starwishx/client_ip` filter runs after the preset and can override for
- * advanced cases (CIDR-verified Cloudflare, custom proxy chains, etc.).
+ * advanced cases (CIDR-verified Cloudflare, multi-hop proxy chains, etc.).
  */
 final class ClientIp
 {
     /** Read REMOTE_ADDR directly. Default when the constant is unset. */
-    public const PROXY_NONE = 'none';
+    public const string PROXY_NONE = 'none';
 
     /** Trust CF-Connecting-IP. Use behind Cloudflare. */
-    public const PROXY_CLOUDFLARE = 'cloudflare';
+    public const string PROXY_CLOUDFLARE = 'cloudflare';
 
-    /** Trust first entry in X-Forwarded-For. Use behind nginx / ALB / standard LB. */
-    public const PROXY_STANDARD = 'standard';
+    /** Trust the last (proxy-appended) X-Forwarded-For entry. Use behind nginx / ALB / one standard LB. */
+    public const string PROXY_STANDARD = 'standard';
 
     public static function resolve(): string
     {
-        $default = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
-        $ip = self::resolveByMode($default);
+        $mode = defined('STARWISHX_TRUSTED_PROXY')
+            ? (string) constant('STARWISHX_TRUSTED_PROXY')
+            : self::PROXY_NONE;
 
-        return (string) apply_filters('starwishx/client_ip', $ip);
+        return (string) apply_filters('starwishx/client_ip', self::fromServer($_SERVER, $mode));
     }
 
-    private static function resolveByMode(string $default): string
+    /**
+     * The client IP from server variables under one proxy mode. Pure: resolve()
+     * hands it $_SERVER and the constant, tests hand it arrays.
+     *
+     * @param array<string, mixed> $server $_SERVER or a stand-in.
+     */
+    public static function fromServer(array $server, string $mode): string
     {
-        if (!defined('STARWISHX_TRUSTED_PROXY')) {
-            return $default;
-        }
+        $default = self::validIp($server['REMOTE_ADDR'] ?? null) ?? '0.0.0.0';
 
-        $mode = (string) constant('STARWISHX_TRUSTED_PROXY');
-
-        return match ($mode) {
+        $candidate = match ($mode) {
             self::PROXY_NONE       => $default,
-            self::PROXY_CLOUDFLARE => (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $default),
-            self::PROXY_STANDARD   => self::firstForwardedFor($default),
+            self::PROXY_CLOUDFLARE => $server['HTTP_CF_CONNECTING_IP'] ?? null,
+            self::PROXY_STANDARD   => self::lastForwardedFor($server),
             // Any other value is treated as a raw $_SERVER key so vendors
             // beyond the built-in presets (Akamai, Fastly, custom LBs) work
             // without a code change here.
-            default => (string) ($_SERVER[$mode] ?? $default),
+            default => $server[$mode] ?? null,
         };
+
+        return self::validIp($candidate) ?? $default;
     }
 
-    private static function firstForwardedFor(string $default): string
+    /**
+     * The entry the trusted proxy appended: the last one, never the first.
+     *
+     * @param array<string, mixed> $server
+     */
+    private static function lastForwardedFor(array $server): ?string
     {
-        $xff = (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        $xff = (string) ($server['HTTP_X_FORWARDED_FOR'] ?? '');
         if ($xff === '') {
-            return $default;
+            return null;
         }
 
-        $first = trim(explode(',', $xff)[0]);
-        return $first !== '' ? $first : $default;
+        $entries = explode(',', $xff);
+
+        return trim((string) end($entries));
+    }
+
+    private static function validIp(mixed $value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $ip = filter_var(trim($value), FILTER_VALIDATE_IP);
+
+        return is_string($ip) ? $ip : null;
     }
 }

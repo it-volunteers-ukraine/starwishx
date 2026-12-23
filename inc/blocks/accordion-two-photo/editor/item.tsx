@@ -3,70 +3,34 @@
  *
  * Inline editing where the content lives: RichText for the title (plain) and
  * the text (bold / italic / link, line breaks), and a MediaPlaceholder in each
- * empty photo slot. Replacing or removing a chosen photo happens in the shared
- * "Media" sidebar panel (the photo attributes carry "control": "media").
+ * empty photo slot (Assets/lib/photo.tsx). Replacing or removing a chosen
+ * photo happens in the shared "Media" sidebar panel (the photo attributes carry "control": "media").
  * The markup mirrors render.php so build/style.css styles the canvas.
  *
- * File: inc/blocks/accordion-two-photo/editor/item.js
+ * File: inc/blocks/accordion-two-photo/editor/item.tsx
  */
 
-import {
-  MediaPlaceholder,
-  RichText,
-  useBlockProps,
-} from "@wordpress/block-editor";
-import { useSelect } from "@wordpress/data";
+import { RichText, useBlockProps } from "@wordpress/block-editor";
+import type { BlockEditProps } from "@wordpress/blocks";
 import { __, sprintf } from "@wordpress/i18n";
 
-function Photo({ id, index, onSelect }) {
-  const media = useSelect(
-    (select) => (id ? select("core").getMedia(id) : null),
-    [id],
-  );
+import Photo from "../../Assets/lib/photo.tsx";
+import type { ItemAttributes } from "./names.ts";
 
-  if (!id) {
-    return (
-      <MediaPlaceholder
-        className="accordion-two-photo__photo-placeholder"
-        icon="format-image"
-        labels={{
-          /* translators: %d: photo slot number */
-          title: sprintf(__("Photo %d", "starwishx"), index),
-          instructions: __("Portrait photo, 3:4 works best.", "starwishx"),
-        }}
-        allowedTypes={["image"]}
-        accept="image/*"
-        onSelect={onSelect}
-      />
-    );
-  }
-
-  const sizes = media?.media_details?.sizes || {};
-  const src = sizes.medium?.source_url || media?.source_url;
-
-  if (!src) {
-    return null; // media entity still loading
-  }
-
-  return (
-    <figure
-      className={`accordion-two-photo__photo accordion-two-photo__photo--${index}`}
-    >
-      <img
-        className="accordion-two-photo__image"
-        src={src}
-        alt={media?.alt_text || ""}
-      />
-    </figure>
-  );
-}
-
-export default function ItemEdit({ attributes, setAttributes }) {
+export default function ItemEdit({
+  attributes,
+  setAttributes,
+}: BlockEditProps<ItemAttributes>) {
   const { title, text, photo1Id, photo2Id } = attributes;
   const blockProps = useBlockProps({ className: "accordion-two-photo__item" });
   // Provided by BlocksCore (inline data of the shared editor helper); read at
   // render time so script order never matters.
   const spriteUrl = window.starwishxBlockEditor?.spriteUrl;
+  const photoTitle = (slot: number) => {
+    /* translators: %d: photo slot number */
+    return sprintf(__("Photo %d", "starwishx"), slot);
+  };
+  const photoInstructions = __("Portrait photo, 3:4 works best.", "starwishx");
 
   return (
     <li {...blockProps}>
@@ -92,15 +56,21 @@ export default function ItemEdit({ attributes, setAttributes }) {
         />
         <div className="accordion-two-photo__photos">
           <Photo
+            block="accordion-two-photo"
             id={photo1Id}
-            index={1}
+            modifier={1}
+            title={photoTitle(1)}
+            instructions={photoInstructions}
             onSelect={(media) =>
               setAttributes({ photo1Id: Number(media?.id) || 0 })
             }
           />
           <Photo
+            block="accordion-two-photo"
             id={photo2Id}
-            index={2}
+            modifier={2}
+            title={photoTitle(2)}
+            instructions={photoInstructions}
             onSelect={(media) =>
               setAttributes({ photo2Id: Number(media?.id) || 0 })
             }

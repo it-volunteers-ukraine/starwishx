@@ -30,7 +30,7 @@ final class EmailPolicy
      * @return true|WP_Error
      */
     #[\NoDiscard('an address is only checked when the result is acted on')]
-    public static function validate(string $email): bool|WP_Error
+    public static function validate(string $email): true|WP_Error
     {
         $email = trim($email);
         if ($email === '') {
