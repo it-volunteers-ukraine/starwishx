@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Starwishx\Tests\News;
 
 use News\Mcp\NewsDraftAbility;
+use News\Mcp\NewsPublishAbility;
 use News\Services\NewsDraftService;
 use WP_Ability;
 use WP_Error;
@@ -58,6 +59,7 @@ final class NewsDraftTest extends WP_UnitTestCase
         return [
             'title'    => 'Open call for volunteers',
             'category' => 'support',
+            'excerpt'  => 'Applications are open to all.',
             'sections' => [['type' => 'paragraph', 'text' => 'Applications are open.']],
             ...$changes,
         ];
@@ -229,6 +231,27 @@ final class NewsDraftTest extends WP_UnitTestCase
         $this->assertStringContainsString('Grant [up to 500]', html_entity_decode($content));
     }
 
+    public function test_line_breaks_are_kept(): void
+    {
+        $content = $this->create(['sections' => [
+            ['type' => 'paragraph', 'text' => "<strong>One.<br>Two. <br />\nThree.</strong>"],
+            ['type' => 'heading', 'text' => 'Four<br>five'],
+        ]])->post_content;
+
+        $this->assertStringContainsString('<p><strong>One.<br>Two.<br>Three.</strong></p>', $content);
+        $this->assertStringContainsString('>Four five</h2>', $content);
+    }
+
+    /** Rank Math reads this meta; the description it takes from the excerpt. */
+    public function test_the_focus_keyword_is_saved_for_rank_math(): void
+    {
+        $post = $this->create(['focus_keyword' => ' volunteers\\ "abroad" ']);
+        $this->assertSame('volunteers\\ "abroad"', get_post_meta($post->ID, 'rank_math_focus_keyword', true));
+
+        $post = $this->create(['title' => 'Without one']);
+        $this->assertFalse(metadata_exists('post', $post->ID, 'rank_math_focus_keyword'));
+    }
+
     public function test_the_source_link_is_the_last_line(): void
     {
         $content = $this->create(['source_url' => 'https://example.com/post?id=1'])->post_content;
@@ -256,6 +279,9 @@ final class NewsDraftTest extends WP_UnitTestCase
         return [
             'no title'       => [['title' => ' <b></b> ']],
             'long title'     => [['title' => str_repeat('я', NewsDraftService::TITLE_MAX_LENGTH + 1)]],
+            'no excerpt'     => [['excerpt' => ' ']],
+            'long keyword'   => [['focus_keyword' => str_repeat('я', NewsDraftService::KEYWORD_MAX_LENGTH + 1)]],
+            'two keywords'   => [['focus_keyword' => 'grants, volunteers']],
             'long excerpt'   => [['excerpt' => str_repeat('я', NewsDraftService::EXCERPT_MAX_LENGTH + 1)]],
             'no sections'    => [['sections' => []]],
             'unknown type'   => [['sections' => [['type' => 'html', 'text' => 'x']]]],
@@ -280,7 +306,7 @@ final class NewsDraftTest extends WP_UnitTestCase
         $schema = $this->ability()->get_input_schema();
         $this->assertSame(['support'], $schema['properties']['category']['enum']);
 
-        // Unknown fields are an error, not ignored: the client learns that it can't publish.
+        // Unknown fields are an error, not ignored: the client learns that this tool can't publish.
         $result = $this->ability()->execute(self::input(['status' => 'publish']));
         $this->assertInstanceOf(WP_Error::class, $result);
         $this->assertSame(0, $this->newsCount());
@@ -299,6 +325,7 @@ final class NewsDraftTest extends WP_UnitTestCase
     public function test_nothing_is_exposed_to_web_requests(): void
     {
         $this->assertFalse(wp_has_ability(NewsDraftAbility::NAME));
+        $this->assertFalse(wp_has_ability(NewsPublishAbility::NAME));
         $this->assertFalse(has_action('mcp_adapter_init'));
         $this->assertFalse(apply_filters('mcp_adapter_create_default_server', true));
     }

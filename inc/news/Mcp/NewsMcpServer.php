@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Proof of concept: an MCP server with one tool, "create a news draft", for
- * an AI client on the developer's own computer.
+ * Proof of concept: an MCP server with two tools, "create a news draft" and
+ * "publish a news draft", for an AI client on the developer's own computer.
  *
  * It needs the MCP Adapter plugin and is reachable through WP-CLI only:
  *
@@ -36,9 +36,11 @@ final class NewsMcpServer
             return;
         }
 
-        $ability = new NewsDraftAbility();
-        add_action('wp_abilities_api_categories_init', $ability->registerCategory(...));
-        add_action('wp_abilities_api_init', $ability->register(...));
+        $draft   = new NewsDraftAbility();
+        $publish = new NewsPublishAbility();
+        add_action('wp_abilities_api_categories_init', $draft->registerCategory(...));
+        add_action('wp_abilities_api_init', $draft->register(...));
+        add_action('wp_abilities_api_init', $publish->register(...));
         add_action('mcp_adapter_init', self::register(...));
     }
 
@@ -54,12 +56,12 @@ final class NewsMcpServer
             'starwishx-mcp/v1', // Required, but unused without a web transport.
             'news',
             'StarwishX News',
-            'Adds news drafts to the StarwishX site.',
-            '0.1.0',
+            'Adds news drafts to the StarwishX site, and publishes them when the user asks.',
+            '0.2.0',
             [], // No web transport: WP-CLI only.
             null,
             null,
-            [NewsDraftAbility::NAME],
+            [NewsDraftAbility::NAME, NewsPublishAbility::NAME],
         );
 
         if (is_wp_error($result)) {
