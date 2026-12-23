@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace Shared\View;
 
-class CollapsibleList
+final class CollapsibleList
 {
     private static int $counter = 0;
 
@@ -39,9 +39,10 @@ class CollapsibleList
         $containerClass = $options['containerClass'] ?? 'tag-list';
         $addTermSlug    = (bool) ($options['addTermSlug'] ?? false);
 
-        $validItems = array_values(array_filter($items, function (mixed $item): bool {
-            return self::itemName($item) !== '';
-        }));
+        $validItems = array_values(array_filter(
+            $items,
+            static fn(mixed $item): bool => self::itemName($item) !== ''
+        ));
 
         if (empty($validItems)) {
             return '';
@@ -81,14 +82,18 @@ class CollapsibleList
             'labelLess'  => $labelLess,
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
 
+        // One <ul>: it is one list, so a screen reader announces its real size
+        // ("list, 8 items") instead of two lists. The overflow items are
+        // hidden <li>s; `hidden` and aria-expanded="false" are written into
+        // the HTML so the collapsed state holds before the store hydrates
+        // (single-opportunity.php is not run through
+        // wp_interactivity_process_directives()).
         return sprintf(
             '<div data-wp-interactive="shared" data-wp-context=\'%1$s\'>'
-                . '<ul class="%2$s">%3$s</ul>'
-                . '<ul id="%4$s" class="%2$s %2$s--collapsed" hidden'
-                . ' data-wp-bind--hidden="!state.isCollapsibleExpanded">'
-                . '%6$s</ul>'
+                . '<ul id="%4$s" class="%2$s">%3$s%6$s</ul>'
                 . '<button type="button" class="collapsible__toggle btn-tertiary"'
                 . ' data-wp-on--click="actions.toggleCollapsible"'
+                . ' aria-expanded="false"'
                 . ' data-wp-bind--aria-expanded="state.isCollapsibleExpanded"'
                 . ' aria-controls="%4$s">'
                 . '<span data-wp-text="state.collapsibleToggleLabel">%5$s</span>'
@@ -96,37 +101,42 @@ class CollapsibleList
                 . '</div>',
             $context,  // 1 — raw JSON (safe via JSON_HEX_* flags, NOT esc_attr)
             esc_attr($containerClass), // 2
-            self::renderItems($visible, $itemClass, $addTermSlug),  // 3
+            self::renderItems($visible, $itemClass, $addTermSlug),        // 3
             esc_attr($uid),            // 4
             esc_html($labelMore),      // 5 — SSR fallback text
-            self::renderItems($hidden, $itemClass, $addTermSlug)    // 6
+            self::renderItems($hidden, $itemClass, $addTermSlug, true)    // 6
         );
     }
 
     private static function itemName(mixed $item): string
     {
-        if (is_object($item)) {
-            return $item->name ?? '';
-        }
-        if (is_array($item)) {
-            return $item['name'] ?? '';
-        }
-        return trim((string) $item);
+        $name = match (true) {
+            is_object($item) => $item->name ?? '',
+            is_array($item)  => $item['name'] ?? '',
+            default          => $item,
+        };
+
+        return is_scalar($name) ? trim((string) $name) : '';
     }
 
-    private static function renderItems(array $items, string $itemClass, bool $addTermSlug): string
-    {
-        return implode('', array_map(function (mixed $item) use ($itemClass, $addTermSlug): string {
-            $name = self::itemName($item);
+    private static function renderItems(
+        array $items,
+        string $itemClass,
+        bool $addTermSlug,
+        bool $collapsed = false
+    ): string {
+        $hidden = $collapsed ? ' hidden data-wp-bind--hidden="!state.isCollapsibleExpanded"' : '';
 
+        return implode('', array_map(static function (mixed $item) use ($itemClass, $addTermSlug, $hidden): string {
             $slugClass = ($addTermSlug && is_object($item) && !empty($item->slug))
-                ? ' ' . esc_attr($item->slug)
+                ? ' ' . $item->slug
                 : '';
 
             return sprintf(
-                '<li class="%s">%s</li>',
+                '<li class="%s"%s>%s</li>',
                 esc_attr($itemClass . $slugClass),
-                esc_html($name)
+                $hidden,
+                esc_html(self::itemName($item))
             );
         }, $items));
     }

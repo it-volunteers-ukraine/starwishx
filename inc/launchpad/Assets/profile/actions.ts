@@ -150,13 +150,18 @@ function passwordProblem(
   policy: PasswordPolicy = {},
 ): string | null {
   const messages = policy.messages ?? {};
-  if (password.length < (policy.minLength ?? 12)) {
+  // Code points, as mb_strlen() counts on the server (.length counts UTF-16
+  // units: an emoji would count twice).
+  // eslint-disable-next-line typescript/no-misused-spread
+  if ([...password].length < (policy.minLength ?? 12)) {
     return messages.tooShort ?? "";
   }
+  // PasswordPolicy::validate()'s Unicode classes: a Cyrillic capital is
+  // uppercase, a Cyrillic letter is not a symbol. Change them together.
   const mixed =
-    /[A-Z]/.test(password) &&
-    /[0-9]/.test(password) &&
-    /[^A-Za-z0-9]/.test(password);
+    /\p{Lu}/u.test(password) &&
+    /\p{Nd}/u.test(password) &&
+    /[^\p{L}\p{N}]/u.test(password);
   return mixed ? null : (messages.tooWeak ?? "");
 }
 

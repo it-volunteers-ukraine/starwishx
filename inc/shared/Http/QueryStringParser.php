@@ -15,7 +15,7 @@ namespace Shared\Http;
  * Encapsulating $_SERVER access here keeps controllers free of superglobal
  * references and therefore fully unit-testable.
  */
-class QueryStringParser
+final class QueryStringParser
 {
     /**
      * Parse a raw query string into an associative array.

@@ -23,11 +23,11 @@ use WP_Error;
 
 final class TelegramClient
 {
-    private const API_BASE = 'https://api.telegram.org/bot';
-    private const TIMEOUT  = 8;
+    private const string API_BASE = 'https://api.telegram.org/bot';
+    private const int TIMEOUT     = 8;
 
     public function __construct(
-        private readonly string $token,
+        #[\SensitiveParameter] private readonly string $token,
         private readonly string $chatId,
         private readonly string $logModule = 'Telegram',
     ) {}

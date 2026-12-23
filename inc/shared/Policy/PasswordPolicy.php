@@ -33,7 +33,7 @@ final class PasswordPolicy
     public static function validate(
         #[\SensitiveParameter] string $password,
         ?WP_User $user = null
-    ): bool|WP_Error {
+    ): true|WP_Error {
         // 1. Minimum length
         if (mb_strlen($password) < self::MIN_LENGTH) {
             return new WP_Error(
@@ -46,10 +46,14 @@ final class PasswordPolicy
             );
         }
 
-        // 2. Character mix (uppercase + number + special)
-        $has_uppercase = preg_match('/[A-Z]/', $password);
-        $has_number    = preg_match('/[0-9]/', $password);
-        $has_special   = preg_match('/[^A-Za-z0-9]/', $password);
+        // 2. Character mix (uppercase + number + special), in any script:
+        //    Cyrillic capitals count as uppercase and Cyrillic letters are
+        //    letters, not symbols. The client (gateway utils.ts
+        //    validatePassword(), launchpad profile passwordProblem()) uses
+        //    the same Unicode classes. Invalid UTF-8 matches nothing.
+        $has_uppercase = preg_match('/\p{Lu}/u', $password) === 1;
+        $has_number    = preg_match('/\p{Nd}/u', $password) === 1;
+        $has_special   = preg_match('/[^\p{L}\p{N}]/u', $password) === 1;
 
         if (!$has_uppercase || !$has_number || !$has_special) {
             return new WP_Error(
@@ -66,7 +70,8 @@ final class PasswordPolicy
                 $user->display_name,
             ]);
 
-            if (array_any($personal, static fn(string $data): bool => stripos($password, $data) !== false)) {
+            // mb_stripos: a Cyrillic name typed in another case still matches.
+            if (array_any($personal, static fn(string $data): bool => mb_stripos($password, $data) !== false)) {
                 return new WP_Error(
                     'password_contains_userdata',
                     __('Password cannot contain your username, email, or name.', 'starwishx')

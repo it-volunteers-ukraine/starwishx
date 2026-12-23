@@ -65,6 +65,12 @@ describe("validatePassword (PasswordPolicy::validate()'s classes)", () => {
     ["NoDigitsHere!!", "too weak"],
     ["NoSymbols12345", "too weak"],
     ["Str0ng!Passw0rd", null],
+    // Unicode classes, as the server's \p{Lu} / \p{Nd} / [^\p{L}\p{N}]:
+    // a Cyrillic capital is uppercase...
+    ["Пароль2025!!", null],
+    // ...and a Cyrillic letter is a letter, not a symbol.
+    ["абвгдежзий1A", "too weak"],
+    ["пароль2025!!", "too weak"],
   ])("%s -> %s", (value, expected) => {
     expect(validatePassword(value, policy)).toBe(expected);
   });

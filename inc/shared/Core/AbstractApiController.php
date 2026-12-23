@@ -94,7 +94,7 @@ abstract class AbstractApiController extends WP_REST_Controller
      * @param WP_REST_Request  $request  The current request
      * @return mixed Possibly-rewritten response
      */
-    public static function reshapeInvalidParamError($response, $handler, $request)
+    public static function reshapeInvalidParamError(mixed $response, array $handler, WP_REST_Request $request): mixed
     {
         if (!is_wp_error($response)) {
             return $response;

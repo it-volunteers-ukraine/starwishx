@@ -33,7 +33,10 @@ final class ManagedPage
     /**
      * Bump when a spec changes so the admin_init pass re-runs once per deploy.
      */
-    private const VERSION = '1';
+    // 2: re-saves the version option autoloaded (1 stored it with autoload off).
+    private const string VERSION = '2';
+
+    private const string VERSION_OPTION = 'sw_managed_pages_version';
 
     /** @var array<string, array<string, mixed>> Keyed by option name. */
     private static array $specs = [];
@@ -101,12 +104,14 @@ final class ManagedPage
      */
     public static function maybeEnsureAll(): void
     {
-        if (get_option('sw_managed_pages_version') === self::VERSION) {
+        if (get_option(self::VERSION_OPTION) === self::VERSION) {
             return;
         }
 
         self::ensureAll();
-        update_option('sw_managed_pages_version', self::VERSION, false);
+        // Autoloaded (true): read on every admin request, so it must come
+        // from the alloptions cache, not its own query. One short string.
+        update_option(self::VERSION_OPTION, self::VERSION, true);
     }
 
     /**
@@ -252,21 +257,18 @@ final class ManagedPage
     }
 
     /**
-     * @param null|bool $check Non-null cancels wp_delete_post().
-     *
-     * @return null|bool
+     * @param mixed $check Non-null cancels wp_delete_post() (another filter may
+     *                     already have set it, so it is passed through as is).
      */
-    public static function blockDelete($check, WP_Post $post)
+    public static function blockDelete(mixed $check, WP_Post $post): mixed
     {
         return self::isLocked($post->ID) ? false : $check;
     }
 
     /**
-     * @param null|bool $check Non-null cancels wp_trash_post().
-     *
-     * @return null|bool
+     * @param mixed $check Non-null cancels wp_trash_post().
      */
-    public static function blockTrash($check, WP_Post $post)
+    public static function blockTrash(mixed $check, WP_Post $post): mixed
     {
         return self::isLocked($post->ID) ? false : $check;
     }

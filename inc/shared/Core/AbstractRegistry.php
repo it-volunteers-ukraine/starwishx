@@ -37,17 +37,8 @@ abstract class AbstractRegistry implements RegistryInterface
      */
     public function getAll(): array
     {
-        uasort($this->items, fn($a, $b) => $a['priority'] <=> $b['priority']);
-        return array_map(fn($item) => $item['instance'], $this->items);
-    }
-
-    /**
-     * Get all item IDs.
-     *
-     * @return array<string>
-     */
-    public function getIds(): array
-    {
-        return array_keys($this->items);
+        // uasort() is stable (PHP 8.0+): equal priorities keep registration order.
+        uasort($this->items, static fn(array $a, array $b): int => $a['priority'] <=> $b['priority']);
+        return array_map(static fn(array $item): object => $item['instance'], $this->items);
     }
 }

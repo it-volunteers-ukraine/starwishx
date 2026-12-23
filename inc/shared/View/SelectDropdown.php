@@ -19,10 +19,8 @@ declare(strict_types=1);
 
 namespace Shared\View;
 
-class SelectDropdown
+final class SelectDropdown
 {
-    private static int $counter = 0;
-
     /**
      * @param array $options {
      *     Ordered list of choices.
@@ -61,7 +59,6 @@ class SelectDropdown
 
         $summary = (string) ($args['summary'] ?? ($current['label'] ?? $options[0]['label']));
 
-        $id    = 'sw-select-' . ++self::$counter;
         $items = '';
 
         foreach ($options as $option) {
@@ -91,13 +88,12 @@ class SelectDropdown
                     <span class="sw-select__value">%3$s</span>
                     %4$s
                 </summary>
-                <ul class="sw-select__list" id="%5$s">%6$s</ul>
+                <ul class="sw-select__list">%5$s</ul>
             </details>',
             esc_attr($extra),
             esc_attr(trim($label . ': ' . $summary, ': ')),
             esc_html($summary),
-            sw_svg('icon-arrow-down', 24, null, 'sw-select__chevron'),
-            esc_attr($id),
+            sw_svg('icon-arrow-down', 24, class: 'sw-select__chevron'),
             $items
         );
     }
