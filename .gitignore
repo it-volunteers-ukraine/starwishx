@@ -21,7 +21,7 @@ production/
 .vscode/
 *.code-workspace
 launch.json
-docs/
+chats/
 .docs
 
 .agents

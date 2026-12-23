@@ -8,6 +8,7 @@
  *   - after_password_reset    → flip is_activated=true after reset_password() commits
  *   - sw_users_daily_cleanup  → cron handler (finds + wipes inactive subscribers)
  *   - switch_theme            → unschedule the cron when the theme is switched away
+ *   - acf/load_value          → the "Is Activated" profile switch shows isActivated()
  *
  * Log retention is handled by Monolog's RotatingFileHandler — no custom prune cron.
  *
@@ -65,6 +66,24 @@ final class UsersCore
 
         // switch_theme fires in the request that switches, with this theme still loaded.
         add_action('switch_theme', [$this, 'clearCronSchedules']);
+
+        // The profile's "Is Activated" switch shows what the login gate decides.
+        add_filter('acf/load_value/name=' . UserStateService::META_ACTIVATED, [$this, 'loadActivatedValue'], 10, 2);
+    }
+
+    /**
+     * A legacy user has no is_activated meta and counts as activated, but ACF
+     * would show the field's default (off). Saving that profile stored '0',
+     * which locked the person out and made an old subscriber a cleanup
+     * candidate. Show isActivated() instead, so a save keeps what is true.
+     */
+    public function loadActivatedValue(mixed $value, mixed $objectId): mixed
+    {
+        if (!is_string($objectId) || !preg_match('/^user_(\d+)$/', $objectId, $m)) {
+            return $value;
+        }
+
+        return $this->stateService->isActivated((int) $m[1]) ? '1' : '0';
     }
 
     public function ensureCronSchedules(): void

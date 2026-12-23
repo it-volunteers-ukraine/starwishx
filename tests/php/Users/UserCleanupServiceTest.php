@@ -178,6 +178,25 @@ final class UserCleanupServiceTest extends WP_UnitTestCase
         $this->assertFalse(wp_next_scheduled(UsersCore::CRON_CLEANUP));
     }
 
+    public function test_the_profile_switch_shows_what_the_login_gate_decides(): void
+    {
+        $load = static fn(mixed $stored, mixed $objectId): mixed => apply_filters(
+            'acf/load_value/name=' . UserStateService::META_ACTIVATED,
+            $stored,
+            $objectId,
+            ['name' => UserStateService::META_ACTIVATED]
+        );
+
+        $legacy = $this->oldSignup();
+        delete_user_meta($legacy, UserStateService::META_ACTIVATED);
+        $this->assertSame('1', $load('', "user_{$legacy}"), 'a legacy user shows on, not the default off');
+
+        $pending = self::factory()->user->create();
+        $this->assertSame('0', $load('0', "user_{$pending}"));
+
+        $this->assertSame('kept', $load('kept', 42), 'a post is left alone');
+    }
+
     public function test_pure_queries_are_no_discard(): void
     {
         foreach ([
