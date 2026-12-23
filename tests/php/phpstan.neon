@@ -77,3 +77,5 @@ parameters:
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
         # From the ACF Phone Number plugin, behind class_exists().
         - stubs/libphonenumber.php
+        # From the MCP Adapter plugin, local only (inc/news/Mcp).
+        - stubs/mcp-adapter.php

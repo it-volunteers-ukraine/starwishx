@@ -28,4 +28,5 @@ spl_autoload_register(static function (string $class): void {
 
 add_action('after_setup_theme', static function (): void {
     \sw_news();
+    Mcp\NewsMcpServer::boot();
 }, 15);
