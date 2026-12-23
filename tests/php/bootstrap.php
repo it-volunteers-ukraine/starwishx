@@ -41,4 +41,14 @@ tests_add_filter('setup_theme', static function (): void {
 tests_add_filter('send_auth_cookies', '__return_false');
 tests_add_filter('starwishx/email_dns_check', '__return_false');
 
+// Uploads of their own: ABSPATH is a real site here, and a test's
+// remove_added_uploads() deletes every file added since the run began,
+// so also one that somebody uploads to the site meanwhile.
+tests_add_filter('upload_dir', static function (array $dir): array {
+    $base = wp_normalize_path(sys_get_temp_dir()) . '/starwishx-tests-uploads';
+    wp_mkdir_p($base);
+
+    return [...$dir, 'basedir' => $base, 'path' => $base . $dir['subdir']];
+});
+
 require $wpTests . '/includes/bootstrap.php';

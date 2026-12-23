@@ -159,18 +159,58 @@ final class NewsImageTest extends WP_UnitTestCase
         $this->assertSame([], $this->files, 'Asked for before the text was checked');
     }
 
-    public function test_a_failed_upload_keeps_the_draft_and_says_so(): void
+    public function test_a_failed_upload_leaves_nothing(): void
     {
         $this->serve(self::image(900, 900));
         add_filter('wp_handle_sideload_prefilter', static fn(array $file): array => [...$file, 'error' => 'Disk full']);
 
-        $result = $this->create();
+        $this->assertNothingLeft($this->create());
+    }
 
-        $this->assertInstanceOf(WP_Error::class, $result);
-        $this->assertSame('partly_saved', $result->get_error_code());
-        $drafts = get_posts(['post_type' => 'news', 'post_status' => 'draft']);
-        $this->assertCount(1, $drafts);
-        $this->assertTrue(has_term('support', 'category-oportunities', $drafts[0]));
-        $this->assertFileDoesNotExist($this->files[0]);
+    /** @param array<string, mixed> $image */
+    private function createWithInline(array $image = []): int|WP_Error
+    {
+        return (new NewsDraftService())->create([
+            'title'    => 'Open call',
+            'category' => 'support',
+            'excerpt'  => 'Short.',
+            'image'    => ['url' => 'https://example.com/main.png', 'alt' => 'Main'],
+            'sections' => [
+                ['type' => 'paragraph', 'text' => 'Applications are open.'],
+                ['type' => 'image', 'image' => ['url' => 'https://example.com/b.png', 'alt' => 'A "b" [gallery]', 'caption' => 'Photo: <em>NN</em>', ...$image]],
+            ],
+        ]);
+    }
+
+    public function test_an_image_in_the_text_becomes_an_image_block(): void
+    {
+        $this->serve(self::image(1400, 700));
+        $id = $this->createWithInline();
+        $this->assertIsInt($id, is_wp_error($id) ? $id->get_error_message() : '');
+
+        $content = get_post($id)->post_content;
+        $blocks  = array_values(array_filter(parse_blocks($content), static fn(array $b): bool => $b['blockName'] === 'core/image'));
+        $this->assertCount(1, $blocks);
+        $imageId = $blocks[0]['attrs']['id'];
+        $this->assertNotSame(get_post_thumbnail_id($id), $imageId);
+        $this->assertSame($id, get_post($imageId)->post_parent);
+        $this->assertStringContainsString(
+            '<img src="' . wp_get_attachment_image_url($imageId, 'large') . '" alt="A &quot;b&quot;" class="wp-image-' . $imageId . '"/><figcaption class="wp-element-caption">Photo: <em>NN</em></figcaption>',
+            $content
+        );
+    }
+
+    public function test_a_bad_image_in_the_text_removes_the_good_one_too(): void
+    {
+        $this->serve(self::image(900, 900));
+        $this->assertNothingLeft($this->createWithInline(['url' => 'http://127.0.0.1/b.png']));
+        $this->assertCount(1, $this->files, 'The first image was fetched');
+    }
+
+    public function test_the_text_is_checked_before_any_image_is_fetched(): void
+    {
+        $this->serve(self::image(900, 900));
+        $this->assertNothingLeft($this->createWithInline(['alt' => '']), 'invalid_data');
+        $this->assertSame([], $this->files);
     }
 }

@@ -14,6 +14,7 @@ namespace Starwishx\Tests\News;
 
 use News\Mcp\NewsDraftAbility;
 use News\Mcp\NewsPublishAbility;
+use News\Services\NewsContentBuilder;
 use News\Services\NewsDraftService;
 use WP_Ability;
 use WP_Error;
@@ -286,7 +287,7 @@ final class NewsDraftTest extends WP_UnitTestCase
             'no sections'    => [['sections' => []]],
             'unknown type'   => [['sections' => [['type' => 'html', 'text' => 'x']]]],
             'empty text'     => [['sections' => [['type' => 'paragraph', 'text' => '<img src="x">']]]],
-            'long text'      => [['sections' => [['type' => 'paragraph', 'text' => str_repeat('я', NewsDraftService::TEXT_MAX_LENGTH + 1)]]]],
+            'long text'      => [['sections' => [['type' => 'paragraph', 'text' => str_repeat('я', NewsContentBuilder::TEXT_MAX_LENGTH + 1)]]]],
             'list, no items' => [['sections' => [['type' => 'list', 'text' => 'x']]]],
         ];
     }

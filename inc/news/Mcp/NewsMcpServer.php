@@ -57,7 +57,7 @@ final class NewsMcpServer
             'news',
             'StarwishX News',
             'Adds news drafts to the StarwishX site, and publishes them when the user asks.',
-            '0.2.0',
+            '0.3.0',
             [], // No web transport: WP-CLI only.
             null,
             null,
