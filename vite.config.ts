@@ -38,8 +38,6 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: notOurs,
     env: { browser: true, es2024: true },
-    // inc/blocks/Assets/editor-media-attributes.js is a plain script on wp.*.
-    globals: { wp: "readonly" },
     overrides: [
       {
         files: ["tools/**", "vite.config.ts"],

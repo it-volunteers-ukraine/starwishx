@@ -57,6 +57,9 @@
         <testsuite name="users">
             <directory suffix="Test.php">Users</directory>
         </testsuite>
+        <testsuite name="blocks">
+            <directory suffix="Test.php">Blocks</directory>
+        </testsuite>
         <testsuite name="shared">
             <directory suffix="Test.php">Shared</directory>
         </testsuite>

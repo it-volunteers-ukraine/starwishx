@@ -1,7 +1,7 @@
 /**
  * JS lanes: Rolldown builds, one per entry file.
  *
- * Oxc (inside Rolldown) does what Babel did: JSX for the editor lane and a
+ * Oxc (inside Rolldown) does what Babel did: JSX for the editor lanes (.tsx) and a
  * syntax floor. Script modules only run in browsers with import maps, which
  * already speak ES2022, so nothing below that is ever lowered or polyfilled.
  *
@@ -27,8 +27,6 @@ function options(
   return {
     input: abs(entry),
     platform: "browser",
-    // The editor lane writes JSX in plain .js files.
-    moduleTypes: lane.jsx ? { ".js": "jsx" } : undefined,
     transform: {
       target: TARGET,
       // development stays false even in dev builds - the dev JSX runtime would

@@ -1,0 +1,16 @@
+{
+  // The native blocks: view.ts (script modules, like the stores in
+  // inc/tsconfig.json) and the editor scripts, editor.tsx + editor/*.ts(x) and
+  // Assets/*.tsx (classic scripts on the wp.* globals). Rolldown builds both;
+  // see the "block-view", "block-editor" and "block-editor-controls" lanes in
+  // tools/build/lanes.ts. The @wordpress/* editor packages are typed by
+  // wp-editor.d.ts, not installed.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // Oxc compiles the JSX (automatic runtime, tools/build/js.ts); tsc only
+    // checks it against the JSX namespace wp-editor.d.ts declares.
+    "jsx": "react-jsx"
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["*/build/**"]
+}

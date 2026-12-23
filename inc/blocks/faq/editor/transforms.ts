@@ -7,20 +7,26 @@
  * row becomes a question item whose answer is one core paragraph per
  * blank-line-separated chunk, single line breaks kept as <br>.
  *
- * File: inc/blocks/faq/editor/transforms.js
+ * File: inc/blocks/faq/editor/transforms.ts
  */
 
 import { createBlock } from "@wordpress/blocks";
+import type { BlockInstance, BlockSettings } from "@wordpress/blocks";
 
-import { ITEM, PARENT } from "./names.js";
+import { ITEM, PARENT } from "./names.ts";
+import type { ItemAttributes, ParentAttributes } from "./names.ts";
 
-const str = (value) => (value == null ? "" : String(value));
-const int = (value) => {
-  const n = parseInt(value, 10);
+/** The ACF block's flat field data; every value arrives untyped. */
+type AcfData = Record<string, unknown>;
+
+const str = (value: unknown) =>
+  typeof value === "string" || typeof value === "number" ? String(value) : "";
+const int = (value: unknown) => {
+  const n = parseInt(str(value), 10);
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-function answerBlocks(text) {
+function answerBlocks(text: unknown): BlockInstance[] {
   const chunks = str(text)
     .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
@@ -32,17 +38,19 @@ function answerBlocks(text) {
   );
 }
 
-export default {
+const transforms: BlockSettings<ParentAttributes>["transforms"] = {
   from: [
     {
       type: "block",
       blocks: ["acf/faq"],
       transform: (attributes) => {
-        const data = attributes?.data || {};
+        const data = (attributes.data ?? {}) as AcfData;
         const items = Array.from({ length: int(data.questions) }, (_, i) =>
           createBlock(
             ITEM,
-            { question: str(data[`questions_${i}_question`]) },
+            {
+              question: str(data[`questions_${i}_question`]),
+            } satisfies ItemAttributes,
             answerBlocks(data[`questions_${i}_answer`]),
           ),
         );
@@ -53,10 +61,12 @@ export default {
             suptitle: str(data.suptitle),
             title: str(data.title),
             openFirst: true,
-          },
+          } satisfies ParentAttributes,
           items,
         );
       },
     },
   ],
 };
+
+export default transforms;

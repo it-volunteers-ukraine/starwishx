@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace Blocks\Core;
 
+use Shared\Build\AssetFile;
+
 final class BlocksCore
 {
     /** Inserter category slug — the ACF blocks in inc/acf/blocks use it too. */
@@ -31,7 +33,7 @@ final class BlocksCore
 
     /**
      * block.json attribute marker: { "type": "integer", "control": "media" }.
-     * Consumed by Assets/editor-media-attributes.js (Media Library picker) and
+     * Consumed by Assets/editor-controls.tsx (Media Library picker) and
      * hidden from core's auto-generated inspector controls.
      */
     public const CONTROL_MEDIA = 'media';
@@ -44,6 +46,12 @@ final class BlocksCore
     public const CONTROL_TERM = 'term';
 
     private const EDITOR_SCRIPT = 'starwishx-block-editor-media';
+
+    /** The editor helper, built from Assets/editor-controls.tsx (block-editor-controls lane). */
+    private const EDITOR_SCRIPT_FILE = 'inc/blocks/Assets/build/editor-controls.js';
+
+    /** Its dependencies when the build predates the .asset.php manifest. */
+    private const EDITOR_SCRIPT_DEPS = ['react-jsx-runtime', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-compose', 'wp-core-data', 'wp-data', 'wp-hooks'];
 
     /** block.json fields whose "file:" paths point at build output in build/. */
     private const ASSET_FIELDS = [
@@ -209,7 +217,7 @@ final class BlocksCore
 
     /**
      * Attributes with a custom editor control ("control": "media" | "term")
-     * are handled by Assets/editor-media-attributes.js; strip core's marker so
+     * are handled by Assets/editor-controls.tsx; strip core's marker so
      * the auto-generated inspector doesn't also show a bare integer field.
      *
      * @param array<string, mixed> $args
@@ -232,18 +240,17 @@ final class BlocksCore
 
     public function enqueueEditorAssets(): void
     {
-        $relative = '/inc/blocks/Assets/editor-media-attributes.js';
-        $path     = get_template_directory() . $relative;
-
-        if (! is_readable($path)) {
-            return;
+        if (! is_file(get_theme_file_path(self::EDITOR_SCRIPT_FILE))) {
+            return; // not built yet: pnpm dev / pnpm build
         }
+
+        $asset = AssetFile::read(self::EDITOR_SCRIPT_FILE, self::EDITOR_SCRIPT_DEPS);
 
         wp_enqueue_script(
             self::EDITOR_SCRIPT,
-            get_template_directory_uri() . $relative,
-            ['wp-hooks', 'wp-compose', 'wp-element', 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-core-data'],
-            (string) filemtime($path),
+            $asset['url'],
+            $asset['dependencies'],
+            $asset['version'],
             ['in_footer' => true]
         );
 

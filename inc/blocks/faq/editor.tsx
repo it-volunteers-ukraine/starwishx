@@ -9,10 +9,11 @@
  * classes (with plain divs instead of <details>, so answers stay open while
  * editing) and build/style.css + build/editor.css make it WYSIWYG.
  *
- * File: inc/blocks/faq/editor.js
+ * File: inc/blocks/faq/editor.tsx
  */
 
 import { registerBlockType } from "@wordpress/blocks";
+import type { BlockEditProps } from "@wordpress/blocks";
 import {
   InnerBlocks,
   InspectorControls,
@@ -23,11 +24,15 @@ import {
 import { PanelBody, ToggleControl } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 
-import { ITEM, PARENT } from "./editor/names.js";
-import ItemEdit from "./editor/item.js";
-import transforms from "./editor/transforms.js";
+import { ITEM, PARENT } from "./editor/names.ts";
+import type { ItemAttributes, ParentAttributes } from "./editor/names.ts";
+import ItemEdit from "./editor/item.tsx";
+import transforms from "./editor/transforms.ts";
 
-function ParentEdit({ attributes, setAttributes }) {
+function ParentEdit({
+  attributes,
+  setAttributes,
+}: BlockEditProps<ParentAttributes>) {
   const { suptitle, title, openFirst } = attributes;
 
   const blockProps = useBlockProps({ className: "section faq" });
@@ -51,8 +56,8 @@ function ParentEdit({ attributes, setAttributes }) {
               "The first answer is visible when the page loads; the others open one at a time.",
               "starwishx",
             )}
-            checked={!!openFirst}
-            onChange={(value) => setAttributes({ openFirst: !!value })}
+            checked={openFirst}
+            onChange={(value) => setAttributes({ openFirst: value })}
           />
         </PanelBody>
       </InspectorControls>
@@ -86,14 +91,14 @@ function ParentEdit({ attributes, setAttributes }) {
   );
 }
 
-registerBlockType(PARENT, {
+registerBlockType<ParentAttributes>(PARENT, {
   edit: ParentEdit,
   // Dynamic block: render.php builds the markup, the post only stores the items.
   save: () => <InnerBlocks.Content />,
   transforms,
 });
 
-registerBlockType(ITEM, {
+registerBlockType<ItemAttributes>(ITEM, {
   edit: ItemEdit,
   // The answer's core blocks must persist.
   save: () => <InnerBlocks.Content />,

@@ -6,7 +6,7 @@
  * same blocks the FAQPage schema renders. Plain divs stand in for
  * <details>/<summary> so every answer stays visible while editing.
  *
- * File: inc/blocks/faq/editor/item.js
+ * File: inc/blocks/faq/editor/item.tsx
  */
 
 import {
@@ -14,11 +14,16 @@ import {
   useBlockProps,
   useInnerBlocksProps,
 } from "@wordpress/block-editor";
+import type { BlockEditProps } from "@wordpress/blocks";
 import { __ } from "@wordpress/i18n";
 
-import { ANSWER_BLOCKS } from "./names.js";
+import { ANSWER_BLOCKS } from "./names.ts";
+import type { ItemAttributes } from "./names.ts";
 
-export default function ItemEdit({ attributes, setAttributes }) {
+export default function ItemEdit({
+  attributes,
+  setAttributes,
+}: BlockEditProps<ItemAttributes>) {
   const { question } = attributes;
 
   const blockProps = useBlockProps({ className: "faq__item" });
