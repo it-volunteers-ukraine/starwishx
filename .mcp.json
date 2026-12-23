@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "node_modules/@colbymchenry/codegraph/npm-shim.js",
+        "serve",
+        "--mcp",
+        "--no-telemetry"
+      ],
+      "env": {
+        "DO_NOT_TRACK": "1",
+        "CODEGRAPH_TELEMETRY": "0",
+        "CODEGRAPH_MCP_TOOLS": "explore,callers,impact"
+      }
+    }
+  }
+}

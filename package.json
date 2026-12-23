@@ -27,6 +27,10 @@
     "i18n:php": "node tools/i18n.ts php",
     "i18n:json": "node tools/i18n.ts json",
     "wp": "node tools/i18n.ts --",
+    "graph": "codegraph",
+    "graph:init": "codegraph init . --yes",
+    "graph:sync": "codegraph sync .",
+    "graph:status": "codegraph status .",
     "prepare": "vp config --no-agent"
   },
   "repository": {
@@ -45,6 +49,7 @@
   "packageManager": "pnpm@12.30.1",
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@colbymchenry/codegraph": "1.6.7",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@wordpress/interactivity": "8.4.1",
