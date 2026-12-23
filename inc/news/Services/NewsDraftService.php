@@ -32,8 +32,8 @@ final readonly class NewsDraftService
     public const int EXCERPT_MAX_LENGTH = 180; // search results cut at about 160
     public const int KEYWORD_MAX_LENGTH = 60;
 
-    /** The featured image's key among the section indexes. */
-    private const int FEATURED = -1;
+    /** The featured image's path in the input. */
+    private const string FEATURED = 'image';
     private const string KEYWORD_META = 'rank_math_focus_keyword';
 
     public function __construct(
@@ -161,33 +161,30 @@ final readonly class NewsDraftService
      *
      * @param array<string, mixed>|null  $featured
      * @param list<array<string, mixed>> $sections
-     * @return array<int, int>|WP_Error Attachment ids by section index, the featured one at FEATURED.
+     * @return array<string, int>|WP_Error Attachment ids by the image's path in the input.
      */
     private function importImages(?array $featured, array $sections, string $title): array|WP_Error
     {
-        $wanted = $featured === null ? [] : [self::FEATURED => $featured];
-        foreach ($sections as $index => $section) {
-            if ($section['type'] === 'image') {
-                $wanted[$index] = $section['image'];
-            }
-        }
+        $wanted = [
+            ...($featured === null ? [] : [self::FEATURED => $featured]),
+            ...NewsContentBuilder::images($sections),
+        ];
 
         $ids = [];
-        foreach ($wanted as $index => $image) {
-            $path = $index === self::FEATURED ? 'image' : "sections[{$index}].image";
-            $alt  = NewsContentBuilder::alt($image, $path);
-            $id   = is_wp_error($alt) ? $alt : $this->images->import($image['url'] ?? '', $alt, $title, $path);
+        foreach ($wanted as $path => $image) {
+            $alt = NewsContentBuilder::alt($image, $path);
+            $id  = is_wp_error($alt) ? $alt : $this->images->import($image['url'] ?? '', $alt, $title, $path);
             if (is_wp_error($id)) {
                 self::deleteImages($ids);
                 return $id;
             }
-            $ids[$index] = $id;
+            $ids[$path] = $id;
         }
 
         return $ids;
     }
 
-    /** @param array<int, int> $ids Attachments made in this call. */
+    /** @param array<string, int> $ids Attachments made in this call. */
     private static function deleteImages(array $ids): void
     {
         foreach ($ids as $id) {

@@ -37,6 +37,7 @@ final readonly class NewsContentBuilder
     public const int LIST_MAX_ITEMS      = 50;
     public const int FAQ_MAX_ITEMS       = 20;
     public const int IMAGES_MAX_ITEMS    = 10;
+    public const int GALLERY_MIN_ITEMS   = 2;
     public const int TOC_MIN_HEADINGS    = 3;
 
     /** The section types that hold `items`. */
@@ -47,7 +48,7 @@ final readonly class NewsContentBuilder
     private const array TEXT_TYPES = ['paragraph', 'heading', 'subheading', 'quote', ...self::LIST_TYPES];
     public const array SECTION_TYPES = [
         ...self::TEXT_TYPES,
-        'image', 'youtube', 'faq', 'table_of_contents',
+        'image', 'gallery', 'youtube', 'faq', 'table_of_contents',
     ];
 
     private const string FAQ_BLOCK = 'starwishx/faq';
@@ -61,7 +62,7 @@ final readonly class NewsContentBuilder
      * The post's block markup: the sections, then the source link.
      *
      * @param list<array<string, mixed>> $sections
-     * @param array<int, int>            $imageIds Attachment ids by section index.
+     * @param array<string, int>         $imageIds Attachment ids by the paths of images().
      */
     #[\NoDiscard]
     public function build(array $sections, string $sourceUrl = '', array $imageIds = []): string|WP_Error
@@ -72,8 +73,8 @@ final readonly class NewsContentBuilder
         }
 
         $types = array_count_values(array_column($sections, 'type'));
-        if (($types['image'] ?? 0) > self::IMAGES_MAX_ITEMS) {
-            return self::invalid(sprintf('sections may hold at most %d images', self::IMAGES_MAX_ITEMS));
+        if (count(self::images($sections)) > self::IMAGES_MAX_ITEMS) {
+            return self::invalid(sprintf('sections may hold at most %d images, those in galleries included', self::IMAGES_MAX_ITEMS));
         }
         // Search engines take one FAQ per page, Rank Math one table of contents.
         foreach (['faq', 'table_of_contents'] as $single) {
@@ -89,7 +90,8 @@ final readonly class NewsContentBuilder
         foreach ($sections as $index => $section) {
             $path  = "sections[{$index}]";
             $block = match ($section['type'] ?? '') {
-                'image'             => $this->image($section['image'] ?? [], $imageIds[$index] ?? 0, "{$path}.image"),
+                'image'             => $this->image($section['image'] ?? [], $imageIds, "{$path}.image"),
+                'gallery'           => $this->gallery($section['images'] ?? [], $imageIds, "{$path}.images"),
                 'youtube'           => $this->youtube($section['url'] ?? '', $path),
                 'faq'               => $this->faq($section, $path),
                 'table_of_contents' => $this->tableOfContents($headings, $path),
@@ -115,6 +117,28 @@ final readonly class NewsContentBuilder
         }
 
         return implode("\n\n", $blocks);
+    }
+
+    /**
+     * Every image in the sections, by its path in the input.
+     *
+     * @param list<array<string, mixed>> $sections
+     * @return array<string, array<string, mixed>>
+     */
+    public static function images(array $sections): array
+    {
+        $images = [];
+        foreach ($sections as $index => $section) {
+            $type = $section['type'] ?? '';
+            if ($type === 'image') {
+                $images["sections[{$index}].image"] = $section['image'] ?? [];
+            }
+            foreach ($type === 'gallery' ? $section['images'] ?? [] : [] as $position => $image) {
+                $images["sections[{$index}].images[{$position}]"] = $image;
+            }
+        }
+
+        return $images;
     }
 
     /**
@@ -176,9 +200,39 @@ final readonly class NewsContentBuilder
         };
     }
 
-    /** @param array<string, mixed> $image */
-    private function image(array $image, int $id, string $path): string|WP_Error
+    /**
+     * @param list<array<string, mixed>> $images
+     * @param array<string, int>         $imageIds
+     */
+    private function gallery(array $images, array $imageIds, string $path): string|WP_Error
     {
+        if (count($images) < self::GALLERY_MIN_ITEMS) {
+            return self::invalid(sprintf('%s must hold at least %d images; use an image section for one', $path, self::GALLERY_MIN_ITEMS));
+        }
+
+        $blocks = [];
+        foreach ($images as $position => $image) {
+            $block = $this->image($image, $imageIds, "{$path}[{$position}]");
+            if (is_wp_error($block)) {
+                return $block;
+            }
+            $blocks[] = $block;
+        }
+
+        return self::wrap(
+            'core/gallery',
+            '<figure class="wp-block-gallery has-nested-images columns-default is-cropped">' . implode("\n\n", $blocks) . '</figure>',
+            ['linkTo' => 'none']
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $image
+     * @param array<string, int>   $imageIds
+     */
+    private function image(array $image, array $imageIds, string $path): string|WP_Error
+    {
+        $id  = $imageIds[$path] ?? 0;
         $alt = self::alt($image, $path);
         if (is_wp_error($alt)) {
             return $alt;

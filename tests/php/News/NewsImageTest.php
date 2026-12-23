@@ -213,4 +213,29 @@ final class NewsImageTest extends WP_UnitTestCase
         $this->assertNothingLeft($this->createWithInline(['alt' => '']), 'invalid_data');
         $this->assertSame([], $this->files);
     }
+
+    public function test_a_gallery_holds_its_images_in_order(): void
+    {
+        $this->serve(self::image(900, 600));
+        $images = array_map(static fn(string $alt): array => ['url' => 'https://example.com/x.png', 'alt' => $alt], ['One', 'Two', 'Three']);
+        $create = static fn(array $images): int|WP_Error => (new NewsDraftService())->create([
+            'title'    => 'Open call',
+            'category' => 'support',
+            'excerpt'  => 'Short.',
+            'sections' => [['type' => 'gallery', 'images' => $images]],
+        ]);
+
+        $this->assertNothingLeft($create([$images[0]]), 'invalid_data');
+        $this->assertNothingLeft($create(array_fill(0, 11, $images[0])), 'invalid_data');
+        $this->assertSame([], $this->files);
+
+        $id = $create($images);
+        $this->assertIsInt($id, is_wp_error($id) ? $id->get_error_message() : '');
+        $gallery = parse_blocks(get_post($id)->post_content)[0];
+        $this->assertSame('core/gallery', $gallery['blockName']);
+        $this->assertCount(3, array_unique(array_column(array_column($gallery['innerBlocks'], 'attrs'), 'id')));
+        foreach (['One', 'Two', 'Three'] as $position => $alt) {
+            $this->assertStringContainsString("alt=\"{$alt}\"", $gallery['innerBlocks'][$position]['innerHTML']);
+        }
+    }
 }

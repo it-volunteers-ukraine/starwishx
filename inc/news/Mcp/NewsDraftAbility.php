@@ -97,6 +97,7 @@ final readonly class NewsDraftAbility
                                         - paragraph, heading, subheading, quote: text.
                                         - list, numbered_list: items.
                                         - image: image. A picture between the paragraphs, where the original has it.
+                                        - gallery: images. Two or more pictures shown together, side by side.
                                         - youtube: url. A video, only if the user's text or page has it.
                                         - faq: questions, and text for its heading if it has one. At most one, near the end. Only if the text has questions and answers, or the user asks for it; answer from the text alone.
                                         - table_of_contents: nothing else; it is made from the headings. At most one, before the first heading. Good for a long text with 5 or more headings.
@@ -113,13 +114,12 @@ final readonly class NewsDraftAbility
                                     'items'       => ['type' => 'string'],
                                     'description' => 'The list\'s items, with the same inline tags as text.',
                                 ],
-                                'image' => self::imageSchema('The picture.', [
-                                    'caption' => [
-                                        'type'        => 'string',
-                                        'maxLength'   => NewsContentBuilder::CAPTION_MAX_LENGTH,
-                                        'description' => 'The line under the picture, such as the author of the photo. Only if the original has one.',
-                                    ],
-                                ]),
+                                'image'  => self::inlineImageSchema(),
+                                'images' => [
+                                    'type'     => 'array',
+                                    'maxItems' => NewsContentBuilder::IMAGES_MAX_ITEMS,
+                                    'items'    => self::inlineImageSchema(),
+                                ],
                                 'url'   => [
                                     'type'        => 'string',
                                     'description' => 'The address of the YouTube video.',
@@ -176,6 +176,18 @@ final readonly class NewsDraftAbility
                 'annotations' => ['readonly' => false, 'destructive' => false, 'idempotent' => false],
             ],
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function inlineImageSchema(): array
+    {
+        return self::imageSchema('A picture in the text.', [
+            'caption' => [
+                'type'        => 'string',
+                'maxLength'   => NewsContentBuilder::CAPTION_MAX_LENGTH,
+                'description' => 'The line under the picture, such as the author of the photo. Only if the original has one.',
+            ],
+        ]);
     }
 
     /**
